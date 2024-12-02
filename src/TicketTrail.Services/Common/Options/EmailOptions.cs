@@ -1,10 +1,18 @@
-﻿namespace TicketTrail.Services.Common.Options;
+﻿// <copyright file="EmailOptions.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace TicketTrail.Services.Common.Options;
 
 public class EmailOptions
 {
     public required string SmtpHost { get; set; }
+
     public required int SmtpPort { get; set; }
-    public required bool EnableSSL { get; set; }
-    public required string senderEmail { get; set; }
-    public required string senderPassword { get; set; }
+
+    public required bool EnableSsl { get; set; }
+
+    public required string SenderEmail { get; set; }
+
+    public required string SenderPassword { get; set; }
 }

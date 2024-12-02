@@ -1,42 +1,39 @@
+// <copyright file="HomeController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace TicketTrail.Presentation.Controllers;
+
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
 
-namespace TicketTrail.Presentation.Controllers;
-
-public class HomeController : Controller
+public class HomeController(
+    IEmailService emailService)
+    : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-    private readonly IEmailService _emailService;
-
-    public HomeController(
-        IEmailService emailService,
-        ILogger<HomeController> logger)
-    {
-        _emailService = emailService;
-        _logger = logger;
-    }
-
+    /// <summary>
+    ///
+    /// </summary>
+    /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
     [HttpGet("/")]
     public async Task<IActionResult> Index()
     {
-        var emailSent = await _emailService.SendEmailAsync(new EmailModel
+        var emailSent = await emailService.SendEmailAsync(new EmailModel
         {
             Subject = "Test Subject",
             Email = "sinbashta@gmail.com",
-            Body = "Test Body"
+            Body = "Test Body",
         });
-        
-        return View();
+        return this.View();
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return this.View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier });
     }
 }

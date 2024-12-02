@@ -1,4 +1,10 @@
-﻿using System;
+﻿// <copyright file="EmailService.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace TicketTrail.Services.Common.Internals;
+
+using System;
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
@@ -9,49 +15,36 @@ using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
 using TicketTrail.Services.Common.Options;
 
-namespace TicketTrail.Services.Common.Internals;
-
-internal class EmailService : IEmailService
+internal class EmailService(
+    IOptions<EmailOptions> optionsAccessor,
+    ILogger<EmailService> logger)
+    : IEmailService
 {
-    private readonly IOptions<EmailOptions> optionsAccessor;
-    private readonly ILogger<EmailService> logger;
-
-    public EmailService(
-        IOptions<EmailOptions> optionsAccessor,
-        ILogger<EmailService> logger)
-    {
-        this.optionsAccessor = optionsAccessor;
-        this.logger = logger;
-    }
-    
+    /// <inheritdoc/>
     public async Task<StandardResult> SendEmailAsync(EmailModel model)
     {
         try
         {
-            var options = this.optionsAccessor.Value;
+            var options = optionsAccessor.Value;
             using var client = new SmtpClient(options.SmtpHost, options.SmtpPort);
-            client.Credentials = new NetworkCredential(options.senderEmail, options.senderPassword);
-            client.EnableSsl = options.EnableSSL;
+            client.Credentials = new NetworkCredential(options.SenderEmail, options.SenderPassword);
+            client.EnableSsl = options.EnableSsl;
 
             var mailMessage = new MailMessage
             {
-                From = new MailAddress(options.senderEmail),
+                From = new MailAddress(options.SenderEmail),
                 Subject = model.Subject,
                 Body = model.Body,
-                IsBodyHtml = false
+                IsBodyHtml = false,
             };
-        
             mailMessage.To.Add(model.Email);
-        
             await client.SendMailAsync(mailMessage);
-        
             return StandardResult.SuccessfulResult();
         }
         catch (Exception e)
         {
             var message = "An error occured while sending email";
-            
-            this.logger.LogError(e, message);
+            logger.LogError(e, message);
             return StandardResult.UnsuccessfulResult(message);
         }
     }
