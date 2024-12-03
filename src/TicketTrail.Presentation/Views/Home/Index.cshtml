@@ -17,12 +17,12 @@
             </ul>
             </nav>
         </div>
-
-        @await Html.PartialAsync("Partials/Cards")
-        @await Html.PartialAsync("Partials/Diagrams")
-        @await Html.PartialAsync("Partials/RecentTickets")
-        @await Html.PartialAsync("Partials/Calendar")
-        @await Html.PartialAsync("Partials/ProjectStatus")
         
+        <partial name="_Cards"/>
+        <partial name="_Diagrams"/>
+        <partial name="_RecentTickets"/>
+        <partial name="_Calendar"/>
+        <partial name="_ProjectStatus"/>
+
     </div>
 </div>

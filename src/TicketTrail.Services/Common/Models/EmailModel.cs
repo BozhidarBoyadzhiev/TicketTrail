@@ -1,8 +1,4 @@
-﻿// <copyright file="EmailModel.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-namespace TicketTrail.Services.Common.Models;
+﻿namespace TicketTrail.Services.Common.Models;
 
 public class EmailModel
 {

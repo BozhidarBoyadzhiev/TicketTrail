@@ -1,12 +1,8 @@
-﻿// <copyright file="EntityContext.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-namespace TicketTrail.Data;
-
-using System;
+﻿using System;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
+namespace TicketTrail.Data;
 
 public class EntityContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
 {

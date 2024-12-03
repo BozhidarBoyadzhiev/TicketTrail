@@ -1,11 +1,7 @@
-﻿// <copyright file="DependencyInjection.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
+﻿using Microsoft.Extensions.DependencyInjection;
+using TicketTrail.Data;
 
 namespace TicketTrail.Services.Identity;
-
-using Microsoft.Extensions.DependencyInjection;
-using TicketTrail.Data;
 
 internal static class DependencyInjection
 {

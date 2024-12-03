@@ -15,17 +15,17 @@
 <body>
     <div class="container-scroller">
 
-        @await Html.PartialAsync("_Navbar")
+        <partial name="_Navbar"/>
 
         <div class="container-fluid page-body-wrapper">
 
-            @await Html.PartialAsync("_Sidebar")
+            <partial name="_Sidebar"/>
 
             @RenderBody()
         
         </div>
 
-        @await Html.PartialAsync("_Footer")
+        <partial name="_Footer"/>
 
     </div>
     <script src="~/vendors/js/vendor.bundle.base.js"></script>

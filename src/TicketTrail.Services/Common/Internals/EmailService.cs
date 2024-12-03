@@ -1,10 +1,4 @@
-﻿// <copyright file="EmailService.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-namespace TicketTrail.Services.Common.Internals;
-
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
@@ -14,6 +8,8 @@ using Microsoft.Extensions.Options;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
 using TicketTrail.Services.Common.Options;
+
+namespace TicketTrail.Services.Common.Internals;
 
 internal class EmailService(
     IOptions<EmailOptions> optionsAccessor,

@@ -1,12 +1,8 @@
-﻿// <copyright file="IEmailService.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-namespace TicketTrail.Services.Common.Contracts;
-
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Essentials.Results;
 using TicketTrail.Services.Common.Models;
+
+namespace TicketTrail.Services.Common.Contracts;
 
 public interface IEmailService
 {

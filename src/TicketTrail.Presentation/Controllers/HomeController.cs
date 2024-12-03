@@ -1,18 +1,15 @@
-// <copyright file="HomeController.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-namespace TicketTrail.Presentation.Controllers;
-
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
+namespace TicketTrail.Presentation.Controllers;
 
 public class HomeController(
+#pragma warning disable CS9113 // Parameter is unread.
     IEmailService emailService)
+#pragma warning restore CS9113 // Parameter is unread.
     : Controller
 {
     /// <summary>
@@ -22,12 +19,12 @@ public class HomeController(
     [HttpGet("/")]
     public async Task<IActionResult> Index()
     {
-        var emailSent = await emailService.SendEmailAsync(new EmailModel
+        /*var emailSent = await emailService.SendEmailAsync(new EmailModel
         {
             Subject = "Test Subject",
             Email = "sinbashta@gmail.com",
             Body = "Test Body",
-        });
+        });*/
         return this.View();
     }
 
