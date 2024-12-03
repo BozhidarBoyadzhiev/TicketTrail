@@ -15,17 +15,26 @@
 <body>
     <div class="container-scroller">
 
-        <partial name="_Navbar"/>
+        @if (ViewBag.IsLogged == true)
+        {
+            <partial name="_Navbar"/>
+        }
 
         <div class="container-fluid page-body-wrapper">
 
-            <partial name="_Sidebar"/>
-
+            @if (ViewBag.IsLogged == true)
+            {
+                <partial name="_Sidebar"/>
+            }
+            
             @RenderBody()
         
         </div>
 
-        <partial name="_Footer"/>
+        @if (ViewBag.IsLogged == true)
+        {
+            <partial name="_Footer"/>
+        }
 
     </div>
     <script src="~/vendors/js/vendor.bundle.base.js"></script>
