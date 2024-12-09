@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>TicketTrail</title>
+    <title>TicketTrail - @ViewBag.Title</title>
     <link rel="stylesheet" href="~/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="~/vendors/ti-icons/css/themify-icons.css">
     <link rel="stylesheet" href="~/vendors/css/vendor.bundle.base.css">
@@ -14,28 +14,40 @@
 </head>
 <body>
     <div class="container-scroller">
-
-        @if (ViewBag.IsLogged == true)
+        
+        @{
+            bool flag = true;
+        }
+        
+        @if (flag)
         {
             <partial name="_Navbar"/>
-        }
-
-        <div class="container-fluid page-body-wrapper">
-
-            @if (ViewBag.IsLogged == true)
-            {
-                <partial name="_Sidebar"/>
-            }
             
-            @RenderBody()
-        
-        </div>
+            <div class="container-fluid page-body-wrapper">
+                <partial name="_Sidebar"/>
+            
+                <div class="main-panel">
+                    <div class="content-wrapper">
+                        <div class="page-header">
+                            <h3 class="page-title">
+                                <span class="page-title-icon bg-gradient-primary text-white me-2">
+                                    <i class="mdi mdi-home"></i>
+                                </span> @ViewBag.Title
+                            </h3>
+                        </div>
 
-        @if (ViewBag.IsLogged == true)
-        {
+                        @RenderBody()
+
+                    </div>
+                </div>
+            </div>
+            
             <partial name="_Footer"/>
         }
-
+        else
+        {
+            @RenderBody()
+        }
     </div>
     <script src="~/vendors/js/vendor.bundle.base.js"></script>
     <script src="~/vendors/chart.js/chart.umd.js"></script>
@@ -48,4 +60,4 @@
     <script src="~/js/dashboard.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>         
+</html>        

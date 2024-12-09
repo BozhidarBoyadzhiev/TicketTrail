@@ -5,6 +5,7 @@
         <Rule Id="CS0436" Action="None"/>
         <Rule Id="CS1998" Action="None"/>
         <Rule Id="CS8034" Action="None"/>
+        <Rule Id="CS9113" Action="None"/>
         <Rule Id="SA0001" Action="None"/>
         <Rule Id="SA1005" Action="None"/>
         <Rule Id="SA1120" Action="None"/>

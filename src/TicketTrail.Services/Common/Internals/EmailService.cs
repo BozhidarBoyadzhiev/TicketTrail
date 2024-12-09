@@ -34,7 +34,12 @@ internal class EmailService(
                 IsBodyHtml = false,
             };
             mailMessage.To.Add(model.Email);
-            await client.SendMailAsync(mailMessage);
+
+            if (options.Enabled)
+            {
+                await client.SendMailAsync(mailMessage);
+            }
+
             return StandardResult.SuccessfulResult();
         }
         catch (Exception e)
