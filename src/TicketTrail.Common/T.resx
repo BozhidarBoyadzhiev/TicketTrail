@@ -33,4 +33,73 @@
     <data name="LoginButtonText" xml:space="preserve">
         <value>Вход</value>
     </data>
+    <data name="EmailIsRequiredErrorMessage" xml:space="preserve">
+        <value>Имейлът е задължително поле</value>
+    </data>
+    <data name="EmailIsInvalidErrorMessage" xml:space="preserve">
+        <value>Имейлът е в невалиден формат</value>
+    </data>
+    <data name="PasswordIsRequiredErrorMessage" xml:space="preserve">
+        <value>Паролата е задължително поле</value>
+    </data>
+    <data name="PasswordIsDifferentThanConfirmedErrorMessage" xml:space="preserve">
+        <value>Потвърдената парола не съвпада</value>
+    </data>
+    <data name="ForgotPasswordTitle" xml:space="preserve">
+        <value>Забравена парола</value>
+    </data>
+    <data name="IRememberedMyPasswordLinkText" xml:space="preserve">
+        <value>Спомних си паролата</value>
+    </data>
+    <data name="SendResetRequestButtonText" xml:space="preserve">
+        <value>Изпрати заявка за промяна на парола</value>
+    </data>
+    <data name="ForgotPasswordLinkText" xml:space="preserve">
+        <value>Забравена парола?</value>
+    </data>
+    <data name="ResetPasswordButtonText" xml:space="preserve">
+        <value>Смени паролата</value>
+    </data>
+    <data name="ConfirmPasswordPlaceholderText" xml:space="preserve">
+        <value>Потвърждаване на парола</value>
+    </data>
+    <data name="RegisterButtonText" xml:space="preserve">
+        <value>Регистрация</value>
+    </data>
+    <data name="RegisterTitle" xml:space="preserve">
+        <value>Регистрация</value>
+    </data>
+    <data name="RegisterSuccessMessage" xml:space="preserve">
+        <value>Регистрация беше успешна. Може да се използват данните за да се влезе в системата.</value>
+    </data>
+    <data name="InvalidLoginErrorMessage" xml:space="preserve">
+        <value>Имейлът или паролата не съвпадат</value>
+    </data>
+    <data name="UserLockedOutErrorMessage" xml:space="preserve">
+        <value>Профилът Ви е временно заключен</value>
+    </data>
+    <data name="ResetPasswordTitle" xml:space="preserve">
+        <value>Смяна на парола</value>
+    </data>
+    <data name="ForgotPasswordSuccessMessage" xml:space="preserve">
+        <value>Вашата заявка беше успешна. Моля проверете имейл адреса си за линк за промяна на парола.</value>
+    </data>
+    <data name="PasswordRequiresLowerErrorMessage" xml:space="preserve">
+        <value>Паролата трябва да съдържа малка буква</value>
+    </data>
+    <data name="PasswordRequiresUpperErrorMessage" xml:space="preserve">
+        <value>Паролата трябва да съдържа голяма буква</value>
+    </data>
+    <data name="PasswordTooShortErrorMessage" xml:space="preserve">
+        <value>Паролата трябва да е поне 8 символа</value>
+    </data>
+    <data name="PasswordRequiresNonAlphanumericErrorMessage" xml:space="preserve">
+        <value>Паролата трябва да съдържаспециален символ</value>
+    </data>
+    <data name="LogoutText" xml:space="preserve">
+        <value>Изход</value>
+    </data>
+    <data name="ResetPasswordSuccessMessage" xml:space="preserve">
+        <value>Вие успешно сменихте вашата парола</value>
+    </data>
 </root>

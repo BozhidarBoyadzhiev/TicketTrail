@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using TicketTrail.Data;
 
 namespace TicketTrail.Services.Identity;
@@ -9,11 +10,12 @@ internal static class DependencyInjection
     {
         services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
-                options.SignIn.RequireConfirmedAccount = true;
-                options.SignIn.RequireConfirmedEmail = true;
-                options.Password.RequireDigit = true;
+                options.SignIn.RequireConfirmedAccount = false;
+                options.SignIn.RequireConfirmedEmail = false;
+                options.Password.RequiredLength = 8;
             })
-            .AddEntityFrameworkStores<EntityContext>();
+            .AddEntityFrameworkStores<EntityContext>()
+            .AddDefaultTokenProviders();
 
         return services;
     }

@@ -60,11 +60,83 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Потвърждаване на парола.
+        /// </summary>
+        public static string ConfirmPasswordPlaceholderText {
+            get {
+                return ResourceManager.GetString("ConfirmPasswordPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Имейлът е в невалиден формат.
+        /// </summary>
+        public static string EmailIsInvalidErrorMessage {
+            get {
+                return ResourceManager.GetString("EmailIsInvalidErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Имейлът е задължително поле.
+        /// </summary>
+        public static string EmailIsRequiredErrorMessage {
+            get {
+                return ResourceManager.GetString("EmailIsRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Имейл адрес.
         /// </summary>
         public static string EmailPlaceholderText {
             get {
                 return ResourceManager.GetString("EmailPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Забравена парола?.
+        /// </summary>
+        public static string ForgotPasswordLinkText {
+            get {
+                return ResourceManager.GetString("ForgotPasswordLinkText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Вашата заявка беше успешна. Моля проверете имейл адреса си за линк за промяна на парола..
+        /// </summary>
+        public static string ForgotPasswordSuccessMessage {
+            get {
+                return ResourceManager.GetString("ForgotPasswordSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Забравена парола.
+        /// </summary>
+        public static string ForgotPasswordTitle {
+            get {
+                return ResourceManager.GetString("ForgotPasswordTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Имейлът или паролата не съвпадат.
+        /// </summary>
+        public static string InvalidLoginErrorMessage {
+            get {
+                return ResourceManager.GetString("InvalidLoginErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Спомних си паролата.
+        /// </summary>
+        public static string IRememberedMyPasswordLinkText {
+            get {
+                return ResourceManager.GetString("IRememberedMyPasswordLinkText", resourceCulture);
             }
         }
         
@@ -87,6 +159,33 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изход.
+        /// </summary>
+        public static string LogoutText {
+            get {
+                return ResourceManager.GetString("LogoutText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Потвърдената парола не съвпада.
+        /// </summary>
+        public static string PasswordIsDifferentThanConfirmedErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordIsDifferentThanConfirmedErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Паролата е задължително поле.
+        /// </summary>
+        public static string PasswordIsRequiredErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordIsRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Парола.
         /// </summary>
         public static string PasswordPlaceholderText {
@@ -96,11 +195,119 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Паролата трябва да съдържа малка буква.
+        /// </summary>
+        public static string PasswordRequiresLowerErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordRequiresLowerErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Паролата трябва да съдържаспециален символ.
+        /// </summary>
+        public static string PasswordRequiresNonAlphanumericErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordRequiresNonAlphanumericErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Паролата трябва да съдържа голяма буква.
+        /// </summary>
+        public static string PasswordRequiresUpperErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordRequiresUpperErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Паролата трябва да е поне 8 символа.
+        /// </summary>
+        public static string PasswordTooShortErrorMessage {
+            get {
+                return ResourceManager.GetString("PasswordTooShortErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Регистрация.
+        /// </summary>
+        public static string RegisterButtonText {
+            get {
+                return ResourceManager.GetString("RegisterButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Регистрация беше успешна. Може да се използват данните за да се влезе в системата..
+        /// </summary>
+        public static string RegisterSuccessMessage {
+            get {
+                return ResourceManager.GetString("RegisterSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Регистрация.
+        /// </summary>
+        public static string RegisterTitle {
+            get {
+                return ResourceManager.GetString("RegisterTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Запомни ме.
         /// </summary>
         public static string RememberMeLabel {
             get {
                 return ResourceManager.GetString("RememberMeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Смени паролата.
+        /// </summary>
+        public static string ResetPasswordButtonText {
+            get {
+                return ResourceManager.GetString("ResetPasswordButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Вие успешно сменихте вашата парола.
+        /// </summary>
+        public static string ResetPasswordSuccessMessage {
+            get {
+                return ResourceManager.GetString("ResetPasswordSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Смяна на парола.
+        /// </summary>
+        public static string ResetPasswordTitle {
+            get {
+                return ResourceManager.GetString("ResetPasswordTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Изпрати заявка за промяна на парола.
+        /// </summary>
+        public static string SendResetRequestButtonText {
+            get {
+                return ResourceManager.GetString("SendResetRequestButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Профилът Ви е временно заключен.
+        /// </summary>
+        public static string UserLockedOutErrorMessage {
+            get {
+                return ResourceManager.GetString("UserLockedOutErrorMessage", resourceCulture);
             }
         }
     }
