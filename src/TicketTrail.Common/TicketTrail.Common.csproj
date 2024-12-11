@@ -17,4 +17,19 @@
       </PackageReference>
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Update="T.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>T.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="T.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>T.resx</DependentUpon>
+      </Compile>
+    </ItemGroup>
+
 </Project>

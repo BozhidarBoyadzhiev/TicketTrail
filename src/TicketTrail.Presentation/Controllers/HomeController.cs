@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
@@ -12,6 +14,7 @@ public class HomeController(
     : Controller
 {
     [HttpGet("/")]
+    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Index()
     {
         var emailSent = await emailService.SendEmailAsync(new EmailModel
@@ -22,30 +25,6 @@ public class HomeController(
         });
 
         return this.View();
-    }
-
-    [HttpGet("/login")]
-    public async Task<IActionResult> Login()
-    {
-        return this.View();
-    }
-
-    [HttpGet("/activitylog")]
-    public async Task<IActionResult> ActivityLog()
-    {
-        return this.View();
-    }
-
-    [HttpPost("/login")]
-    public IActionResult Login(string username, string password)
-    {
-        return this.RedirectToAction("Index");
-    }
-
-    [HttpGet("/logout")]
-    public IActionResult Logout()
-    {
-        return this.RedirectToAction("Login");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

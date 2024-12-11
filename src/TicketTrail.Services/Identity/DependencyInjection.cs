@@ -5,12 +5,16 @@ namespace TicketTrail.Services.Identity;
 
 internal static class DependencyInjection
 {
-    public static void AddIdentityServices(this IServiceCollection services)
+    public static IServiceCollection AddIdentityServices(this IServiceCollection services)
     {
         services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
+                options.SignIn.RequireConfirmedEmail = true;
+                options.Password.RequireDigit = true;
             })
             .AddEntityFrameworkStores<EntityContext>();
+
+        return services;
     }
 }
