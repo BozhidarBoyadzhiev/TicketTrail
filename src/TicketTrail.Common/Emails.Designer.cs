@@ -60,11 +60,56 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Здравейте, Моля използвайте предоставения линк за да смените паролата си. Линк -&gt; {0}.
+        ///   Looks up a localized string similar to Здравейте,.
         /// </summary>
-        public static string ResetPassword {
+        public static string HelloText {
             get {
-                return ResourceManager.GetString("ResetPassword", resourceCulture);
+                return ResourceManager.GetString("HelloText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ако не сте направили заявка за смяна на паролата, игнорирайте този имейл..
+        /// </summary>
+        public static string PasswordResetNoRequestMessage {
+            get {
+                return ResourceManager.GetString("PasswordResetNoRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Получихме заявка, че искате да смените вашата парола. Натиснете бутона за да продължите:.
+        /// </summary>
+        public static string PasswordResetRequestMessage {
+            get {
+                return ResourceManager.GetString("PasswordResetRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сменете паролата.
+        /// </summary>
+        public static string ResetPasswordButtonText {
+            get {
+                return ResourceManager.GetString("ResetPasswordButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        public static string ResetPasswordLink {
+            get {
+                return ResourceManager.GetString("ResetPasswordLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сменете вашата парола.
+        /// </summary>
+        public static string ResetYourPasswordText {
+            get {
+                return ResourceManager.GetString("ResetYourPasswordText", resourceCulture);
             }
         }
     }

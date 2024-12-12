@@ -16,7 +16,6 @@ internal class EmailService(
     ILogger<EmailService> logger)
     : IEmailService
 {
-    /// <inheritdoc/>
     public async Task<StandardResult> SendEmailAsync(EmailModel model)
     {
         try
@@ -31,7 +30,7 @@ internal class EmailService(
                 From = new MailAddress(options.SenderEmail),
                 Subject = model.Subject,
                 Body = model.Body,
-                IsBodyHtml = false,
+                IsBodyHtml = true,
             };
             mailMessage.To.Add(model.Email);
 
