@@ -6,6 +6,7 @@ using RazorLight;
 using TicketTrail.Common;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
+using TicketTrail.Services.Identity.Extensions.RazorTemplate;
 
 namespace TicketTrail.Services.Identity.Extensions;
 
@@ -16,14 +17,11 @@ public static class EmailServiceExtensions
         string email,
         string token)
     {
-        var engine = new RazorLightEngineBuilder()
-            .UseFileSystemProject(Path.Combine(Directory.GetCurrentDirectory(), "Templates"))
-            .UseMemoryCachingProvider()
-            .Build();
+        var razorEngine = new RazorTemplateEngine();
 
         var resetLink = string.Format(TicketTrail.Common.Emails.ResetPasswordLink, token);
 
-        var body = await engine.CompileRenderAsync("EmailTemplate", resetLink);
+        var body = await razorEngine.RenderTemplateAsync("EmailTemplate", resetLink);
 
         return await emailService.SendEmailAsync(
             new EmailModel

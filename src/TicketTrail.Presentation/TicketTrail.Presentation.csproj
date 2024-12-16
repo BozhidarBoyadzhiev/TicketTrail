@@ -22,7 +22,6 @@
     <ItemGroup>
       <_ContentIncludedByDefault Remove="Areas\Identity\Pages\_ViewStart.cshtml" />
       <_ContentIncludedByDefault Remove="Views\Templates\EmailTemplate.cshtml" />
-      <_ContentIncludedByDefault Remove="Views\Templates\_EmailLayout.cshtml" />
     </ItemGroup>
 
 </Project>

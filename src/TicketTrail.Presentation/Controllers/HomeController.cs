@@ -27,13 +27,6 @@ public class HomeController : Controller
     [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
     public async Task<IActionResult> Index()
     {
-        var emailSent = await this.emailService.SendEmailAsync(new EmailModel
-        {
-            Subject = "Test Subject",
-            Email = "sinbashta@gmail.com",
-            Body = "Test Body",
-        });
-
         return this.View();
     }
 
