@@ -26,6 +26,14 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Emails.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Sidebar.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Sidebar.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Navbar.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Navbar.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -38,6 +46,16 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Emails.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Sidebar.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Sidebar.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Navbar.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Navbar.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 
