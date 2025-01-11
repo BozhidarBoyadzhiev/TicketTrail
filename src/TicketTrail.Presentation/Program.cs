@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using TicketTrail.Data;
 using TicketTrail.Presentation;
 using TicketTrail.Services;
+using TicketTrail.Services.Identity.Constants;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +17,27 @@ builder.Services
         {
             options.LoginPath = "/login";
             options.LogoutPath = "/logout";
+            options.AccessDeniedPath = "/access-denied";
         });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(DefaultPolicies.AdminPolicy, policyBuilder =>
+    {
+        policyBuilder.RequireAuthenticatedUser();
+        policyBuilder.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme);
+        policyBuilder.RequireRole(DefaultRoles.Admin);
+    });
+
+    options.AddPolicy(DefaultPolicies.UserPolicy, policyBuilder =>
+    {
+        policyBuilder.RequireAuthenticatedUser();
+        policyBuilder.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme);
+        policyBuilder.RequireRole(DefaultRoles.User);
+    });
+});
+
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddData(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
@@ -29,12 +50,11 @@ await app.PrepareAsync();
 
 if (app.Environment.IsDevelopment())
 {
-    // app.UseMigrationsEndPoint();
+    // do nothing
 }
 else
 {
     app.UseExceptionHandler("/Home/Error");
-
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
     app.UseHttpsRedirection();

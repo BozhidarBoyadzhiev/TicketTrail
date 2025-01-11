@@ -2,6 +2,9 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Microsoft.AspNetCore.Identity;
+using TicketTrail.Services.Identity.Constants;
+
 namespace TicketTrail.Presentation;
 
 using System;
@@ -13,11 +16,6 @@ using TicketTrail.Data;
 
 public static class AppPreparation
 {
-    /// <summary>
-    ///
-    /// </summary>
-    /// <param name="app"></param>
-    /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
     public static async Task PrepareAsync(this IApplicationBuilder app)
     {
         try
@@ -25,6 +23,18 @@ public static class AppPreparation
             using var scope = app.ApplicationServices.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<EntityContext>();
             await dbContext.Database.MigrateAsync();
+
+            if (!await dbContext.Roles.AnyAsync())
+            {
+                using var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+                foreach (var role in DefaultRoles.List)
+                {
+                    await roleManager.CreateAsync(new ApplicationRole
+                    {
+                        Name = role,
+                    });
+                }
+            }
         }
         catch (Exception e)
         {

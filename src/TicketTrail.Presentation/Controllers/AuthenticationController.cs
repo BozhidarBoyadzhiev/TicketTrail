@@ -13,6 +13,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Identity.Extensions;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -111,16 +112,18 @@ public class AuthenticationController : Controller
 
         if (this.ModelState.IsValid)
         {
+            var user = new ApplicationUser
+            {
+                UserName = model.Email,
+                Email = model.Email,
+            };
             var result = await this.userManager.CreateAsync(
-                new ApplicationUser
-                {
-                    UserName = model.Email,
-                    Email = model.Email,
-                },
+                user,
                 model.Password!);
 
             if (result.Succeeded)
             {
+                await this.userManager.AddToRoleAsync(user, DefaultRoles.User);
                 return this.RedirectToAction(nameof(this.Login));
             }
 
@@ -245,6 +248,12 @@ public class AuthenticationController : Controller
     {
         await this.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return this.RedirectToAction(nameof(this.Login));
+    }
+
+    [HttpGet("/access-denied")]
+    public IActionResult AccessDenied()
+    {
+        return this.View();
     }
 
     private async Task SignInAsync(
