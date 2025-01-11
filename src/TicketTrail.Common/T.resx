@@ -94,12 +94,39 @@
         <value>Паролата трябва да е поне 8 символа</value>
     </data>
     <data name="PasswordRequiresNonAlphanumericErrorMessage" xml:space="preserve">
-        <value>Паролата трябва да съдържаспециален символ</value>
+        <value>Паролата трябва да съдържа специален символ</value>
     </data>
     <data name="LogoutText" xml:space="preserve">
         <value>Изход</value>
     </data>
     <data name="ResetPasswordSuccessMessage" xml:space="preserve">
         <value>Вие успешно сменихте вашата парола</value>
+    </data>
+    <data name="ProfileText" xml:space="preserve">
+        <value>Профил</value>
+    </data>
+    <data name="ApplyChangesButtonText" xml:space="preserve">
+        <value>Приложете промените</value>
+    </data>
+    <data name="ChangeCredentialsSuccessMessage" xml:space="preserve">
+        <value>Успешна смяна на имейл/парола</value>
+    </data>
+    <data name="CurrentPasswordIsRequiredErrorMessage" xml:space="preserve">
+        <value>Текущата парола е задължително поле</value>
+    </data>
+    <data name="CurrentPasswordPlaceholder" xml:space="preserve">
+        <value>Текуща парола</value>
+    </data>
+    <data name="NewPasswordPlaceholderText" xml:space="preserve">
+        <value>Нова парола</value>
+    </data>
+    <data name="ChangeEmailPlaceholderText" xml:space="preserve">
+        <value>Нов имейл</value>
+    </data>
+    <data name="CurrentPasswordIsNotCorrectErrorMessage" xml:space="preserve">
+        <value>Текущата парола е грешна</value>
+    </data>
+    <data name="NewPasswordIsEqualToTheOldPasswordErrorMessage" xml:space="preserve">
+        <value>Новата парола не може да бъде като текущата</value>
     </data>
 </root>

@@ -60,11 +60,65 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Приложете промените.
+        /// </summary>
+        public static string ApplyChangesButtonText {
+            get {
+                return ResourceManager.GetString("ApplyChangesButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешна смяна на имейл/парола.
+        /// </summary>
+        public static string ChangeCredentialsSuccessMessage {
+            get {
+                return ResourceManager.GetString("ChangeCredentialsSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Нов имейл.
+        /// </summary>
+        public static string ChangeEmailPlaceholderText {
+            get {
+                return ResourceManager.GetString("ChangeEmailPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Потвърждаване на парола.
         /// </summary>
         public static string ConfirmPasswordPlaceholderText {
             get {
                 return ResourceManager.GetString("ConfirmPasswordPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Текущата парола е грешна.
+        /// </summary>
+        public static string CurrentPasswordIsNotCorrectErrorMessage {
+            get {
+                return ResourceManager.GetString("CurrentPasswordIsNotCorrectErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Текущата парола е задължително поле.
+        /// </summary>
+        public static string CurrentPasswordIsRequiredErrorMessage {
+            get {
+                return ResourceManager.GetString("CurrentPasswordIsRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Текуща парола.
+        /// </summary>
+        public static string CurrentPasswordPlaceholder {
+            get {
+                return ResourceManager.GetString("CurrentPasswordPlaceholder", resourceCulture);
             }
         }
         
@@ -168,6 +222,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Новата парола не може да бъде като текущата.
+        /// </summary>
+        public static string NewPasswordIsEqualToTheOldPasswordErrorMessage {
+            get {
+                return ResourceManager.GetString("NewPasswordIsEqualToTheOldPasswordErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Нова парола.
+        /// </summary>
+        public static string NewPasswordPlaceholderText {
+            get {
+                return ResourceManager.GetString("NewPasswordPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Потвърдената парола не съвпада.
         /// </summary>
         public static string PasswordIsDifferentThanConfirmedErrorMessage {
@@ -204,7 +276,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Паролата трябва да съдържаспециален символ.
+        ///   Looks up a localized string similar to Паролата трябва да съдържа специален символ.
         /// </summary>
         public static string PasswordRequiresNonAlphanumericErrorMessage {
             get {
@@ -227,6 +299,15 @@ namespace TicketTrail.Common {
         public static string PasswordTooShortErrorMessage {
             get {
                 return ResourceManager.GetString("PasswordTooShortErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Профил.
+        /// </summary>
+        public static string ProfileText {
+            get {
+                return ResourceManager.GetString("ProfileText", resourceCulture);
             }
         }
         
