@@ -2,12 +2,25 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace TicketTrail.Data;
-
-public class EntityContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
+namespace TicketTrail.Data
 {
-    public EntityContext(DbContextOptions<EntityContext> options)
-        : base(options)
+    public class EntityContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
+        public EntityContext(DbContextOptions<EntityContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<Ticket> Tickets { get; set; }
+        public DbSet<Comment> Comments { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.ApplyConfigurationsFromAssembly(typeof(EntityContext).Assembly);
+        }
     }
 }
