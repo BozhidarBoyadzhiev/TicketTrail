@@ -60,7 +60,16 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Приложете промените.
+        ///   Looks up a localized string similar to Админ.
+        /// </summary>
+        public static string AdminText {
+            get {
+                return ResourceManager.GetString("AdminText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Актулизирай.
         /// </summary>
         public static string ApplyChangesButtonText {
             get {
@@ -78,11 +87,38 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Променете вашият имейл.
+        /// </summary>
+        public static string ChangeEmailHeaderText {
+            get {
+                return ResourceManager.GetString("ChangeEmailHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Нов имейл.
         /// </summary>
         public static string ChangeEmailPlaceholderText {
             get {
                 return ResourceManager.GetString("ChangeEmailPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Променете вашата парола.
+        /// </summary>
+        public static string ChangePasswordHeaderText {
+            get {
+                return ResourceManager.GetString("ChangePasswordHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Потвърди новата парола.
+        /// </summary>
+        public static string ConfirmNewPasswordPlaceholderText {
+            get {
+                return ResourceManager.GetString("ConfirmNewPasswordPlaceholderText", resourceCulture);
             }
         }
         
@@ -375,6 +411,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Върни се към началната страница.
+        /// </summary>
+        public static string ReturnIndexPageText {
+            get {
+                return ResourceManager.GetString("ReturnIndexPageText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Изпрати заявка за промяна на парола.
         /// </summary>
         public static string SendResetRequestButtonText {
@@ -389,6 +434,15 @@ namespace TicketTrail.Common {
         public static string UserLockedOutErrorMessage {
             get {
                 return ResourceManager.GetString("UserLockedOutErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Потребител.
+        /// </summary>
+        public static string UserText {
+            get {
+                return ResourceManager.GetString("UserText", resourceCulture);
             }
         }
     }

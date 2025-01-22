@@ -88,28 +88,18 @@ public class AuthenticationController : Controller
     }
 
     [HttpGet("/register")]
-    [AllowAnonymous]
+    [Authorize(Roles="Admin")]
     public IActionResult Register()
     {
-        if (this.IsUserAuthenticated())
-        {
-            return this.RedirectToDefault();
-        }
-
         var model = new RegisterViewModel();
         return this.View(model);
     }
 
     [HttpPost("/register")]
     [ValidateAntiForgeryToken]
-    [AllowAnonymous]
+    [Authorize(Roles="Admin")]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
-        if (this.IsUserAuthenticated())
-        {
-            return this.RedirectToDefault();
-        }
-
         if (this.ModelState.IsValid)
         {
             var user = new ApplicationUser

@@ -6,6 +6,8 @@ using TicketTrail.Data;
 using TicketTrail.Presentation;
 using TicketTrail.Services;
 using TicketTrail.Services.Identity.Constants;
+using TicketTrail.Services.Profile;
+using TicketTrail.Services.Profile.Contract;
 
 var builder = WebApplication.CreateBuilder(args);
 

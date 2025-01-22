@@ -1,0 +1,72 @@
+﻿/* Profile Container */
+.profile .profile-container {
+    background-color: #f8f7fc;
+    border-radius: 10px;
+    padding: 2rem;
+}
+
+/* Header Styles */
+.profile .profile-header {
+    font-weight: bold;
+    font-size: 20px;
+    color: #333333;
+}
+
+.profile .profile-section-header {
+    font-weight: bold;
+    color: #333333;
+    margin-bottom: 1rem;
+}
+
+/* Input Field Styles */
+.profile .profile-input {
+    border-radius: 30px;
+    border: 1px solid #586371;
+    padding: 10px;
+    font-size: 16px;
+    height: 50px;
+}
+
+.profile .profile-input:focus {
+    border: 2px solid #007bff;
+}
+
+/* Button Styles */
+.profile .profile-button {
+    border-radius: 30px;
+    background-color: #007bff;
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    color: #ffffff;
+    transition: background-color 0.3s ease;
+    height: 50px;
+}
+
+.profile .profile-button:hover {
+    background-color: #0056b3;
+}
+
+/* Form Styles */
+.profile .profile-email-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile .profile-password-form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Validation Error Styles */
+.profile .profile-error {
+    font-size: 14px;
+    margin-top: 5px;
+    color: #dc3545;
+}
+
+/* Alert Styles */
+.profile .profile-alert {
+    font-size: 14px;
+}

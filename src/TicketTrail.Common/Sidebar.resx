@@ -30,4 +30,10 @@
     <data name="SidebarForthOptionDocs" xml:space="preserve">
         <value>Документи</value>
     </data>
+    <data name="AdminFirstOption" xml:space="preserve">
+        <value>Добави потребител</value>
+    </data>
+    <data name="AdminSecondOption" xml:space="preserve">
+        <value>Управлявай потребител</value>
+    </data>
 </root>

@@ -35,6 +35,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Navbar.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Profile.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Profile.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -57,6 +61,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Navbar.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Profile.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Profile.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

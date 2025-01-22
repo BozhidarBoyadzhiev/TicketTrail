@@ -106,7 +106,7 @@
         <value>Профил</value>
     </data>
     <data name="ApplyChangesButtonText" xml:space="preserve">
-        <value>Приложете промените</value>
+        <value>Актулизирай</value>
     </data>
     <data name="ChangeCredentialsSuccessMessage" xml:space="preserve">
         <value>Успешна смяна на имейл/парола</value>
@@ -128,5 +128,23 @@
     </data>
     <data name="NewPasswordIsEqualToTheOldPasswordErrorMessage" xml:space="preserve">
         <value>Новата парола не може да бъде като текущата</value>
+    </data>
+    <data name="ReturnIndexPageText" xml:space="preserve">
+        <value>Върни се към началната страница</value>
+    </data>
+    <data name="AdminText" xml:space="preserve">
+        <value>Админ</value>
+    </data>
+    <data name="UserText" xml:space="preserve">
+        <value>Потребител</value>
+    </data>
+    <data name="ConfirmNewPasswordPlaceholderText" xml:space="preserve">
+        <value>Потвърди новата парола</value>
+    </data>
+    <data name="ChangePasswordHeaderText" xml:space="preserve">
+        <value>Променете вашата парола</value>
+    </data>
+    <data name="ChangeEmailHeaderText" xml:space="preserve">
+        <value>Променете вашият имейл</value>
     </data>
 </root>
