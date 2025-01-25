@@ -429,6 +429,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Виж всички проекти.
+        /// </summary>
+        public static string SidebarDashboardFirstOption {
+            get {
+                return ResourceManager.GetString("SidebarDashboardFirstOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създай нов проект.
+        /// </summary>
+        public static string SidebarDashboardSecondOption {
+            get {
+                return ResourceManager.GetString("SidebarDashboardSecondOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Профилът Ви е временно заключен.
         /// </summary>
         public static string UserLockedOutErrorMessage {

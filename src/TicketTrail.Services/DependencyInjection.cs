@@ -4,6 +4,8 @@ using TicketTrail.Services.Common;
 using TicketTrail.Services.Identity;
 using TicketTrail.Services.Profile;
 using TicketTrail.Services.Profile.Contract;
+using TicketTrail.Services.Project.Contracts;
+using TicketTrail.Services.Project.Internals;
 
 namespace TicketTrail.Services;
 public static class DependencyInjection
@@ -16,7 +18,7 @@ public static class DependencyInjection
         services.AddIdentityServices();
 
         services.AddScoped<IProfileService, ProfileService>();
-
+        services.AddScoped<IProjectService, ProjectService>();
         return services;
     }
 }

@@ -147,4 +147,10 @@
     <data name="ChangeEmailHeaderText" xml:space="preserve">
         <value>Променете вашият имейл</value>
     </data>
+    <data name="SidebarDashboardSecondOption" xml:space="preserve">
+        <value>Създай нов проект</value>
+    </data>
+    <data name="SidebarDashboardFirstOption" xml:space="preserve">
+        <value>Виж всички проекти</value>
+    </data>
 </root>

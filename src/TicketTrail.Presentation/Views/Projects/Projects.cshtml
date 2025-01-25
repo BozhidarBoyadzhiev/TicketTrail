@@ -1,0 +1,38 @@
+﻿@model IEnumerable<TicketTrail.Data.Project>
+@{
+    Layout = "_Layout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="text-center mb-4">Проекти</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>@Project.NameHeaderTableText</th>
+                    <th class="text-center">@Project.TicketsHeaderTableText</th>
+                    <th>@Project.CreatedAtHeaderTableText</th>
+                    <th class="text-center">@Project.ActionsHeaderTableText</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var project in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@project.Name</td>
+                        <td class="text-center">@project.Tickets?.Count</td>
+                        <td class="text-muted">@project.CreatedOn.ToString()</td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@project.Id" class="btn btn-sm btn-primary">
+                                <i class="mdi mdi-eye"></i> @Project.ViewDetailsButtonText
+                            </a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

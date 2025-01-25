@@ -39,6 +39,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Profile.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Project.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Project.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -66,6 +70,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Profile.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Project.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Project.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

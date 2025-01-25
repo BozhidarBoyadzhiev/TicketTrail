@@ -9,55 +9,68 @@
         @Profile.RoleIsNotRecognizedErrorMessage;
 }
 
-<nav class="sidebar sidebar-offcanvas" id="sidebar" data-bs-toggle="collapse">
-    <ul class="nav flex-column">
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+    <ul class="nav">
         <li class="nav-item nav-profile">
-            <a asp-controller="Home" asp-action="Profile" class="nav-link flex-column">
-                <div class="d-flex flex-column text-center">
+            <a asp-controller="Home" asp-action="Profile" class="nav-link">
+                <div class="nav-profile-text d-flex flex-column text-center">
                     <span class="font-weight-bold mb-2">@email</span>
-                    <span class="text-secondary">Роля: @roleToBulgarian.ToLower()</span>
+                    <span class="text-secondary text-small">Роля: @roleToBulgarian.ToLower()</span>
                 </div>
             </a>
         </li>
         <li class="nav-item">
             <a asp-controller="Home" asp-action="Index" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.SidebarFirstOptionHome</span>
-                <i class="fa fa-home me-3"></i>
+                <span class="menu-title">@Sidebar.SidebarFirstOptionHome</span>
+                <i class="fa fa-home menu-icon text-black"></i>
             </a>
         </li>
         @if (role == "Admin")
         {
-        <li class="nav-item">
-            <a asp-controller="Authentication" asp-action="Register" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.AdminFirstOption</span>
-                <i class="fa fa-user-circle-o me-3"></i>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a asp-controller="Admin" asp-action="ManageUsers" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.AdminSecondOption</span>
-                <i class="fa fa-users me-3"></i>
-            </a>
-        </li>
+            <li class="nav-item">
+                <a asp-controller="Authentication" asp-action="Register" class="nav-link">
+                    <span class="menu-title">@Sidebar.AdminFirstOption</span>
+                    <i class="fa fa-user-circle-o menu-icon text-black"></i>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="ManageUsers" class="nav-link">
+                    <span class="menu-title">@Sidebar.AdminSecondOption</span>
+                    <i class="fa fa-users menu-icon text-black"></i>
+                </a>
+            </li>
         }
         <li class="nav-item">
-            <a  asp-controller="Home" asp-action="Inbox" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.SidebarSecondOptionInbox </span>
-                <i class="fa fa-inbox me-3"></i>
+            <a asp-controller="Home" asp-action="Inbox" class="nav-link">
+                <span class="menu-title">@Sidebar.SidebarSecondOptionInbox</span>
+                <i class="fa fa-inbox menu-icon text-black"></i>
             </a>
         </li>
         <li class="nav-item">
-            <a asp-controller="Home" asp-action="Dashboard" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.SidebarThirdOptionDashboard</span>
-                <i class="fa fa-dashboard me-3"></i>
+            <a class="nav-link" data-bs-toggle="collapse" href="#dashboard" aria-expanded="false" aria-controls="dashboard">
+                <span class="menu-title">@Sidebar.SidebarThirdOptionDashboard</span>
+                <i class="menu-arrow"></i>
+                <i class="fa fa-dashboard menu-icon text-black"></i>
             </a>
+            <div class="collapse" id="dashboard">
+                <ul class="nav flex-column sub-menu">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Projects" asp-action="Projects">@T.SidebarDashboardFirstOption</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Projects" asp-action="Create">@T.SidebarDashboardSecondOption</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link">Test</a>
+                    </li>
+                </ul>
+            </div>
         </li>
         <li class="nav-item">
             <a asp-controller="Home" asp-action="Documents" class="nav-link">
-                <span class="menu-title me-auto">@Sidebar.SidebarForthOptionDocs</span>
-                <i class="fa fa-file me-3"></i>
+                <span class="menu-title">@Sidebar.SidebarForthOptionDocs</span>
+                <i class="fa fa-file menu-icon text-black"></i>
             </a>
         </li>
-        <hr/>
     </ul>
 </nav>

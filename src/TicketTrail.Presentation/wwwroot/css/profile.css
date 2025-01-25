@@ -5,7 +5,6 @@
     padding: 2rem;
 }
 
-/* Header Styles */
 .profile .profile-header {
     font-weight: bold;
     font-size: 20px;
@@ -47,7 +46,6 @@
     background-color: #0056b3;
 }
 
-/* Form Styles */
 .profile .profile-email-form {
     display: flex;
     align-items: center;

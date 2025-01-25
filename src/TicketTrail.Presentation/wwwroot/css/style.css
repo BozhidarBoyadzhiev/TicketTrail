@@ -11410,7 +11410,7 @@ textarea.is-invalid.tt-hint, .select2-container--default .select2-selection--sin
   outline: 0;
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn-check:checked + .btn, .ajax-upload-dragdrop .btn-check:checked + .ajax-file-upload, :not(.btn-check) + .btn:active, .ajax-upload-dragdrop :not(.btn-check) + .ajax-file-upload:active, .btn:first-child:active, .ajax-upload-dragdrop .ajax-file-upload:first-child:active, .btn.active, .ajax-upload-dragdrop .active.ajax-file-upload, .btn.show, .ajax-upload-dragdrop .show.ajax-file-upload {
+.btn-check:checked + .btn, .ajax-upload-dragdrop .btn-check:checked + .ajax-file-upload, :not(.btn-check) + .btn:active, .ajax-upload-dragdrop :not(.btn-check) + .ajax-file-upload:active, .btn:first-child:active, .ajax-upload-dragdrop .ajax-file-upload:first-child:active, .ajax-upload-dragdrop, .btn.show, .ajax-upload-dragdrop .show.ajax-file-upload {
   color: var(--bs-btn-active-color);
   background-color: var(--bs-btn-active-bg);
   border-color: var(--bs-btn-active-border-color);
@@ -12122,7 +12122,7 @@ textarea.is-invalid.tt-hint, .select2-container--default .select2-selection--sin
 .btn-group-vertical > .btn:active,
 .ajax-upload-dragdrop .btn-group-vertical > .ajax-file-upload:active,
 .btn-group-vertical > .btn.active,
-.ajax-upload-dragdrop .btn-group-vertical > .active.ajax-file-upload {
+.ajax-upload-dragdrop .btn-group-vertical {
   z-index: 1;
 }
 

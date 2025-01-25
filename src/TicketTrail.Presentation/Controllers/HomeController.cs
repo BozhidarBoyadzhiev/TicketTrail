@@ -15,6 +15,7 @@ using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Profile.Contract;
+using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 
