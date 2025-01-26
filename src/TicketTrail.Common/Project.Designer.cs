@@ -202,14 +202,5 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Виж повече детайли.
-        /// </summary>
-        public static string ViewDetailsButtonText {
-            get {
-                return ResourceManager.GetString("ViewDetailsButtonText", resourceCulture);
-            }
-        }
     }
 }

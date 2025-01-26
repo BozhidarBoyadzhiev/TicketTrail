@@ -4,18 +4,20 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TicketTrail.Data;
+using TicketTrail.Common;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Project.Contracts;
+using Project = TicketTrail.Data.Project;
 
 namespace TicketTrail.Presentation.Controllers;
 
+[Authorize(Roles="Admin")]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
-public class ProjectsController : Controller
+public class AdminProjectsController : Controller
 {
     private readonly IProjectService projectService;
 
-    public ProjectsController(IProjectService projectService)
+    public AdminProjectsController(IProjectService projectService)
     {
         this.projectService = projectService;
     }
@@ -52,7 +54,27 @@ public class ProjectsController : Controller
             CreatedOn = DateTime.UtcNow,
         };
 
+        this.TempData["MessageText"] = Admin.CreationOfProjectSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+
         await this.projectService.CreateProjectAsync(project);
+
+        return this.RedirectToAction(nameof(this.Projects));
+    }
+
+    [HttpPost("/projects/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int projectId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.RedirectToAction(nameof(this.Projects));
+        }
+
+        this.TempData["MessageText"] = Admin.DeletionOfProjectSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+
+        await this.projectService.DeleteProjectAsync(projectId);
 
         return this.RedirectToAction(nameof(this.Projects));
     }

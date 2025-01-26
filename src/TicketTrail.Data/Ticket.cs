@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,8 +9,11 @@ public class Ticket : AuditableEntity
 {
     public required string Title { get; set; }
     public string? Description { get; set; }
-    public string Status { get; set; } = "Open"; // Open, In Progress, Resolved, Closed
-    public string Priority { get; set; } = "Medium"; // Low, Medium, High
+    public string Status { get; set; } = "Open";
+    public string Priority { get; set; } = "Medium";
+
+    public DateTime DueTo { get; set; }
+
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
 

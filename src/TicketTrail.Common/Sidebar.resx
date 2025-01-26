@@ -30,10 +30,19 @@
     <data name="SidebarForthOptionDocs" xml:space="preserve">
         <value>Документи</value>
     </data>
-    <data name="AdminFirstOption" xml:space="preserve">
+    <data name="AdminSidebarFirstOptionAddUser" xml:space="preserve">
         <value>Добави потребител</value>
     </data>
-    <data name="AdminSecondOption" xml:space="preserve">
+    <data name="AdminSidebarSecondOptionManageUsers" xml:space="preserve">
         <value>Управлявай потребител</value>
+    </data>
+    <data name="AdminSidebarThirdOptionProjects" xml:space="preserve">
+        <value>Проекти</value>
+    </data>
+    <data name="AdminProjectsFirstButtonSeeAllProjects" xml:space="preserve">
+        <value>Виж всички проекти</value>
+    </data>
+    <data name="AdminProjectsSecondButtonSeeCreateProject" xml:space="preserve">
+        <value>Създай нов проект</value>
     </data>
 </root>

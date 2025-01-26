@@ -25,6 +25,22 @@ internal class ProjectService : IProjectService
         return project;
     }
 
+    public async Task<Data.Project> EditProjectAsync(int projectId)
+    {
+        return (await this.dbContext.Projects.FindAsync(projectId))!;
+    }
+
+    public async Task<Data.Project> DeleteProjectAsync(int projectId)
+    {
+        var project = await this.dbContext.Projects
+            .Include(p => p.Tickets)
+            .FirstOrDefaultAsync(p => p.Id == projectId);
+
+        this.dbContext.Projects.Remove(project!);
+        await this.dbContext.SaveChangesAsync();
+        return project!;
+    }
+
     public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
     {
         return await this.dbContext.Projects

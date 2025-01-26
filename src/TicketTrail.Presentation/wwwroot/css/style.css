@@ -26287,3 +26287,37 @@ dl li {
   flex-grow: 1;
 }
 /*# sourceMappingURL=maps/style.css.map */
+
+.btn-read {
+  background-color: #FFFFFF !important;
+  color: black !important;
+  border: 1px solid #A0A0A0 !important;
+  transition: all 0.3s ease;
+}
+
+.btn-read.active {
+  border-color: #000000 !important;
+  background-color: #F0F0F0 !important;
+}
+
+.btn-edit {
+  background-color: #007BFF !important;
+  color: white !important;
+  border: 1px solid #A0A0A0 !important;
+  transition: background-color 0.3s ease;
+}
+
+.btn-edit:hover {
+  background-color: #0056D2 !important;
+}
+
+.btn-delete {
+  background-color: #FF4C4C !important;
+  color: white !important;
+  border: 1px solid #A0A0A0 !important;
+  transition: background-color 0.3s ease;
+}
+
+.btn-delete:hover {
+  background-color: #E63939 !important;
+}

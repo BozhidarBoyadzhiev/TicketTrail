@@ -30,9 +30,6 @@
     <data name="CreatedAtHeaderTableText" xml:space="preserve">
         <value>Създадено на</value>
     </data>
-    <data name="ViewDetailsButtonText" xml:space="preserve">
-        <value>Виж повече детайли</value>
-    </data>
     <data name="ProjectHeaderFormText" xml:space="preserve">
         <value>Създай нов проект</value>
     </data>

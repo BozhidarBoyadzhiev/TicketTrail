@@ -159,6 +159,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изтрий.
+        /// </summary>
+        public static string DeleteButtonText {
+            get {
+                return ResourceManager.GetString("DeleteButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Редактирай.
+        /// </summary>
+        public static string EditButtonText {
+            get {
+                return ResourceManager.GetString("EditButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Имейлът е в невалиден формат.
         /// </summary>
         public static string EmailIsInvalidErrorMessage {
@@ -209,6 +227,15 @@ namespace TicketTrail.Common {
         public static string ForgotPasswordTitle {
             get {
                 return ResourceManager.GetString("ForgotPasswordTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to часа.
+        /// </summary>
+        public static string HoursText {
+            get {
+                return ResourceManager.GetString("HoursText", resourceCulture);
             }
         }
         
@@ -348,6 +375,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Покажи.
+        /// </summary>
+        public static string ReadButtonText {
+            get {
+                return ResourceManager.GetString("ReadButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Регистрация.
         /// </summary>
         public static string RegisterButtonText {
@@ -425,24 +461,6 @@ namespace TicketTrail.Common {
         public static string SendResetRequestButtonText {
             get {
                 return ResourceManager.GetString("SendResetRequestButtonText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Виж всички проекти.
-        /// </summary>
-        public static string SidebarDashboardFirstOption {
-            get {
-                return ResourceManager.GetString("SidebarDashboardFirstOption", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Създай нов проект.
-        /// </summary>
-        public static string SidebarDashboardSecondOption {
-            get {
-                return ResourceManager.GetString("SidebarDashboardSecondOption", resourceCulture);
             }
         }
         

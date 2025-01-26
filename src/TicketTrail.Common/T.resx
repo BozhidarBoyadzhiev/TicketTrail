@@ -147,10 +147,16 @@
     <data name="ChangeEmailHeaderText" xml:space="preserve">
         <value>Променете вашият имейл</value>
     </data>
-    <data name="SidebarDashboardSecondOption" xml:space="preserve">
-        <value>Създай нов проект</value>
+    <data name="HoursText" xml:space="preserve">
+        <value>часа</value>
     </data>
-    <data name="SidebarDashboardFirstOption" xml:space="preserve">
-        <value>Виж всички проекти</value>
+    <data name="EditButtonText" xml:space="preserve">
+        <value>Редактирай</value>
+    </data>
+    <data name="DeleteButtonText" xml:space="preserve">
+        <value>Изтрий</value>
+    </data>
+    <data name="ReadButtonText" xml:space="preserve">
+        <value>Покажи</value>
     </data>
 </root>

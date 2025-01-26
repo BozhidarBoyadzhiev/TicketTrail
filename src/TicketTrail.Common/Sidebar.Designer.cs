@@ -60,20 +60,47 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Виж всички проекти.
+        /// </summary>
+        public static string AdminProjectsFirstButtonSeeAllProjects {
+            get {
+                return ResourceManager.GetString("AdminProjectsFirstButtonSeeAllProjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създай нов проект.
+        /// </summary>
+        public static string AdminProjectsSecondButtonSeeCreateProject {
+            get {
+                return ResourceManager.GetString("AdminProjectsSecondButtonSeeCreateProject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Добави потребител.
         /// </summary>
-        public static string AdminFirstOption {
+        public static string AdminSidebarFirstOptionAddUser {
             get {
-                return ResourceManager.GetString("AdminFirstOption", resourceCulture);
+                return ResourceManager.GetString("AdminSidebarFirstOptionAddUser", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Управлявай потребител.
         /// </summary>
-        public static string AdminSecondOption {
+        public static string AdminSidebarSecondOptionManageUsers {
             get {
-                return ResourceManager.GetString("AdminSecondOption", resourceCulture);
+                return ResourceManager.GetString("AdminSidebarSecondOptionManageUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Проекти.
+        /// </summary>
+        public static string AdminSidebarThirdOptionProjects {
+            get {
+                return ResourceManager.GetString("AdminSidebarThirdOptionProjects", resourceCulture);
             }
         }
         
