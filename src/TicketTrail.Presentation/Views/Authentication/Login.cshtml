@@ -1,0 +1,60 @@
+﻿@using TicketTrail.Presentation.Extensions
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    var globalError = this.ViewContext.ModelState.GetFirstGlobalError();
+}
+@if (TempData.ContainsKey("MessageText"))
+{
+    <span class="d-block alert alert-@TempData["MessageVariant"]">
+        @TempData["MessageText"]
+    </span>
+}
+
+@if (!string.IsNullOrWhiteSpace(globalError))
+{
+    <span class="d-block alert alert-danger">
+        @globalError
+    </span>
+}
+
+<h4>@T.LoginTitle</h4>
+<form asp-action="Login" method="post">
+    <div class="form-group">
+        <input
+            type="text"
+            class="form-control form-control-lg username"
+            asp-for="Email"
+            placeholder="@T.EmailPlaceholderText">
+        <span class="text-danger mt-2" asp-validation-for="Email"></span>
+    </div>
+    <div class="form-group">
+        <input
+            type="password"
+            class="form-control form-control-lg"
+            asp-for="Password"
+            placeholder="@T.PasswordPlaceholderText">
+        <span class="text-danger mt-2" asp-validation-for="Password"></span>
+    </div>
+    <div class="form-group d-flex align-items-center">
+        <input
+            class="form-check-input me-2"
+            asp-for="RememberMe"
+            type="checkbox"
+            id="rememberMe">
+        <label
+            class="form-check-label mb-0"
+            for="rememberMe"
+            style="font-size: large;">
+            @T.RememberMeLabel
+        </label>
+    </div>
+    <div class="mt-3 d-grid gap-2">
+        <button type="submit" class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn">
+            @T.LoginButtonText
+        </button>
+    </div>
+</form>
+<div class="text-center mt-3">
+    <a class="small" href="@Url.Action("ForgotPassword")">@T.ForgotPasswordLinkText</a>
+</div>

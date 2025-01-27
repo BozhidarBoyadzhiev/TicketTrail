@@ -1,0 +1,19 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "{{ConnectionString}}"
+  },
+  "Email": {
+      "SmtpHost": "smtp.gmail.com",
+      "SmtpPort": 587,
+      "EnableSSL": true,
+      "SenderEmail": "email",
+      "SenderPassword": "123"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

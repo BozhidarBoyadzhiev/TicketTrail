@@ -1,0 +1,78 @@
+﻿@model IEnumerable<TicketTrail.Data.Project>
+@{
+    Layout = "_Layout";
+    var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        @if (TempData.ContainsKey("MessageText"))
+        {
+            <span class="profile-alert d-block alert alert-@TempData["MessageVariant"]">
+                @TempData["MessageText"]
+            </span>
+        }
+
+        <h2 class="text-center mb-4">@Project.ProjectHeaderText</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>@Project.NameHeaderTableText</th>
+                    <th class="text-center">@Project.TicketsHeaderTableText</th>
+                    <th>@Project.CreatedAtHeaderTableText</th>
+                    <th>@Project.CreatedByHeaderTableText</th>
+                    <th>@Project.UpdateOnByHeaderTableText</th>
+                    <th>@Project.UpdateByHeaderTableText</th>
+                    <th class="text-center">@Project.ActionsHeaderTableText</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var project in Model)
+                {
+                    var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn!.Value, bulgarianTimeZone);
+                    var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn!.Value, bulgarianTimeZone);
+
+                    <tr>
+                        <td class="fw-bold">@project.Name</td>
+                        <td class="text-center">@project.Tickets?.Count</td>
+                        <td class="text-muted font-weight-bold">
+                            @localTimeCreatedOn.ToString("dd/MM/yyyy") @T.AtText @localTimeCreatedOn.ToString("HH:mm")
+                        </td>
+                        <td class="text-muted font-weight-bold">@project.CreatedBy</td>
+                        <td class="text-muted font-weight-bold">
+                            @((project.UpdatedOn.HasValue)
+                                ? localTimeUpdatedOn.ToString("dd/MM/yyyy") + " " + @T.AtText + " " + @localTimeUpdatedOn.ToString("HH:mm")
+                                : "---")
+                        </td>
+                        <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
+                        <td class="d-flex justify-content-center gap-2">
+                            <a asp-action="Read" asp-route-projectId="@project.Id">
+                                <button type="submit" class="btn btn-sm btn-read"><i class="mdi mdi-eye"></i> @T.ReadButtonText</button>
+                            </a>
+                            <a asp-action="Update" asp-route-projectId="@project.Id">
+                                <button type="submit" class="btn btn-sm btn-edit">
+                                    <i class="mdi mdi-pencil"></i> @T.EditButtonText
+                                </button>
+                            </a>
+                            <form asp-action="Delete" asp-route-projectId="@project.Id" method="post" onsubmit="return confirmDelete()">
+                                <button type="submit" class="btn btn-sm btn-delete">
+                                    <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        return window.confirm(@Html.Raw($"'{Admin.DeleteConfiramtionMessage}'"));
+    }
+</script>

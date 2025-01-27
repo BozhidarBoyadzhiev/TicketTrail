@@ -1,0 +1,90 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <CodeAnalysisRuleSet>../../TicketTrail.ruleset</CodeAnalysisRuleSet>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Karagogov.DevToolkit.Abstractions" Version="1.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Update="T.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>T.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Emails.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Emails.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Sidebar.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Sidebar.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Navbar.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Navbar.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Profile.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Profile.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Project.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Project.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Admin.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Admin.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="T.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>T.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Emails.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Emails.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Sidebar.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Sidebar.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Navbar.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Navbar.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Profile.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Profile.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Project.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Project.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Admin.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Admin.resx</DependentUpon>
+      </Compile>
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,47 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace TicketTrail.Data;
+
+public class Ticket : AuditableEntity
+{
+    public required string Title { get; set; }
+    public string? Description { get; set; }
+    public string Status { get; set; } = "Open";
+    public string Priority { get; set; } = "Medium";
+
+    public DateTime DueTo { get; set; }
+
+    public long ProjectId { get; set; }
+    public Project? Project { get; set; }
+
+    public ICollection<Comment> Comments { get; set; } = new HashSet<Comment>();
+
+    internal class Configuration : IEntityTypeConfiguration<Ticket>
+    {
+        public void Configure(EntityTypeBuilder<Ticket> builder)
+        {
+            builder.Property(x => x.Title)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            builder.Property(x => x.Description)
+                .HasMaxLength(2000);
+
+            builder.Property(x => x.Status)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            builder.Property(x => x.Priority)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            builder.HasOne(x => x.Project)
+                .WithMany(x => x.Tickets)
+                .HasForeignKey(x => x.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+}
