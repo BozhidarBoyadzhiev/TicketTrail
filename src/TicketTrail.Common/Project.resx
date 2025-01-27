@@ -102,4 +102,7 @@
     <data name="ReturnToProjectsPageButtonText" xml:space="preserve">
         <value>Върни се назад</value>
     </data>
+    <data name="ManageTicketsButtonText" xml:space="preserve">
+        <value>Управлявай билетите</value>
+    </data>
 </root>

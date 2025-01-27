@@ -1,0 +1,29 @@
+﻿<li class="nav-item">
+    <a asp-controller="Authentication" asp-action="Register" class="nav-link">
+        <span class="menu-title">@Sidebar.AdminSidebarFirstOptionAddUser</span>
+        <i class="fa fa-user-circle-o menu-icon text-black"></i>
+    </a>
+</li>
+<li class="nav-item">
+    <a asp-controller="Admin" asp-action="ManageUsers" class="nav-link">
+        <span class="menu-title">@Sidebar.AdminSidebarSecondOptionManageUsers</span>
+        <i class="fa fa-users menu-icon text-black"></i>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" data-bs-toggle="collapse" href="#dashboard" aria-expanded="false" aria-controls="dashboard">
+        <span class="menu-title">@Sidebar.AdminSidebarThirdOptionProjects</span>
+        <i class="menu-arrow"></i>
+        <i class="fa fa-solid fa-table menu-icon text-black"></i>
+    </a>
+    <div class="collapse" id="dashboard">
+        <ul class="nav flex-column sub-menu">
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="AdminProjects" asp-action="Projects">@Sidebar.AdminProjectsFirstButtonSeeAllProjects</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="AdminProjects" asp-action="Create">@Sidebar.AdminProjectsSecondButtonSeeCreateProject</a>
+            </li>
+        </ul>
+    </div>
+</li>

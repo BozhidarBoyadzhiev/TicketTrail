@@ -63,12 +63,12 @@ internal class ProjectService : IProjectService
         return project!;
     }
 
-    public async Task<Data.Project?> GetProjectByIdAsync(int id)
+    public async Task<Data.Project?> GetProjectByIdAsync(int ticketId)
     {
         return await this.dbContext.Projects
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .Include(p => p.Tickets)
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 }

@@ -150,6 +150,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Управлявай билетите.
+        /// </summary>
+        public static string ManageTicketsButtonText {
+            get {
+                return ResourceManager.GetString("ManageTicketsButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Име.
         /// </summary>
         public static string NameHeaderTableText {

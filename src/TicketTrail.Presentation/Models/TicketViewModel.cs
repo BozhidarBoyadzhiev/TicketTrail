@@ -1,0 +1,46 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace TicketTrail.Presentation.Models;
+
+public class TicketViewModel
+{
+    public int Id { get; set; }
+    public int ProjectId { get; set; }
+
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "TicketTitleRequiredErrorMessage")]
+    [StringLength(
+        100,
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "TicketTitleStringLengthErrorMessage",
+        MinimumLength = 3)]
+    public string? Title { get; set; }
+
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "DescriptionRequiredErrorMessage")]
+    [StringLength(
+        500,
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "DescriptionStringLengthErrorMessage")]
+    public string? Description { get; set; }
+
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "StatusRequiredErrorMessage")]
+    public string? Status { get; set; }
+
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "PriorityRequiredErrorMessage")]
+    public string? Priority { get; set; }
+
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Ticket),
+        ErrorMessageResourceName = "DueToRequiredErrorMessage")]
+    public DateTime DueTo { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+}

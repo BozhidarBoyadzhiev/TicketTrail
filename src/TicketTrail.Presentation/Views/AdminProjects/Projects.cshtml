@@ -48,20 +48,29 @@
                                 : "---")
                         </td>
                         <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
-                        <td class="d-flex justify-content-center gap-2">
-                            <a asp-action="Read" asp-route-projectId="@project.Id">
-                                <button type="submit" class="btn btn-sm btn-read"><i class="mdi mdi-eye"></i> @T.ReadButtonText</button>
-                            </a>
-                            <a asp-action="Update" asp-route-projectId="@project.Id">
-                                <button type="submit" class="btn btn-sm btn-edit">
-                                    <i class="mdi mdi-pencil"></i> @T.EditButtonText
-                                </button>
-                            </a>
-                            <form asp-action="Delete" asp-route-projectId="@project.Id" method="post" onsubmit="return confirmDelete()">
-                                <button type="submit" class="btn btn-sm btn-delete">
-                                    <i class="mdi mdi-delete"></i> @T.DeleteButtonText
-                                </button>
-                            </form>
+                        <td>
+                            <div class="d-flex flex-column gap-2">
+                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name" class="w-100">
+                                    <button type="submit" class="btn btn-sm btn-info w-100">
+                                        <i class="mdi mdi-ticket"></i> @Project.ManageTicketsButtonText
+                                    </button>
+                                </a>
+                                <div class="d-flex justify-content-between gap-2">
+                                    <a asp-action="Read" asp-route-projectId="@project.Id">
+                                        <button type="submit" class="btn btn-sm btn-read"><i class="mdi mdi-eye"></i> @T.ReadButtonText</button>
+                                    </a>
+                                    <a asp-action="Update" asp-route-projectId="@project.Id">
+                                        <button type="submit" class="btn btn-sm btn-edit">
+                                            <i class="mdi mdi-pencil"></i> @T.EditButtonText
+                                        </button>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-projectId="@project.Id" method="post" onsubmit="return confirmDelete()">
+                                        <button type="submit" class="btn btn-sm btn-delete">
+                                            <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 }

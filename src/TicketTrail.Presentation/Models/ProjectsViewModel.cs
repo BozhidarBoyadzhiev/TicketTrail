@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace TicketTrail.Presentation.Models;
@@ -32,4 +33,6 @@ public class ProjectsViewModel
     public string? UpdatedBy { get; set; }
 
     public int TicketCount { get; set; }
+
+    public ICollection<TicketViewModel> Tickets { get; set; } = new HashSet<TicketViewModel>();
 }

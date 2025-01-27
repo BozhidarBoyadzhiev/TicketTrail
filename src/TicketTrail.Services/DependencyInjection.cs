@@ -1,11 +1,14 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TicketTrail.Data;
 using TicketTrail.Services.Common;
 using TicketTrail.Services.Identity;
 using TicketTrail.Services.Profile;
 using TicketTrail.Services.Profile.Contract;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.Project.Internals;
+using TicketTrail.Services.TIcket.Contracts;
+using TicketTrail.Services.TIcket.Internals;
 
 namespace TicketTrail.Services;
 public static class DependencyInjection
@@ -19,6 +22,7 @@ public static class DependencyInjection
 
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<ITicketService, TicketService>();
         return services;
     }
 }

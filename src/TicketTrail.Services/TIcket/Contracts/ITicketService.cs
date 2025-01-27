@@ -1,0 +1,14 @@
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using TicketTrail.Data;
+
+namespace TicketTrail.Services.TIcket.Contracts;
+
+public interface ITicketService
+{
+    Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket);
+    public Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket);
+    Task<Data.Ticket> DeleteTicketAsync(int ticketId);
+    Task<IEnumerable<Data.Ticket>> GetAllTicketsAsync();
+    Task<Data.Ticket?> GetTicketByIdAsync(int id);
+}
