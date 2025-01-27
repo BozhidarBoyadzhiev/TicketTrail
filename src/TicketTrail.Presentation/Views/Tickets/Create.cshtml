@@ -6,7 +6,7 @@ Layout = "_Layout";
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
 
-        <h2 class="form-header">@Ticket.ProjectText "@ViewBag.ProjectName" - @Ticket.TicketHeaderCreateFormText</h2>
+        <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - "@ViewBag.ProjectName"</h2>
         <hr />
 
         <form asp-action="Create" asp-controller="Tickets" method="post" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@Model.Id">
@@ -27,9 +27,9 @@ Layout = "_Layout";
             <div class="form-group">
                 <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
                 <select asp-for="Status" class="form-control form-select">
-                    <option value="Open">@Ticket.OpenText</option>
-                    <option value="In Progress">@Ticket.InProgressText</option>
-                    <option value="Closed">@Ticket.ClosedText</option>
+                    <option value="@Ticket.OpenText">@Ticket.OpenText</option>
+                    <option value="@Ticket.InProgressText">@Ticket.InProgressText</option>
+                    <option value="@Ticket.ClosedText">@Ticket.ClosedText</option>
                 </select>
                 <span asp-validation-for="Status" class="form-error"></span>
             </div>
@@ -37,20 +37,24 @@ Layout = "_Layout";
             <div class="form-group">
                 <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
                 <select asp-for="Priority" class="form-control form-select">
-                    <option value="Low">@Ticket.LowText</option>
-                    <option value="Medium">@Ticket.MediumText</option>
-                    <option value="High">@Ticket.HighText</option>
+                    <option value="@Ticket.LowText">@Ticket.LowText</option>
+                    <option value="@Ticket.MediumText">@Ticket.MediumText</option>
+                    <option value="@Ticket.HighText">@Ticket.HighText</option>
                 </select>
                 <span asp-validation-for="Priority" class="form-error"></span>
             </div>
 
             <div class="form-group">
                 <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
-                <input asp-for="DueTo" value="@DateTime.Now.ToString("yyyy-MM-dd")" type="date" class="form-control form-input" />
+                <input asp-for="DueTo"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       type="date"
+                       class="form-control form-input"
+                       min="@DateTime.Now.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="DueTo" class="form-error"></span>
             </div>
 
-            <input asp-for="ProjectId" type="hidden" value="@ViewBag.ProjectId"/>
+            <input asp-for="ProjectId" type="hidden">
             
             <div class="form-buttons">
                 <button type="submit" class="form-button">

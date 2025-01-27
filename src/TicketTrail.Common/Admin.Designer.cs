@@ -69,11 +69,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Сигурни ли сте, че искате да изтриете този проект? Това действие не може да бъде отменено..
+        ///   Looks up a localized string similar to Сигурни ли сте, че искате да изтриете този запис? Това действие не може да бъде отменено..
         /// </summary>
-        public static string DeleteConfiramtionMessage {
+        public static string DeleteConfirmationMessage {
             get {
-                return ResourceManager.GetString("DeleteConfiramtionMessage", resourceCulture);
+                return ResourceManager.GetString("DeleteConfirmationMessage", resourceCulture);
             }
         }
         

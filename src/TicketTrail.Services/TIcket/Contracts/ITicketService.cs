@@ -9,6 +9,6 @@ public interface ITicketService
     Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket);
     public Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket);
     Task<Data.Ticket> DeleteTicketAsync(int ticketId);
-    Task<IEnumerable<Data.Ticket>> GetAllTicketsAsync();
+    Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(int projectId);
     Task<Data.Ticket?> GetTicketByIdAsync(int id);
 }

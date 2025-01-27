@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
@@ -56,11 +57,18 @@ internal class ProjectService : IProjectService
     {
         var project = await this.dbContext.Projects
             .Include(p => p.Tickets)
+            .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
-        this.dbContext.Projects.Remove(project!);
+        foreach (var ticket in project!.Tickets.ToList())
+        {
+            this.dbContext.Comments.RemoveRange(ticket.Comments);
+            this.dbContext.Tickets.Remove(ticket);
+        }
+
+        this.dbContext.Projects.Remove(project);
         await this.dbContext.SaveChangesAsync();
-        return project!;
+        return project;
     }
 
     public async Task<Data.Project?> GetProjectByIdAsync(int ticketId)
@@ -68,7 +76,6 @@ internal class ProjectService : IProjectService
         return await this.dbContext.Projects
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
-            .Include(p => p.Tickets)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 }

@@ -71,9 +71,9 @@ namespace TicketTrail.Common {
         /// <summary>
         ///   Looks up a localized string similar to Активен от.
         /// </summary>
-        public static string ActiveFrom {
+        public static string ActiveDurationText {
             get {
-                return ResourceManager.GetString("ActiveFrom", resourceCulture);
+                return ResourceManager.GetString("ActiveDurationText", resourceCulture);
             }
         }
         
@@ -87,7 +87,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създадено на.
+        ///   Looks up a localized string similar to Създаден на.
         /// </summary>
         public static string CreatedAtHeaderTableText {
             get {
@@ -96,7 +96,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създадено от.
+        ///   Looks up a localized string similar to Създаден от.
         /// </summary>
         public static string CreatedByHeaderTableText {
             get {
@@ -105,7 +105,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създадено.
+        ///   Looks up a localized string similar to Създаден.
         /// </summary>
         public static string CreatedText {
             get {
@@ -186,6 +186,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Няма създадени билети.
+        /// </summary>
+        public static string NoTicketsMessage {
+            get {
+                return ResourceManager.GetString("NoTicketsMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Върни се назад.
         /// </summary>
         public static string ProjectCancelButtonText {
@@ -218,6 +227,15 @@ namespace TicketTrail.Common {
         public static string ProjectDescriptionPlaceholderText {
             get {
                 return ResourceManager.GetString("ProjectDescriptionPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Описание на проекта.
+        /// </summary>
+        public static string ProjectDescriptionTitleText {
+            get {
+                return ResourceManager.GetString("ProjectDescriptionTitleText", resourceCulture);
             }
         }
         
@@ -276,6 +294,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Статистики за проекта.
+        /// </summary>
+        public static string ProjectStatsTitleТext {
+            get {
+                return ResourceManager.GetString("ProjectStatsTitleТext", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Хронология на проекта.
+        /// </summary>
+        public static string ProjectTimelineTitleText {
+            get {
+                return ResourceManager.GetString("ProjectTimelineTitleText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Върни се назад.
         /// </summary>
         public static string ReturnToProjectsPageButtonText {
@@ -299,6 +335,15 @@ namespace TicketTrail.Common {
         public static string TicketsHeaderTableText {
             get {
                 return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Списък с билетите.
+        /// </summary>
+        public static string TicketsListTitleText {
+            get {
+                return ResourceManager.GetString("TicketsListTitleText", resourceCulture);
             }
         }
         

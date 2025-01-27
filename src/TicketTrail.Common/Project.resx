@@ -28,7 +28,7 @@
         <value>Билети</value>
     </data>
     <data name="CreatedAtHeaderTableText" xml:space="preserve">
-        <value>Създадено на</value>
+        <value>Създаден на</value>
     </data>
     <data name="ProjectHeaderCreateFormText" xml:space="preserve">
         <value>Създай нов проект</value>
@@ -70,7 +70,7 @@
         <value>Обнови проект</value>
     </data>
     <data name="CreatedByHeaderTableText" xml:space="preserve">
-        <value>Създадено от</value>
+        <value>Създаден от</value>
     </data>
     <data name="UpdateOnByHeaderTableText" xml:space="preserve">
         <value>Обновено на</value>
@@ -79,7 +79,7 @@
         <value>Обновено от</value>
     </data>
     <data name="CreatedText" xml:space="preserve">
-        <value>Създадено</value>
+        <value>Създаден</value>
     </data>
     <data name="ByText" xml:space="preserve">
         <value>от</value>
@@ -93,9 +93,6 @@
     <data name="TicketsCountText" xml:space="preserve">
         <value>Брой на билетите</value>
     </data>
-    <data name="ActiveFrom" xml:space="preserve">
-        <value>Активен от</value>
-    </data>
     <data name="DaysText" xml:space="preserve">
         <value>дни</value>
     </data>
@@ -104,5 +101,23 @@
     </data>
     <data name="ManageTicketsButtonText" xml:space="preserve">
         <value>Управлявай билетите</value>
+    </data>
+    <data name="TicketsListTitleText" xml:space="preserve">
+        <value>Списък с билетите</value>
+    </data>
+    <data name="NoTicketsMessage" xml:space="preserve">
+        <value>Няма създадени билети</value>
+    </data>
+    <data name="ProjectDescriptionTitleText" xml:space="preserve">
+        <value>Описание на проекта</value>
+    </data>
+    <data name="ProjectTimelineTitleText" xml:space="preserve">
+        <value>Хронология на проекта</value>
+    </data>
+    <data name="ProjectStatsTitleТext" xml:space="preserve">
+        <value>Статистики за проекта</value>
+    </data>
+    <data name="ActiveDurationText" xml:space="preserve">
+        <value>Активен от</value>
     </data>
 </root>

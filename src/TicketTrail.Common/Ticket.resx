@@ -22,7 +22,7 @@
         <value>Успешно създадохте билет</value>
     </data>
     <data name="TicketHeaderCreateFormText" xml:space="preserve">
-        <value>билет</value>
+        <value>Създай нов билет за проект</value>
     </data>
     <data name="TicketTitleFormText" xml:space="preserve">
         <value>Заглавие на билета</value>
@@ -43,7 +43,7 @@
         <value>Отворен</value>
     </data>
     <data name="InProgressText" xml:space="preserve">
-        <value>В прогрес</value>
+        <value>В процес</value>
     </data>
     <data name="ClosedText" xml:space="preserve">
         <value>Затворен</value>
@@ -69,9 +69,6 @@
     <data name="TicketCreateButtonText" xml:space="preserve">
         <value>Създай</value>
     </data>
-    <data name="ProjectText" xml:space="preserve">
-        <value>Проект</value>
-    </data>
     <data name="TicketTitleRequiredErrorMessage" xml:space="preserve">
         <value>Заглавието на билета е задължително поле</value>
     </data>
@@ -92,5 +89,26 @@
     </data>
     <data name="DueToRequiredErrorMessage" xml:space="preserve">
         <value>Срока на изпълнимост на билета е задължително поле</value>
+    </data>
+    <data name="AddTicketButtonText" xml:space="preserve">
+        <value>Добави билет</value>
+    </data>
+    <data name="TitleHeaderText" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="StatusHeaderText" xml:space="preserve">
+        <value>Статус</value>
+    </data>
+    <data name="PriorityHeaderText" xml:space="preserve">
+        <value>Приоритет</value>
+    </data>
+    <data name="TicketHeaderCardText" xml:space="preserve">
+        <value>Билети на проект</value>
+    </data>
+    <data name="DeletionOfTicketSuccessMessage" xml:space="preserve">
+        <value>Успешно изтрихте билет</value>
+    </data>
+    <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
+        <value>Успешно обновихте билет</value>
     </data>
 </root>

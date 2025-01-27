@@ -60,6 +60,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Добави билет.
+        /// </summary>
+        public static string AddTicketButtonText {
+            get {
+                return ResourceManager.GetString("AddTicketButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Затворен.
         /// </summary>
         public static string ClosedText {
@@ -78,6 +87,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Успешно изтрихте билет.
+        /// </summary>
+        public static string DeletionOfTicketSuccessMessage {
+            get {
+                return ResourceManager.GetString("DeletionOfTicketSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Описанието на билета е задължително поле.
         /// </summary>
         public static string DescriptionRequiredErrorMessage {
@@ -87,7 +105,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Описанието на билета трябва да бъде с дължина най-много {1} символа..
         /// </summary>
         public static string DescriptionStringLengthErrorMessage {
             get {
@@ -96,7 +114,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Срока на изпълнимост на билета е задължително поле.
         /// </summary>
         public static string DueToRequiredErrorMessage {
             get {
@@ -114,7 +132,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to В прогрес.
+        ///   Looks up a localized string similar to В процес.
         /// </summary>
         public static string InProgressText {
             get {
@@ -150,6 +168,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Приоритет.
+        /// </summary>
+        public static string PriorityHeaderText {
+            get {
+                return ResourceManager.GetString("PriorityHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Приоритета на билета е задължително поле.
         /// </summary>
         public static string PriorityRequiredErrorMessage {
@@ -159,11 +186,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Проект.
+        ///   Looks up a localized string similar to Статус.
         /// </summary>
-        public static string ProjectText {
+        public static string StatusHeaderText {
             get {
-                return ResourceManager.GetString("ProjectText", resourceCulture);
+                return ResourceManager.GetString("StatusHeaderText", resourceCulture);
             }
         }
         
@@ -222,7 +249,16 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to билет.
+        ///   Looks up a localized string similar to Билети на проект.
+        /// </summary>
+        public static string TicketHeaderCardText {
+            get {
+                return ResourceManager.GetString("TicketHeaderCardText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създай нов билет за проект.
         /// </summary>
         public static string TicketHeaderCreateFormText {
             get {
@@ -281,6 +317,24 @@ namespace TicketTrail.Common {
         public static string TicketTitleStringLengthErrorMessage {
             get {
                 return ResourceManager.GetString("TicketTitleStringLengthErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string TitleHeaderText {
+            get {
+                return ResourceManager.GetString("TitleHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно обновихте билет.
+        /// </summary>
+        public static string UpdateOfTicketSuccessMessage {
+            get {
+                return ResourceManager.GetString("UpdateOfTicketSuccessMessage", resourceCulture);
             }
         }
     }

@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.TIcket.Contracts;
@@ -30,23 +32,37 @@ public class TicketsController : Controller
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
 
-        var project = new ProjectsViewModel()
-        {
-            Id = (int)projectDb!.Id,
-            Name = projectDb!.Name,
-            Description = projectDb!.Description,
-        };
+        var ticketsDb = await this.ticketService.GetAllTicketsByProjectIdAsync(projectId);
+        var projectViewModel = projectDb!.ToViewModel(ticketsDb);
 
-        return this.View(project);
+        return this.View(projectViewModel);
     }
 
     [HttpGet("{projectName}/tickets/create")]
     public IActionResult Create(string projectName, int projectId)
     {
         this.ViewBag.ProjectName = projectName;
-        this.ViewBag.ProjectId = projectId;
 
         return this.View(new TicketViewModel());
+    }
+
+    [HttpGet("{projectName}/tickets/update")]
+    public async Task<IActionResult> Update(string projectName, int projectId)
+    {
+        var ticketDb = await this.ticketService.GetTicketByIdAsync(projectId);
+
+        var ticket = new TicketViewModel()
+        {
+            Id = (int)ticketDb!.Id,
+            Title = ticketDb.Title,
+            Description = ticketDb.Description,
+            Status = ticketDb.Status,
+            Priority = ticketDb.Priority!,
+            DueTo = ticketDb.DueTo,
+            ProjectId = (int)ticketDb.ProjectId,
+        };
+
+        return this.View(ticket);
     }
 
     [HttpPost("{projectName}/tickets/create")]
@@ -66,7 +82,7 @@ public class TicketsController : Controller
             Description = viewModel.Description,
             Status = viewModel.Status!,
             Priority = viewModel.Priority!,
-            DueTo = viewModel.DueTo,
+            DueTo = (DateTime)viewModel.DueTo!,
             CreatedBy = email,
             CreatedOn = DateTime.UtcNow,
             ProjectId = viewModel.ProjectId,
@@ -80,17 +96,50 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
     }
 
-    [HttpPost]
-    public IActionResult EditTicket(TicketViewModel model)
+    [HttpPost("{projectName}/tickets/update")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, int projectId)
     {
-        // Edit ticket logic
-        return this.RedirectToAction("Index", new { projectId = model.ProjectId });
+        if (!this.ModelState.IsValid)
+        {
+            return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+        }
+
+        var email = this.User.FindFirstValue(ClaimTypes.Email);
+
+        var ticket = new Ticket
+        {
+            Id = viewModel.Id,
+            Title = viewModel.Title!,
+            Description = viewModel.Description,
+            Status = viewModel.Status!,
+            Priority = viewModel.Priority!,
+            UpdatedBy = email,
+            UpdatedOn = DateTime.UtcNow,
+        };
+
+        this.TempData["MessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+
+        await this.ticketService.UpdateTicketAsync(ticket);
+
+        return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
     }
 
-    [HttpGet]
-    public IActionResult Delete(int ticketId)
+    [HttpPost("{projectName}/tickets/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string projectName, int projectId)
     {
-        // Delete ticket logic
-        return this.RedirectToAction("Index");
+        if (!this.ModelState.IsValid)
+        {
+            return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+        }
+
+        this.TempData["MessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+
+        await this.ticketService.DeleteTicketAsync(projectId);
+
+        return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
     }
 }

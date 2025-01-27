@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Common;
 using TicketTrail.Data;
+using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Project.Contracts;
 using Project = TicketTrail.Data.Project;
@@ -43,19 +44,10 @@ public class AdminProjectsController : Controller
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
 
-        var project = new ProjectsViewModel()
-        {
-            Id = (int)projectDb!.Id,
-            Name = projectDb.Name,
-            Description = projectDb.Description,
-            CreatedAt = projectDb.CreatedOn,
-            CreatedBy = projectDb.CreatedBy,
-            UpdatedOn = projectDb.UpdatedOn,
-            UpdatedBy = projectDb.UpdatedBy,
-            TicketCount = projectDb.Tickets.Count,
-        };
+        var projectViewModel = projectDb!.ToViewModel(projectDb!.Tickets);
 
-        return this.View(project);
+        // Return the View with the populated ProjectsViewModel
+        return this.View(projectViewModel);
     }
 
     [HttpGet("/projects/create")]

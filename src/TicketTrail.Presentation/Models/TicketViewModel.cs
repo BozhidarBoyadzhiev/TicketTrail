@@ -40,7 +40,9 @@ public class TicketViewModel
     [Required(
         ErrorMessageResourceType = typeof(Common.Ticket),
         ErrorMessageResourceName = "DueToRequiredErrorMessage")]
-    public DateTime DueTo { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public DateTime? DueTo { get; set; }
+    public DateTime? CreatedOn { get; set; }
     public string? CreatedBy { get; set; }
+    public DateTime? UpdatedOn { get; set; }
+    public string? UpdatedBy { get; set; }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
@@ -48,6 +49,7 @@ internal class TicketService : ITicketService
     public async Task<Data.Ticket> DeleteTicketAsync(int ticketId)
     {
         var ticket = await this.dbContext.Tickets
+            .Include(p => p.Comments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
 
         this.dbContext.Tickets.Remove(ticket!);
@@ -55,10 +57,11 @@ internal class TicketService : ITicketService
         return ticket!;
     }
 
-    public async Task<IEnumerable<Data.Ticket>> GetAllTicketsAsync()
+    public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(int projectId)
     {
         return await this.dbContext.Tickets
             .Include(t => t.Comments)
+            .Where(t => t.ProjectId == projectId)
             .ToListAsync();
     }
 

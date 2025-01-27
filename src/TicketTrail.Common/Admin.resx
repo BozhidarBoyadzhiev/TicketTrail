@@ -24,8 +24,8 @@
     <data name="CreationOfProjectSuccessMessage" xml:space="preserve">
         <value>Успешно създадохте проект</value>
     </data>
-    <data name="DeleteConfiramtionMessage" xml:space="preserve">
-        <value>Сигурни ли сте, че искате да изтриете този проект? Това действие не може да бъде отменено.</value>
+    <data name="DeleteConfirmationMessage" xml:space="preserve">
+        <value>Сигурни ли сте, че искате да изтриете този запис? Това действие не може да бъде отменено.</value>
     </data>
     <data name="UpdateOfProjectSuccessMessage" xml:space="preserve">
         <value>Успешно обновихте проект</value>

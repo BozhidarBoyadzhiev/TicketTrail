@@ -19,33 +19,44 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
-                <tr>
-                    <th>@Project.NameHeaderTableText</th>
-                    <th class="text-center">@Project.TicketsHeaderTableText</th>
-                    <th>@Project.CreatedAtHeaderTableText</th>
-                    <th>@Project.CreatedByHeaderTableText</th>
-                    <th>@Project.UpdateOnByHeaderTableText</th>
-                    <th>@Project.UpdateByHeaderTableText</th>
-                    <th class="text-center">@Project.ActionsHeaderTableText</th>
-                </tr>
+                    <tr class="text-center">
+                        <th>@Project.NameHeaderTableText</th>
+                        <th>@Project.TicketsHeaderTableText</th>
+                        <th>@Project.CreatedAtHeaderTableText</th>
+                        <th>@Project.CreatedByHeaderTableText</th>
+                        <th>@Project.UpdateOnByHeaderTableText</th>
+                        <th>@Project.UpdateByHeaderTableText</th>
+                        <th>@Project.ActionsHeaderTableText</th>
+                    </tr>
                 </thead>
-                <tbody>
+                <tbody class="text-center">
                 @foreach (var project in Model)
                 {
-                    var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn!.Value, bulgarianTimeZone);
-                    var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn!.Value, bulgarianTimeZone);
-
                     <tr>
                         <td class="fw-bold">@project.Name</td>
                         <td class="text-center">@project.Tickets?.Count</td>
                         <td class="text-muted font-weight-bold">
-                            @localTimeCreatedOn.ToString("dd/MM/yyyy") @T.AtText @localTimeCreatedOn.ToString("HH:mm")
+                            @if (project.CreatedOn.HasValue)
+                            {
+                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn.Value, bulgarianTimeZone);
+                                @localTimeCreatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
                         </td>
                         <td class="text-muted font-weight-bold">@project.CreatedBy</td>
                         <td class="text-muted font-weight-bold">
-                            @((project.UpdatedOn.HasValue)
-                                ? localTimeUpdatedOn.ToString("dd/MM/yyyy") + " " + @T.AtText + " " + @localTimeUpdatedOn.ToString("HH:mm")
-                                : "---")
+                            @if (project.UpdatedOn.HasValue)
+                            {
+                                var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.UpdatedOn.Value, bulgarianTimeZone);
+                                @localTimeUpdatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
                         </td>
                         <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
                         <td>
@@ -82,6 +93,6 @@
 
 <script>
     function confirmDelete() {
-        return window.confirm(@Html.Raw($"'{Admin.DeleteConfiramtionMessage}'"));
+        return window.confirm(@Html.Raw($"'{Admin.DeleteConfirmationMessage}'"));
     }
 </script>
