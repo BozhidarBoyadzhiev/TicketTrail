@@ -78,6 +78,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to в.
+        /// </summary>
+        public static string AtText {
+            get {
+                return ResourceManager.GetString("AtText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Успешна смяна на имейл/парола.
         /// </summary>
         public static string ChangeCredentialsSuccessMessage {
@@ -227,15 +236,6 @@ namespace TicketTrail.Common {
         public static string ForgotPasswordTitle {
             get {
                 return ResourceManager.GetString("ForgotPasswordTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to часа.
-        /// </summary>
-        public static string HoursText {
-            get {
-                return ResourceManager.GetString("HoursText", resourceCulture);
             }
         }
         

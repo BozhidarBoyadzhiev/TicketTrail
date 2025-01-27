@@ -85,5 +85,14 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("DeletionOfProjectSuccessMessage", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно обновихте проект.
+        /// </summary>
+        public static string UpdateOfProjectSuccessMessage {
+            get {
+                return ResourceManager.GetString("UpdateOfProjectSuccessMessage", resourceCulture);
+            }
+        }
     }
 }

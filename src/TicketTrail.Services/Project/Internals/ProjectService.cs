@@ -16,6 +16,14 @@ internal class ProjectService : IProjectService
         this.dbContext = dbContext;
     }
 
+    public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
+    {
+        return await this.dbContext.Projects
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.Comments)
+            .ToListAsync();
+    }
+
     public async Task<Data.Project> CreateProjectAsync(Data.Project project)
     {
         project.CreatedOn = DateTime.UtcNow;
@@ -25,9 +33,23 @@ internal class ProjectService : IProjectService
         return project;
     }
 
-    public async Task<Data.Project> EditProjectAsync(int projectId)
+    public async Task<Data.Project> UpdateProjectAsync(Data.Project project)
     {
-        return (await this.dbContext.Projects.FindAsync(projectId))!;
+        var existingProject = await this.dbContext.Projects
+            .FindAsync(project.Id);
+
+        if (existingProject == null)
+        {
+            throw new Exception();
+        }
+
+        existingProject.Name = project.Name;
+        existingProject.Description = project.Description;
+        existingProject.UpdatedBy = project.UpdatedBy;
+        existingProject.UpdatedOn = project.UpdatedOn;
+
+        await this.dbContext.SaveChangesAsync();
+        return existingProject;
     }
 
     public async Task<Data.Project> DeleteProjectAsync(int projectId)
@@ -39,14 +61,6 @@ internal class ProjectService : IProjectService
         this.dbContext.Projects.Remove(project!);
         await this.dbContext.SaveChangesAsync();
         return project!;
-    }
-
-    public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
-    {
-        return await this.dbContext.Projects
-            .Include(p => p.Tickets)
-            .ThenInclude(t => t.Comments)
-            .ToListAsync();
     }
 
     public async Task<Data.Project?> GetProjectByIdAsync(int id)

@@ -69,11 +69,56 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Активен от.
+        /// </summary>
+        public static string ActiveFrom {
+            get {
+                return ResourceManager.GetString("ActiveFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to от.
+        /// </summary>
+        public static string ByText {
+            get {
+                return ResourceManager.GetString("ByText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Създадено на.
         /// </summary>
         public static string CreatedAtHeaderTableText {
             get {
                 return ResourceManager.GetString("CreatedAtHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създадено от.
+        /// </summary>
+        public static string CreatedByHeaderTableText {
+            get {
+                return ResourceManager.GetString("CreatedByHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създадено.
+        /// </summary>
+        public static string CreatedText {
+            get {
+                return ResourceManager.GetString("CreatedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to дни.
+        /// </summary>
+        public static string DaysText {
+            get {
+                return ResourceManager.GetString("DaysText", resourceCulture);
             }
         }
         
@@ -92,6 +137,15 @@ namespace TicketTrail.Common {
         public static string DescriptionStringLengthErrorMessage {
             get {
                 return ResourceManager.GetString("DescriptionStringLengthErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Последно обновен.
+        /// </summary>
+        public static string LastUpdatedText {
+            get {
+                return ResourceManager.GetString("LastUpdatedText", resourceCulture);
             }
         }
         
@@ -159,11 +213,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Детайли за проекта.
+        /// </summary>
+        public static string ProjectDetailsTitleCard {
+            get {
+                return ResourceManager.GetString("ProjectDetailsTitleCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Създай нов проект.
         /// </summary>
-        public static string ProjectHeaderFormText {
+        public static string ProjectHeaderCreateFormText {
             get {
-                return ResourceManager.GetString("ProjectHeaderFormText", resourceCulture);
+                return ResourceManager.GetString("ProjectHeaderCreateFormText", resourceCulture);
             }
         }
         
@@ -173,6 +236,15 @@ namespace TicketTrail.Common {
         public static string ProjectHeaderText {
             get {
                 return ResourceManager.GetString("ProjectHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обнови проект.
+        /// </summary>
+        public static string ProjectHeaderUpdateFormText {
+            get {
+                return ResourceManager.GetString("ProjectHeaderUpdateFormText", resourceCulture);
             }
         }
         
@@ -195,11 +267,47 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Върни се назад.
+        /// </summary>
+        public static string ReturnToProjectsPageButtonText {
+            get {
+                return ResourceManager.GetString("ReturnToProjectsPageButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Брой на билетите.
+        /// </summary>
+        public static string TicketsCountText {
+            get {
+                return ResourceManager.GetString("TicketsCountText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Билети.
         /// </summary>
         public static string TicketsHeaderTableText {
             get {
                 return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обновено от.
+        /// </summary>
+        public static string UpdateByHeaderTableText {
+            get {
+                return ResourceManager.GetString("UpdateByHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обновено на.
+        /// </summary>
+        public static string UpdateOnByHeaderTableText {
+            get {
+                return ResourceManager.GetString("UpdateOnByHeaderTableText", resourceCulture);
             }
         }
     }

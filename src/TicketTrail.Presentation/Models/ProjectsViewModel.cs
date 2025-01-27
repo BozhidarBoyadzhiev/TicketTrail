@@ -1,9 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace TicketTrail.Presentation.Models;
 
 public class ProjectsViewModel
 {
+    public int Id { get; set; }
+
     [Required(
         ErrorMessageResourceType = typeof(Common.Project),
         ErrorMessageResourceName = "NameRequiredErrorMessage")]
@@ -22,4 +25,11 @@ public class ProjectsViewModel
         ErrorMessageResourceType = typeof(Common.Project),
         ErrorMessageResourceName = "DescriptionStringLengthErrorMessage")]
     public string? Description { get; set; }
+
+    public DateTime? CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTime? UpdatedOn { get; set; }
+    public string? UpdatedBy { get; set; }
+
+    public int TicketCount { get; set; }
 }

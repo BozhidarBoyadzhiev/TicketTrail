@@ -147,9 +147,6 @@
     <data name="ChangeEmailHeaderText" xml:space="preserve">
         <value>Променете вашият имейл</value>
     </data>
-    <data name="HoursText" xml:space="preserve">
-        <value>часа</value>
-    </data>
     <data name="EditButtonText" xml:space="preserve">
         <value>Редактирай</value>
     </data>
@@ -158,5 +155,8 @@
     </data>
     <data name="ReadButtonText" xml:space="preserve">
         <value>Покажи</value>
+    </data>
+    <data name="AtText" xml:space="preserve">
+        <value>в</value>
     </data>
 </root>

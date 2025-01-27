@@ -1,0 +1,59 @@
+﻿@model ProjectsViewModel
+@{
+    Layout = "_Layout";
+}
+<div class="container mt-5">
+    <div class="card project-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="card-title">@Model.Name</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="lead">@Model.Description</p>
+
+                    <div class="project-meta mt-4">
+                        <div class="mb-3">
+                            <i class="fas fa-calendar-plus me-2"></i>
+                            <strong>@Project.CreatedText</strong>
+                            @Model.CreatedAt?.ToString("MMM dd, yyyy") @Project.ByText @Model.CreatedBy
+                        </div>
+
+                        @if (Model.UpdatedOn.HasValue)
+                        {
+                            <div>
+                                <i class="fas fa-history me-2"></i>
+                                <strong>@Project.LastUpdatedText</strong>
+                                @Model.UpdatedOn?.ToString("dd/MM/yyyy HH:mm") by @Model.UpdatedBy
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="mb-3">@Project.ProjectDetailsTitleCard</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-database me-2"></i>
+                                    @Project.TicketsCountText: @Model.TicketCount
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-user-clock me-2"></i>
+                                    @Project.ActiveFrom @((DateTime.Now - Model.CreatedAt)?.Days) @Project.DaysText
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a asp-action="Projects" class="btn btn-primary mt-4">
+        <i class="fas fa-arrow-left me-2"></i>
+        @Project.ReturnToProjectsPageButtonText
+    </a>
+</div>

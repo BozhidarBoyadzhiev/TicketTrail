@@ -6,10 +6,10 @@ Layout = "_Layout";
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
 
-        <h2 class="form-header">@Project.ProjectHeaderFormText</h2>
+        <h2 class="form-header">@Project.ProjectHeaderCreateFormText</h2>
         <hr />
 
-        <form asp-action="Create" asp-controller="Projects">
+        <form asp-action="Create" asp-controller="AdminProjects" method="post">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
 
             <div class="form-group">

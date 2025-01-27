@@ -30,7 +30,7 @@
     <data name="CreatedAtHeaderTableText" xml:space="preserve">
         <value>Създадено на</value>
     </data>
-    <data name="ProjectHeaderFormText" xml:space="preserve">
+    <data name="ProjectHeaderCreateFormText" xml:space="preserve">
         <value>Създай нов проект</value>
     </data>
     <data name="ProjectNameFormText" xml:space="preserve">
@@ -65,5 +65,41 @@
     </data>
     <data name="DescriptionRequiredErrorMessage" xml:space="preserve">
         <value>Описанието на проекта е задължително поле</value>
+    </data>
+    <data name="ProjectHeaderUpdateFormText" xml:space="preserve">
+        <value>Обнови проект</value>
+    </data>
+    <data name="CreatedByHeaderTableText" xml:space="preserve">
+        <value>Създадено от</value>
+    </data>
+    <data name="UpdateOnByHeaderTableText" xml:space="preserve">
+        <value>Обновено на</value>
+    </data>
+    <data name="UpdateByHeaderTableText" xml:space="preserve">
+        <value>Обновено от</value>
+    </data>
+    <data name="CreatedText" xml:space="preserve">
+        <value>Създадено</value>
+    </data>
+    <data name="ByText" xml:space="preserve">
+        <value>от</value>
+    </data>
+    <data name="LastUpdatedText" xml:space="preserve">
+        <value>Последно обновен</value>
+    </data>
+    <data name="ProjectDetailsTitleCard" xml:space="preserve">
+        <value>Детайли за проекта</value>
+    </data>
+    <data name="TicketsCountText" xml:space="preserve">
+        <value>Брой на билетите</value>
+    </data>
+    <data name="ActiveFrom" xml:space="preserve">
+        <value>Активен от</value>
+    </data>
+    <data name="DaysText" xml:space="preserve">
+        <value>дни</value>
+    </data>
+    <data name="ReturnToProjectsPageButtonText" xml:space="preserve">
+        <value>Върни се назад</value>
     </data>
 </root>

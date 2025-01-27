@@ -1,0 +1,40 @@
+﻿@model ProjectsViewModel
+@{ 
+    Layout = "_Layout";
+}
+
+<div class="project-form col-lg-8 mx-auto">
+    <div class="form-container">
+
+        <h2 class="form-header">@Project.ProjectHeaderUpdateFormText</h2>
+        <hr />
+
+        <form asp-action="Update" asp-controller="AdminProjects" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="form-group">
+                <label asp-for="Name" class="form-label fw-bold">@Project.ProjectNameFormText</label>
+                <input asp-for="Name" class="form-control form-input" />
+                <span asp-validation-for="Name" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label fw-bold">@Project.ProjectDescriptionFormText</label>
+                <textarea asp-for="Description" class="form-control form-textarea" rows="4"></textarea>
+                <span asp-validation-for="Description" class="form-error"></span>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="form-button">
+                    @T.ApplyChangesButtonText
+                </button>
+                <a asp-action="Index" asp-controller="Home" class="cancel-button" style="text-decoration: none">
+                    @Project.ProjectCancelButtonText
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
