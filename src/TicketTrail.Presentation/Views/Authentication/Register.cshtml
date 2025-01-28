@@ -1,6 +1,22 @@
-﻿@model RegisterViewModel
+﻿@using TicketTrail.Presentation.Extensions
+@model RegisterViewModel
 @{
     Layout = "_AuthLayout";
+    var globalError = this.ViewContext.ModelState.GetFirstGlobalError();
+}
+
+@if (TempData.ContainsKey("MessageText"))
+{
+    <span class="d-block alert alert-@TempData["MessageVariant"]">
+        @TempData["MessageText"]
+    </span>
+}
+
+@if (!string.IsNullOrWhiteSpace(globalError))
+{
+    <span class="d-block alert alert-danger">
+        @globalError
+    </span>
 }
 
 <h4>@T.RegisterTitle</h4>

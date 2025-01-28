@@ -8,8 +8,8 @@ public class AuditLog : Entity
 {
     public string? UserEmail { get; set; }
     public string? ActionType { get; set; }
-    public string? EntityName { get; set; }
-    public string? EntityId { get; set; }
+    public string? Url { get; set; }
+    public string? TargetedId { get; set; }
     public DateTime Timestamp { get; set; }
     public string? Changes { get; set; }
 
@@ -25,10 +25,10 @@ public class AuditLog : Entity
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.Property(x => x.EntityName)
+            builder.Property(x => x.Url)
                 .HasMaxLength(100);
 
-            builder.Property(x => x.EntityId)
+            builder.Property(x => x.TargetedId)
                 .HasMaxLength(450);
 
             builder.Property(x => x.Timestamp)

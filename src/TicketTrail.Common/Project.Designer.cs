@@ -78,20 +78,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to  и .
-        /// </summary>
-        public static string AndText {
-            get {
-                return ResourceManager.GetString("AndText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to от.
         /// </summary>
         public static string ByText {
             get {
                 return ResourceManager.GetString("ByText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Промени.
+        /// </summary>
+        public static string ChangesText {
+            get {
+                return ResourceManager.GetString("ChangesText", resourceCulture);
             }
         }
         
@@ -164,15 +164,6 @@ namespace TicketTrail.Common {
         public static string DescriptionUpdatedText {
             get {
                 return ResourceManager.GetString("DescriptionUpdatedText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Детайли.
-        /// </summary>
-        public static string DetailsText {
-            get {
-                return ResourceManager.GetString("DetailsText", resourceCulture);
             }
         }
         
@@ -254,15 +245,6 @@ namespace TicketTrail.Common {
         public static string ProjectCreateButtonText {
             get {
                 return ResourceManager.GetString("ProjectCreateButtonText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Проектът е създаден.
-        /// </summary>
-        public static string ProjectCreatedInfoText {
-            get {
-                return ResourceManager.GetString("ProjectCreatedInfoText", resourceCulture);
             }
         }
         
@@ -416,15 +398,6 @@ namespace TicketTrail.Common {
         public static string UpdatedProjectDetailsText {
             get {
                 return ResourceManager.GetString("UpdatedProjectDetailsText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Актуализация.
-        /// </summary>
-        public static string UpdateHeaderText {
-            get {
-                return ResourceManager.GetString("UpdateHeaderText", resourceCulture);
             }
         }
         

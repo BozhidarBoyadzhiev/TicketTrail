@@ -51,6 +51,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Ticket.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="AuditLog.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>AuditLog.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -93,6 +97,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Ticket.resx</DependentUpon>
+      </Compile>
+      <Compile Update="AuditLog.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>AuditLog.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

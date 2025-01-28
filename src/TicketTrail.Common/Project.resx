@@ -117,12 +117,6 @@
     <data name="ActiveDurationText" xml:space="preserve">
         <value>Активен от</value>
     </data>
-    <data name="ProjectCreatedInfoText" xml:space="preserve">
-        <value>Проектът е създаден</value>
-    </data>
-    <data name="UpdateHeaderText" xml:space="preserve">
-        <value>Актуализация</value>
-    </data>
     <data name="CreatedProjectText" xml:space="preserve">
         <value>Създаден проект</value>
     </data>
@@ -138,10 +132,7 @@
     <data name="DescriptionUpdatedText" xml:space="preserve">
         <value>Описание: {0} -&gt; {1}</value>
     </data>
-    <data name="AndText" xml:space="preserve">
-        <value> и </value>
-    </data>
-    <data name="DetailsText" xml:space="preserve">
-        <value>Детайли</value>
+    <data name="ChangesText" xml:space="preserve">
+        <value>Промени</value>
     </data>
 </root>

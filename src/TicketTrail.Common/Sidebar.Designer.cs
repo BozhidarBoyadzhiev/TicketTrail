@@ -87,6 +87,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Одитен регистър.
+        /// </summary>
+        public static string AdminSidebarForthOptionAuditLog {
+            get {
+                return ResourceManager.GetString("AdminSidebarForthOptionAuditLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Управлявай потребител.
         /// </summary>
         public static string AdminSidebarSecondOptionManageUsers {

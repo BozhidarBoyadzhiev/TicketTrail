@@ -87,15 +87,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешна смяна на имейл/парола.
-        /// </summary>
-        public static string ChangeCredentialsSuccessMessage {
-            get {
-                return ResourceManager.GetString("ChangeCredentialsSuccessMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Променете вашият имейл.
         /// </summary>
         public static string ChangeEmailHeaderText {
@@ -114,11 +105,29 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Успешна смяна на имейл.
+        /// </summary>
+        public static string ChangeEmailSuccessMessage {
+            get {
+                return ResourceManager.GetString("ChangeEmailSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Променете вашата парола.
         /// </summary>
         public static string ChangePasswordHeaderText {
             get {
                 return ResourceManager.GetString("ChangePasswordHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешна смяна на парола.
+        /// </summary>
+        public static string ChangePasswordSuccessMessage {
+            get {
+                return ResourceManager.GetString("ChangePasswordSuccessMessage", resourceCulture);
             }
         }
         
@@ -191,6 +200,15 @@ namespace TicketTrail.Common {
         public static string EditButtonText {
             get {
                 return ResourceManager.GetString("EditButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Възникна проблем при актуализирането на вашия имейл адрес. Моля, опитайте отново..
+        /// </summary>
+        public static string EmailCannotBeChangedErrorMessage {
+            get {
+                return ResourceManager.GetString("EmailCannotBeChangedErrorMessage", resourceCulture);
             }
         }
         
@@ -312,6 +330,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Следваща.
+        /// </summary>
+        public static string NextPaginationText {
+            get {
+                return ResourceManager.GetString("NextPaginationText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Потвърдената парола не съвпада.
         /// </summary>
         public static string PasswordIsDifferentThanConfirmedErrorMessage {
@@ -371,6 +398,15 @@ namespace TicketTrail.Common {
         public static string PasswordTooShortErrorMessage {
             get {
                 return ResourceManager.GetString("PasswordTooShortErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Предишна.
+        /// </summary>
+        public static string PreviousPaginationText {
+            get {
+                return ResourceManager.GetString("PreviousPaginationText", resourceCulture);
             }
         }
         

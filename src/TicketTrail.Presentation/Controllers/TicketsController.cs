@@ -98,10 +98,13 @@ public class TicketsController : Controller
         };
 
         var user = await this.userManager.GetUserAsync(this.User);
+
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Id.ToString(),
-            "Create",
-            "Ticket",
+            user!.Email!,
+            actionName,
+            currentUrl,
             ticket.Id.ToString(),
             new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority, ticket.DueTo, ticket.ProjectId });
 
@@ -136,10 +139,13 @@ public class TicketsController : Controller
         };
 
         var user = await this.userManager.GetUserAsync(this.User);
+
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Id.ToString(),
-            "Update",
-            "Ticket",
+            user!.Email!,
+            actionName,
+            currentUrl,
             ticket.Id.ToString(),
             new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority });
 
@@ -164,10 +170,12 @@ public class TicketsController : Controller
 
         var user = await this.userManager.GetUserAsync(this.User);
 
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Id.ToString(),
-            "Delete",
-            "Ticket",
+            user!.Email!,
+            actionName,
+            currentUrl,
             projectId.ToString(),
             new { ticket!.Title, ticket.Description, ticket.Status, ticket.Priority });
 

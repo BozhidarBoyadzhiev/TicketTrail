@@ -53,7 +53,7 @@ public class AdminProjectsController : Controller
             return this.NotFound();
         }
 
-        var auditLogs = await this.auditLogService.GetAuditLogsAsync("Project", projectId.ToString(), "Update");
+        var auditLogs = await this.auditLogService.GetAuditLogsAsync(projectId);
 
         var updates = auditLogs.ToProjectUpdateInfo();
 
@@ -93,10 +93,13 @@ public class AdminProjectsController : Controller
         this.TempData["MessageVariant"] = "success";
 
         var user = await this.userManager.GetUserAsync(this.User);
+
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Id.ToString(),
-            "Create",
-            "Project",
+            user!.Email!,
+            actionName,
+            currentUrl,
             null!,
             new { project.Name, project.Description });
 
@@ -148,10 +151,12 @@ public class AdminProjectsController : Controller
 
         await this.projectService.UpdateProjectAsync(project);
 
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
-            "Update",
-            "Project",
+            actionName,
+            currentUrl,
             viewModel.Id.ToString(),
             changes);
 
@@ -173,10 +178,13 @@ public class AdminProjectsController : Controller
         var project = await this.projectService.GetProjectByIdAsync(projectId);
 
         var user = await this.userManager.GetUserAsync(this.User);
+
+        var currentUrl = this.HttpContext.Request.Path;
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Id.ToString(),
-            "Delete",
-            "Project",
+            user!.Email!,
+            actionName,
+            currentUrl,
             projectId.ToString(),
             new { project!.Name, project.Description });
 

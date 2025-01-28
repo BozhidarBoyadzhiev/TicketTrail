@@ -108,9 +108,6 @@
     <data name="ApplyChangesButtonText" xml:space="preserve">
         <value>Актулизирай</value>
     </data>
-    <data name="ChangeCredentialsSuccessMessage" xml:space="preserve">
-        <value>Успешна смяна на имейл/парола</value>
-    </data>
     <data name="CurrentPasswordIsRequiredErrorMessage" xml:space="preserve">
         <value>Текущата парола е задължително поле</value>
     </data>
@@ -161,5 +158,20 @@
     </data>
     <data name="DateFormat" xml:space="preserve">
         <value>dd/MM/yyyy 'в' HH:mm</value>
+    </data>
+    <data name="ChangeEmailSuccessMessage" xml:space="preserve">
+        <value>Успешна смяна на имейл</value>
+    </data>
+    <data name="ChangePasswordSuccessMessage" xml:space="preserve">
+        <value>Успешна смяна на парола</value>
+    </data>
+    <data name="EmailCannotBeChangedErrorMessage" xml:space="preserve">
+        <value>Възникна проблем при актуализирането на вашия имейл адрес. Моля, опитайте отново.</value>
+    </data>
+    <data name="PreviousPaginationText" xml:space="preserve">
+        <value>Предишна</value>
+    </data>
+    <data name="NextPaginationText" xml:space="preserve">
+        <value>Следваща</value>
     </data>
 </root>

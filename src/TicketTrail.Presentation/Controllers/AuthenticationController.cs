@@ -85,10 +85,12 @@ public class AuthenticationController : Controller
 
             await this.SignInAsync(user, model.RememberMe);
 
+            var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+            var actionName = this.ControllerContext.ActionDescriptor.ActionName;
             await this.auditLogService.LogActionAsync(
-                user.Id.ToString(),
-                "Login",
-                "User",
+                user.Email!,
+                actionName,
+                currentUrl,
                 user.Id.ToString(),
                 new { Email = user.Email, RememberMe = model.RememberMe });
 
@@ -127,10 +129,12 @@ public class AuthenticationController : Controller
                 await this.userManager.AddToRoleAsync(user, DefaultRoles.User);
                 var admin = await this.userManager.GetUserAsync(this.User);
 
+                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
-                    admin!.Id.ToString(),
-                    "Register",
-                    "User",
+                    admin!.Email!,
+                    actionName,
+                    currentUrl,
                     user.Id.ToString(),
                     new { user.Email });
 
@@ -176,11 +180,18 @@ public class AuthenticationController : Controller
                 var resetPasswordUrl = this.HttpContext
                     .GetAbsoluteRoute($"/reset-password?email={user.Email}&token={resetPasswordEncodedToken}");
 
-                var result = await this.emailService.SendResetPasswordEmailAsync(
+                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var actionName = this.ControllerContext.ActionDescriptor.ActionName;
+                await this.auditLogService.LogActionAsync(
+                    user!.Email!,
+                    actionName,
+                    currentUrl,
+                    user.Id.ToString(),
+                    new { Email = model.Email });
+
+                await this.emailService.SendResetPasswordEmailAsync(
                     user.Email!,
                     resetPasswordUrl);
-
-                this.logger.LogInformation("Reset password email send result {Result}", result);
             }
 
             this.TempData["MessageText"] = T.ForgotPasswordSuccessMessage;
@@ -241,12 +252,14 @@ public class AuthenticationController : Controller
             var result = await this.userManager.ResetPasswordAsync(user, model.Token!, model.Password!);
             if (result.Succeeded)
             {
+                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
+                    user.Email!,
+                    actionName,
+                    currentUrl,
                     user.Id.ToString(),
-                    "ResetPassword",
-                    "User",
-                    user.Id.ToString(),
-                    null);
+                    new { Email = user.Email, PasswordResetSucceeded = result.Succeeded });
 
                 this.TempData["MessageText"] = T.ResetPasswordSuccessMessage;
                 this.TempData["MessageVariant"] = "success";
@@ -266,10 +279,12 @@ public class AuthenticationController : Controller
         var user = await this.userManager.GetUserAsync(this.User);
         if (user != null)
         {
+            var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+            var actionName = this.ControllerContext.ActionDescriptor.ActionName;
             await this.auditLogService.LogActionAsync(
-                user.Id.ToString(),
-                "Logout",
-                "User",
+                user.Email!,
+                actionName,
+                currentUrl,
                 user.Id.ToString(),
                 null);
         }

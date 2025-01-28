@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using TicketTrail.Services.AuditLog.Contracts.Models;
 
 namespace TicketTrail.Services.AuditLog.Contracts;
 
 public interface IAuditLogService
 {
-    Task LogActionAsync(string userEmail, string actionType, string entityName, string entityId, object? changes);
-    public Task<List<Data.AuditLog>> GetAuditLogsAsync(string entityName, string entityId, string actionType);
+    Task LogActionAsync(string userEmail, string actionType, string url, string targetedId, object? changes);
+    public Task<List<Data.AuditLog>> GetAuditLogsAsync(int projectId);
 
     public Task<object> GetProjectAuditLog(int projectId, string name, string description);
+    public Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize);
 }

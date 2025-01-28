@@ -47,14 +47,14 @@ public static class AuditLogExtensions
                         changes.After.TryGetValue("Name", out var newName) &&
                         oldName != newName)
                     {
-                        changedParts.Add(string.Format(@Common.Project.NameUpdatedToText, oldName, newName));
+                        changedParts.Add(string.Format(@Common.Project.NameUpdatedToText, oldName, $"<b>{newName}</b>"));
                     }
 
                     if (changes.Before.TryGetValue("Description", out var oldDescription) &&
                         changes.After.TryGetValue("Description", out var newDescription) &&
                         oldDescription != newDescription)
                     {
-                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, oldDescription, newDescription));
+                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, oldDescription, $"<b>{newDescription}</b>"));
                     }
                 }
             }
@@ -68,12 +68,12 @@ public static class AuditLogExtensions
                 {
                     if (changes.After.TryGetValue("Name", out var name) && !string.IsNullOrEmpty(name))
                     {
-                        changedParts.Add(string.Format(@Common.Project.NameWithValueText, name));
+                        changedParts.Add(string.Format(@Common.Project.NameWithValueText, $"<b>{name}</b>"));
                     }
 
                     if (changes.After.TryGetValue("Description", out var description) && !string.IsNullOrEmpty(description))
                     {
-                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, description));
+                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, $"<b>{description}</b>"));
                     }
                 }
             }

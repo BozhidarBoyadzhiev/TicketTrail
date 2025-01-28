@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.AuditLog.Contracts.Models;
 using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Services.AuditLog.Internals;
@@ -26,8 +28,8 @@ public class AuditLogService : IAuditLogService
     public async Task LogActionAsync(
         string userEmail,
         string actionType,
-        string entityName,
-        string entityId,
+        string url,
+        string targetedId,
         object? changes)
     {
         var settings = new JsonSerializerSettings
@@ -45,8 +47,8 @@ public class AuditLogService : IAuditLogService
         {
             UserEmail = userEmail,
             ActionType = actionType,
-            EntityName = entityName,
-            EntityId = entityId,
+            Url = url,
+            TargetedId = targetedId,
             Changes = serializedChanges,
             Timestamp = DateTime.UtcNow,
         };
@@ -76,13 +78,35 @@ public class AuditLogService : IAuditLogService
         return changes;
     }
 
-    public async Task<List<Data.AuditLog>> GetAuditLogsAsync(string entityName, string entityId, string actionType)
+    public async Task<List<Data.AuditLog>> GetAuditLogsAsync(int projectId)
     {
+        var projectIdStr = projectId.ToString();
         return await this.dbContext.AuditLogs
-            .Where(log => log.EntityName == entityName &&
-                          log.EntityId == entityId &&
-                          log.ActionType == actionType)
+            .Where(log => log.TargetedId == projectIdStr &&
+                          (log.ActionType == "Create" ||
+                           log.ActionType == "Update" ||
+                           log.ActionType == "Delete"))
             .OrderByDescending(log => log.Timestamp)
             .ToListAsync();
+    }
+
+    public async Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize)
+    {
+        var query = this.dbContext.AuditLogs.OrderByDescending(l => l.Timestamp);
+
+        var totalItems = await query.CountAsync();
+        var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PageResult<Data.AuditLog>
+        {
+            Items = items,
+            TotalItems = totalItems,
+            TotalPages = totalPages,
+        };
     }
 }
