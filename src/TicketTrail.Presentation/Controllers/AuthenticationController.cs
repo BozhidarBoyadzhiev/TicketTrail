@@ -12,6 +12,7 @@ using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Identity.Extensions;
@@ -26,19 +27,22 @@ public class AuthenticationController : Controller
     private readonly IEmailService emailService;
     private readonly UrlEncoder urlEncoder;
     private readonly ILogger<AuthenticationController> logger;
+    private readonly IAuditLogService auditLogService;
 
     public AuthenticationController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IEmailService emailService,
         UrlEncoder urlEncoder,
-        ILogger<AuthenticationController> logger)
+        ILogger<AuthenticationController> logger,
+        IAuditLogService auditLogService)
     {
         this.userManager = userManager;
         this.signInManager = signInManager;
         this.emailService = emailService;
         this.urlEncoder = urlEncoder;
         this.logger = logger;
+        this.auditLogService = auditLogService;
     }
 
     [HttpGet("/login")]
@@ -81,6 +85,13 @@ public class AuthenticationController : Controller
 
             await this.SignInAsync(user, model.RememberMe);
 
+            await this.auditLogService.LogActionAsync(
+                user.Id.ToString(),
+                "Login",
+                "User",
+                user.Id.ToString(),
+                new { Email = user.Email, RememberMe = model.RememberMe });
+
             return this.RedirectToDefault();
         }
 
@@ -114,6 +125,15 @@ public class AuthenticationController : Controller
             if (result.Succeeded)
             {
                 await this.userManager.AddToRoleAsync(user, DefaultRoles.User);
+                var admin = await this.userManager.GetUserAsync(this.User);
+
+                await this.auditLogService.LogActionAsync(
+                    admin!.Id.ToString(),
+                    "Register",
+                    "User",
+                    user.Id.ToString(),
+                    new { user.Email });
+
                 return this.RedirectToAction(nameof(this.Login));
             }
 
@@ -221,6 +241,13 @@ public class AuthenticationController : Controller
             var result = await this.userManager.ResetPasswordAsync(user, model.Token!, model.Password!);
             if (result.Succeeded)
             {
+                await this.auditLogService.LogActionAsync(
+                    user.Id.ToString(),
+                    "ResetPassword",
+                    "User",
+                    user.Id.ToString(),
+                    null);
+
                 this.TempData["MessageText"] = T.ResetPasswordSuccessMessage;
                 this.TempData["MessageVariant"] = "success";
 
@@ -236,6 +263,17 @@ public class AuthenticationController : Controller
     [HttpPost("/logout")]
     public async Task<IActionResult> Logout()
     {
+        var user = await this.userManager.GetUserAsync(this.User);
+        if (user != null)
+        {
+            await this.auditLogService.LogActionAsync(
+                user.Id.ToString(),
+                "Logout",
+                "User",
+                user.Id.ToString(),
+                null);
+        }
+
         await this.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return this.RedirectToAction(nameof(this.Login));
     }

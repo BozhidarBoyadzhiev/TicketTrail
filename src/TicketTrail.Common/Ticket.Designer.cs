@@ -60,7 +60,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Добави билет.
+        ///   Looks up a localized string similar to Добави задача.
         /// </summary>
         public static string AddTicketButtonText {
             get {
@@ -78,7 +78,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно създадохте билет.
+        ///   Looks up a localized string similar to Успешно създадохте задача.
         /// </summary>
         public static string CreationOfTicketSuccessMessage {
             get {
@@ -87,7 +87,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно изтрихте билет.
+        ///   Looks up a localized string similar to Успешно изтрихте задача.
         /// </summary>
         public static string DeletionOfTicketSuccessMessage {
             get {
@@ -96,7 +96,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Описанието на билета е задължително поле.
+        ///   Looks up a localized string similar to Описанието на задачата е задължително поле.
         /// </summary>
         public static string DescriptionRequiredErrorMessage {
             get {
@@ -114,7 +114,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Срока на изпълнимост на билета е задължително поле.
+        ///   Looks up a localized string similar to Срока на изпълнимост на задачата е задължително поле.
         /// </summary>
         public static string DueToRequiredErrorMessage {
             get {
@@ -177,7 +177,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Приоритета на билета е задължително поле.
+        ///   Looks up a localized string similar to Приоритета на задачата е задължително поле.
         /// </summary>
         public static string PriorityRequiredErrorMessage {
             get {
@@ -195,7 +195,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Статуса на билета е задължително поле.
+        ///   Looks up a localized string similar to Статуса на задачата е задължително поле.
         /// </summary>
         public static string StatusRequiredErrorMessage {
             get {
@@ -204,7 +204,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Върни се към билетите.
+        ///   Looks up a localized string similar to Върни се към задачите.
         /// </summary>
         public static string TicketCancelButtonText {
             get {
@@ -222,7 +222,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Описание на билета.
+        ///   Looks up a localized string similar to Описание на задачата.
         /// </summary>
         public static string TicketDescriptionFormText {
             get {
@@ -249,7 +249,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Билети на проект.
+        ///   Looks up a localized string similar to Задачите на проект.
         /// </summary>
         public static string TicketHeaderCardText {
             get {
@@ -258,7 +258,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създай нов билет за проект.
+        ///   Looks up a localized string similar to Създай нова задача за проект.
         /// </summary>
         public static string TicketHeaderCreateFormText {
             get {
@@ -276,7 +276,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Статус на билета.
+        ///   Looks up a localized string similar to Статус на задачата.
         /// </summary>
         public static string TicketStatusFormText {
             get {
@@ -285,7 +285,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Заглавие на билета.
+        ///   Looks up a localized string similar to Заглавие на задачата.
         /// </summary>
         public static string TicketTitleFormText {
             get {
@@ -303,7 +303,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Заглавието на билета е задължително поле.
+        ///   Looks up a localized string similar to Заглавието на задачата е задължително поле.
         /// </summary>
         public static string TicketTitleRequiredErrorMessage {
             get {
@@ -312,7 +312,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Заглавието на билета трябва да бъде с дължина между {2} и {1} символа..
+        ///   Looks up a localized string similar to Заглавието на задачата трябва да бъде с дължина между {2} и {1} символа..
         /// </summary>
         public static string TicketTitleStringLengthErrorMessage {
             get {
@@ -330,7 +330,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте билет.
+        ///   Looks up a localized string similar to Успешно обновихте задача.
         /// </summary>
         public static string UpdateOfTicketSuccessMessage {
             get {

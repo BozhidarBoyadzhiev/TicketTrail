@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TicketTrail.Data;
+using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.AuditLog.Internals;
 using TicketTrail.Services.Common;
 using TicketTrail.Services.Identity;
 using TicketTrail.Services.Profile;
@@ -23,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
         return services;
     }
 }

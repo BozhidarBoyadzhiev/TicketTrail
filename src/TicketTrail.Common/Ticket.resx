@@ -19,25 +19,25 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     <data name="CreationOfTicketSuccessMessage" xml:space="preserve">
-        <value>Успешно създадохте билет</value>
+        <value>Успешно създадохте задача</value>
     </data>
     <data name="TicketHeaderCreateFormText" xml:space="preserve">
-        <value>Създай нов билет за проект</value>
+        <value>Създай нова задача за проект</value>
     </data>
     <data name="TicketTitleFormText" xml:space="preserve">
-        <value>Заглавие на билета</value>
+        <value>Заглавие на задачата</value>
     </data>
     <data name="TicketTitlePlaceholderText" xml:space="preserve">
         <value>Заглавие</value>
     </data>
     <data name="TicketDescriptionFormText" xml:space="preserve">
-        <value>Описание на билета</value>
+        <value>Описание на задачата</value>
     </data>
     <data name="TicketDescriptionPlaceholderText" xml:space="preserve">
         <value>Описание</value>
     </data>
     <data name="TicketStatusFormText" xml:space="preserve">
-        <value>Статус на билета</value>
+        <value>Статус на задачата</value>
     </data>
     <data name="OpenText" xml:space="preserve">
         <value>Отворен</value>
@@ -64,34 +64,34 @@
         <value>До</value>
     </data>
     <data name="TicketCancelButtonText" xml:space="preserve">
-        <value>Върни се към билетите</value>
+        <value>Върни се към задачите</value>
     </data>
     <data name="TicketCreateButtonText" xml:space="preserve">
         <value>Създай</value>
     </data>
     <data name="TicketTitleRequiredErrorMessage" xml:space="preserve">
-        <value>Заглавието на билета е задължително поле</value>
+        <value>Заглавието на задачата е задължително поле</value>
     </data>
     <data name="TicketTitleStringLengthErrorMessage" xml:space="preserve">
-        <value>Заглавието на билета трябва да бъде с дължина между {2} и {1} символа.</value>
+        <value>Заглавието на задачата трябва да бъде с дължина между {2} и {1} символа.</value>
     </data>
     <data name="DescriptionRequiredErrorMessage" xml:space="preserve">
-        <value>Описанието на билета е задължително поле</value>
+        <value>Описанието на задачата е задължително поле</value>
     </data>
     <data name="DescriptionStringLengthErrorMessage" xml:space="preserve">
         <value>Описанието на билета трябва да бъде с дължина най-много {1} символа.</value>
     </data>
     <data name="StatusRequiredErrorMessage" xml:space="preserve">
-        <value>Статуса на билета е задължително поле</value>
+        <value>Статуса на задачата е задължително поле</value>
     </data>
     <data name="PriorityRequiredErrorMessage" xml:space="preserve">
-        <value>Приоритета на билета е задължително поле</value>
+        <value>Приоритета на задачата е задължително поле</value>
     </data>
     <data name="DueToRequiredErrorMessage" xml:space="preserve">
-        <value>Срока на изпълнимост на билета е задължително поле</value>
+        <value>Срока на изпълнимост на задачата е задължително поле</value>
     </data>
     <data name="AddTicketButtonText" xml:space="preserve">
-        <value>Добави билет</value>
+        <value>Добави задача</value>
     </data>
     <data name="TitleHeaderText" xml:space="preserve">
         <value>Заглавие</value>
@@ -103,12 +103,12 @@
         <value>Приоритет</value>
     </data>
     <data name="TicketHeaderCardText" xml:space="preserve">
-        <value>Билети на проект</value>
+        <value>Задачите на проект</value>
     </data>
     <data name="DeletionOfTicketSuccessMessage" xml:space="preserve">
-        <value>Успешно изтрихте билет</value>
+        <value>Успешно изтрихте задача</value>
     </data>
     <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте билет</value>
+        <value>Успешно обновихте задача</value>
     </data>
 </root>

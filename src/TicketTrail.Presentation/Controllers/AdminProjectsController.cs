@@ -11,6 +11,7 @@ using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Project.Contracts;
 using Project = TicketTrail.Data.Project;
 
@@ -22,13 +23,16 @@ public class AdminProjectsController : Controller
 {
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IProjectService projectService;
+    private readonly IAuditLogService auditLogService;
 
     public AdminProjectsController(
         IProjectService projectService,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IAuditLogService auditLogService)
     {
         this.projectService = projectService;
         this.userManager = userManager;
+        this.auditLogService = auditLogService;
     }
 
     [HttpGet("/projects")]
@@ -44,9 +48,19 @@ public class AdminProjectsController : Controller
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
 
-        var projectViewModel = projectDb!.ToViewModel(projectDb!.Tickets);
+        if (projectDb == null)
+        {
+            return this.NotFound();
+        }
 
-        // Return the View with the populated ProjectsViewModel
+        var auditLogs = await this.auditLogService.GetAuditLogsAsync("Project", projectId.ToString(), "Update");
+
+        var updates = auditLogs.ToProjectUpdateInfo();
+
+        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets);
+
+        projectViewModel.Updates = updates;
+
         return this.View(projectViewModel);
     }
 
@@ -78,6 +92,14 @@ public class AdminProjectsController : Controller
         this.TempData["MessageText"] = Admin.CreationOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
+        var user = await this.userManager.GetUserAsync(this.User);
+        await this.auditLogService.LogActionAsync(
+            user!.Id.ToString(),
+            "Create",
+            "Project",
+            null!,
+            new { project.Name, project.Description });
+
         await this.projectService.CreateProjectAsync(project);
 
         return this.RedirectToAction(nameof(this.Projects));
@@ -108,6 +130,7 @@ public class AdminProjectsController : Controller
         }
 
         var email = this.User.FindFirstValue(ClaimTypes.Email);
+        var user = await this.userManager.GetUserAsync(this.User);
 
         var project = new Project
         {
@@ -118,10 +141,22 @@ public class AdminProjectsController : Controller
             UpdatedOn = DateTime.UtcNow,
         };
 
-        this.TempData["MessageText"] = Admin.UpdateOfProjectSuccessMessage;
-        this.TempData["MessageVariant"] = "success";
+        var changes = await this.auditLogService.GetProjectAuditLog(
+            viewModel.Id,
+            viewModel.Name!,
+            viewModel.Description!);
 
         await this.projectService.UpdateProjectAsync(project);
+
+        await this.auditLogService.LogActionAsync(
+            user!.Email!,
+            "Update",
+            "Project",
+            viewModel.Id.ToString(),
+            changes);
+
+        this.TempData["MessageText"] = Admin.UpdateOfProjectSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
 
         return this.RedirectToAction(nameof(this.Projects));
     }
@@ -134,6 +169,16 @@ public class AdminProjectsController : Controller
         {
             return this.RedirectToAction(nameof(this.Projects));
         }
+
+        var project = await this.projectService.GetProjectByIdAsync(projectId);
+
+        var user = await this.userManager.GetUserAsync(this.User);
+        await this.auditLogService.LogActionAsync(
+            user!.Id.ToString(),
+            "Delete",
+            "Project",
+            projectId.ToString(),
+            new { project!.Name, project.Description });
 
         this.TempData["MessageText"] = Admin.DeletionOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";

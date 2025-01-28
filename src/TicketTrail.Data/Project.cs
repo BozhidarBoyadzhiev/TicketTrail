@@ -8,9 +8,7 @@ public class Project : AuditableEntity
 {
     public required string? Name { get; set; }
     public string? Description { get; set; }
-
     public ICollection<Ticket> Tickets { get; set; } = new HashSet<Ticket>();
-
     internal class Configuration : IEntityTypeConfiguration<Project>
     {
         public void Configure(EntityTypeBuilder<Project> builder)

@@ -13,6 +13,7 @@ using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Profile.Contract;
 using TicketTrail.Services.Project.Contracts;
@@ -27,19 +28,22 @@ public class HomeController : Controller
     private readonly IEmailService emailService;
     private readonly ILogger<HomeController> logger;
     private readonly IProfileService profileService;
+    private readonly IAuditLogService auditLogService;
 
     public HomeController(
         IEmailService emailService,
         ILogger<HomeController> logger,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IProfileService profileService)
+        IProfileService profileService,
+        IAuditLogService auditLogService)
     {
         this.emailService = emailService;
         this.logger = logger;
         this.userManager = userManager;
         this.signInManager = signInManager;
         this.profileService = profileService;
+        this.auditLogService = auditLogService;
     }
 
     [HttpGet("/")]
@@ -64,6 +68,14 @@ public class HomeController : Controller
             var (success, errors) = await this.profileService.UpdateEmailAsync(this.User, model.EmailModel!.Email!);
             if (success)
             {
+                var user = await this.userManager.GetUserAsync(this.User);
+                await this.auditLogService.LogActionAsync(
+                    user!.Id.ToString(),
+                    "UpdateEmail",
+                    "User",
+                    user.Id.ToString(),
+                    new { NewEmail = model.EmailModel!.Email });
+
                 var claimsIdentity = (ClaimsIdentity)this.User.Identity!;
                 var emailClaim = claimsIdentity.FindFirst(ClaimTypes.Email);
 
@@ -105,6 +117,14 @@ public class HomeController : Controller
             {
                 this.TempData["MessageText"] = T.ChangeCredentialsSuccessMessage;
                 this.TempData["MessageVariant"] = "success";
+
+                var user = await this.userManager.GetUserAsync(this.User);
+                await this.auditLogService.LogActionAsync(
+                    user!.Id.ToString(),
+                    "UpdatePassword",
+                    "User",
+                    user.Id.ToString(),
+                    null);
 
                 return this.RedirectToAction("Profile", "Home");
             }

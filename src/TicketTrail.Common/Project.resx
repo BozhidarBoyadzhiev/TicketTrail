@@ -25,7 +25,7 @@
         <value>Име</value>
     </data>
     <data name="TicketsHeaderTableText" xml:space="preserve">
-        <value>Билети</value>
+        <value>Задачи</value>
     </data>
     <data name="CreatedAtHeaderTableText" xml:space="preserve">
         <value>Създаден на</value>
@@ -84,14 +84,11 @@
     <data name="ByText" xml:space="preserve">
         <value>от</value>
     </data>
-    <data name="LastUpdatedText" xml:space="preserve">
-        <value>Последно обновен</value>
-    </data>
     <data name="ProjectDetailsTitleCard" xml:space="preserve">
         <value>Детайли за проекта</value>
     </data>
     <data name="TicketsCountText" xml:space="preserve">
-        <value>Брой на билетите</value>
+        <value>Брой на задачите</value>
     </data>
     <data name="DaysText" xml:space="preserve">
         <value>дни</value>
@@ -100,13 +97,13 @@
         <value>Върни се назад</value>
     </data>
     <data name="ManageTicketsButtonText" xml:space="preserve">
-        <value>Управлявай билетите</value>
+        <value>Управлявай задачите</value>
     </data>
     <data name="TicketsListTitleText" xml:space="preserve">
-        <value>Списък с билетите</value>
+        <value>Списък със задачите</value>
     </data>
     <data name="NoTicketsMessage" xml:space="preserve">
-        <value>Няма създадени билети</value>
+        <value>Няма създадени задачи</value>
     </data>
     <data name="ProjectDescriptionTitleText" xml:space="preserve">
         <value>Описание на проекта</value>
@@ -119,5 +116,32 @@
     </data>
     <data name="ActiveDurationText" xml:space="preserve">
         <value>Активен от</value>
+    </data>
+    <data name="ProjectCreatedInfoText" xml:space="preserve">
+        <value>Проектът е създаден</value>
+    </data>
+    <data name="UpdateHeaderText" xml:space="preserve">
+        <value>Актуализация</value>
+    </data>
+    <data name="CreatedProjectText" xml:space="preserve">
+        <value>Създаден проект</value>
+    </data>
+    <data name="UpdatedProjectDetailsText" xml:space="preserve">
+        <value>Актуализирани детайли на проекта</value>
+    </data>
+    <data name="NameWithValueText" xml:space="preserve">
+        <value>име - {0}</value>
+    </data>
+    <data name="NameUpdatedToText" xml:space="preserve">
+        <value>Име: {0} -&gt; {1}</value>
+    </data>
+    <data name="DescriptionUpdatedText" xml:space="preserve">
+        <value>Описание: {0} -&gt; {1}</value>
+    </data>
+    <data name="AndText" xml:space="preserve">
+        <value> и </value>
+    </data>
+    <data name="DetailsText" xml:space="preserve">
+        <value>Детайли</value>
     </data>
 </root>

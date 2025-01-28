@@ -60,27 +60,27 @@
                         </td>
                         <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
                         <td>
-                            <div class="d-flex flex-column gap-2">
-                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name" class="w-100">
-                                    <button type="submit" class="btn btn-sm btn-info w-100">
-                                        <i class="mdi mdi-ticket"></i> @Project.ManageTicketsButtonText
-                                    </button>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name"
+                                   class="btn btn-sm btn-info" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageTicketsButtonText">
+                                    <i class="mdi mdi-ticket"></i>
                                 </a>
-                                <div class="d-flex justify-content-between gap-2">
-                                    <a asp-action="Read" asp-route-projectId="@project.Id">
-                                        <button type="submit" class="btn btn-sm btn-read"><i class="mdi mdi-eye"></i> @T.ReadButtonText</button>
-                                    </a>
-                                    <a asp-action="Update" asp-route-projectId="@project.Id">
-                                        <button type="submit" class="btn btn-sm btn-edit">
-                                            <i class="mdi mdi-pencil"></i> @T.EditButtonText
-                                        </button>
-                                    </a>
-                                    <form asp-action="Delete" asp-route-projectId="@project.Id" method="post" onsubmit="return confirmDelete()">
-                                        <button type="submit" class="btn btn-sm btn-delete">
-                                            <i class="mdi mdi-delete"></i> @T.DeleteButtonText
-                                        </button>
-                                    </form>
-                                </div>
+
+                                <a asp-action="Read" asp-route-projectId="@project.Id"
+                                   class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
+                                    <i class="mdi mdi-eye"></i>
+                                </a>
+
+                                <a asp-action="Update" asp-route-projectId="@project.Id"
+                                   class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+
+                                <form asp-action="Delete" asp-route-projectId="@project.Id" method="post" onsubmit="return confirmDelete()" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
+                                        <i class="mdi mdi-delete"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -92,7 +92,15 @@
 </div>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+    
     function confirmDelete() {
         return window.confirm(@Html.Raw($"'{Admin.DeleteConfirmationMessage}'"));
     }
+
 </script>

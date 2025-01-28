@@ -1,6 +1,6 @@
 ﻿@model ProjectsViewModel
 @{
-    Layout = "_Layout";
+Layout = "_Layout";
 }
 
 <div class="container mt-4">
@@ -26,45 +26,74 @@
                     
                     <div class="card border-primary shadow-sm">
                         <div class="card-header bg-primary-soft">
-                            <h4 class="h6 mb-0"><i class="fas fa-history me-2"></i>@Project.ProjectTimelineTitleText</h4>
+                            <h4 class="h6 mb-0">
+                                <i class="fas fa-history me-2"></i>@Project.ProjectTimelineTitleText
+                            </h4>
                         </div>
                         <div class="card-body">
                             <ul class="list-unstyled timeline">
-                                <li class="mb-3">
-                                    <i class="fas fa-play-circle text-primary me-2"></i>
-                                    <strong>@Project.CreatedText</strong><br>
-                                    <span class="text-muted">
-                                        @Model.CreatedAt?.ToString(T.DateFormat)
-                                        <span class="ms-2 badge bg-primary">@Project.ByText @Model.CreatedBy</span>
-                                    </span>
-                                </li>
-                                @if (Model.UpdatedOn.HasValue)
-                                {
-                                    <li>
-                                        <i class="fas fa-sync-alt text-primary me-2"></i>
-                                        <strong>@Project.LastUpdatedText</strong><br>
+                                <li class="mb-3 position-relative">
+                                    <div class="timeline-icon">
+                                        <i class="fas fa-play-circle text-primary"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <strong>@Project.CreatedText</strong><br>
                                         <span class="text-muted">
-                                            @Model.UpdatedOn?.ToString(T.DateFormat)
-                                            <span class="ms-2 badge bg-primary">@Project.ByText @Model.UpdatedBy</span>
+                                            @Model.CreatedAt?.ToString(T.DateFormat)
+                                            <span class="ms-2 badge bg-primary">@Project.ByText @Model.CreatedBy</span>
                                         </span>
-                                    </li>
+                                        <div class="mt-2 small">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            @Project.ProjectCreatedInfoText
+                                        </div>
+                                    </div>
+                                </li>
+                                
+                                @foreach (var update in Model.Updates.OrderBy(u => u.UpdatedOn))
+                                {
+                                <li class="mb-3 position-relative">
+                                    <div class="timeline-icon">
+                                        <i class="fas fa-sync-alt text-primary"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <strong>@Project.UpdateHeaderText</strong><br>
+                                        <span class="text-muted">
+                                            @update.UpdatedOn.ToString(T.DateFormat)
+                                            <span class="ms-2 badge bg-primary">
+                                                @Project.ByText @update.UpdatedBy
+                                            </span>
+                                        </span>
+
+                                        <div class="mt-2 small">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            @Project.DetailsText
+                                        </div>
+                                        @Html.Raw(update.Changes)
+                                    </div>
+                                </li>
                                 }
                             </ul>
                         </div>
                     </div>
                 </div>
-
+                
                 <div class="col-lg-4">
                     <div class="card bg-primary text-white shadow-lg rounded-3">
                         <div class="card-body">
-                            <h3 class="h5 mb-4"><i class="fas fa-chart-line me-2"></i>@Project.ProjectStatsTitleТext</h3>
+                            <h3 class="h5 mb-4">
+                                <i class="fas fa-chart-line me-2"></i>@Project.ProjectStatsTitleТext
+                            </h3>
                             <ul class="list-unstyled mb-0">
                                 <li class="d-flex justify-content-between align-items-center mb-3">
-                                    <span><i class="fas fa-tasks me-2"></i>@Project.TicketsCountText</span>
+                                    <span>
+                                        <i class="fas fa-tasks me-2"></i>@Project.TicketsCountText
+                                    </span>
                                     <span class="badge bg-white text-primary fs-6">@Model.TicketCount</span>
                                 </li>
                                 <li class="d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-clock me-2"></i>@Project.ActiveDurationText</span>
+                                    <span>
+                                        <i class="fas fa-clock me-2"></i>@Project.ActiveDurationText
+                                    </span>
                                     <span class="badge bg-white text-primary fs-6">@((DateTime.Now - Model.CreatedAt)?.Days) @Project.DaysText</span>
                                 </li>
                             </ul>
@@ -80,35 +109,77 @@
 
                 @if (Model.TicketCount > 0)
                 {
-                    <div class="row g-4">
-                        @foreach (var ticket in Model.Tickets)
-                        {
-                            <div class="col-md-6 col-xl-4">
-                                <div class="card h-100 border-primary shadow-hover">
-                                    <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
-                                        <h5 class="mb-0">@ticket.Title</h5>
-                                        <span class="badge bg-primary rounded-pill">@ticket.Id</span>
-                                    </div>
-                                    <div class="card-body">
-                                        <p class="text-muted small mb-3">
-                                            <i class="fas fa-calendar-alt me-2"></i>
-                                            @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
-                                        </p>
-                                        <p class="card-text">@ticket.Description</p>
-                                    </div>
-                                </div>
+                <div class="row g-4">
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="card h-100 border-primary shadow-hover">
+                            <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">@ticket.Title</h5>
+                                <span class="badge bg-primary rounded-pill">@ticket.Id</span>
                             </div>
-                        }
+                            <div class="card-body">
+                                <p class="text-muted small mb-3">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
+                                </p>
+                                <p class="card-text">@ticket.Description</p>
+                            </div>
+                        </div>
                     </div>
+                    }
+                </div>
                 }
                 else
                 {
-                    <div class="alert alert-primary d-flex align-items-center" role="alert">
-                        <i class="fas fa-info-circle me-3"></i>
-                        @Project.NoTicketsMessage
-                    </div>
+                <div class="alert alert-primary d-flex align-items-center" role="alert">
+                    <i class="fas fa-info-circle me-3"></i>
+                    @Project.NoTicketsMessage
+                </div>
                 }
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .timeline li {
+        padding-left: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-left: 2px solid #e9ecef;
+        position: relative;
+    }
+
+    .timeline li:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-icon {
+        position: absolute;
+        left: -11px;
+        background: white;
+        padding: 0.2rem;
+    }
+
+    .timeline-content {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Card Hover Effect */
+    .shadow-hover {
+        transition: all 0.3s ease;
+    }
+
+    .shadow-hover:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+    }
+
+    /* Primary Soft Background */
+    .bg-primary-soft {
+        background-color: rgba(var(--bs-primary-rgb), 0.1);
+    }
+</style>

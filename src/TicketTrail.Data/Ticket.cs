@@ -11,14 +11,10 @@ public class Ticket : AuditableEntity
     public string? Description { get; set; }
     public string Status { get; set; } = "Open";
     public string Priority { get; set; } = "Medium";
-
     public DateTime DueTo { get; set; }
-
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
-
     public ICollection<Comment> Comments { get; set; } = new HashSet<Comment>();
-
     internal class Configuration : IEntityTypeConfiguration<Ticket>
     {
         public void Configure(EntityTypeBuilder<Ticket> builder)

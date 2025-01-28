@@ -4,9 +4,12 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.TIcket.Contracts;
 using Ticket = TicketTrail.Data.Ticket;
@@ -18,13 +21,19 @@ public class TicketsController : Controller
 {
     private readonly IProjectService projectService;
     private readonly ITicketService ticketService;
+    private readonly UserManager<ApplicationUser> userManager;
+    private readonly IAuditLogService auditLogService;
 
     public TicketsController(
         IProjectService projectService,
-        ITicketService ticketService)
+        ITicketService ticketService,
+        UserManager<ApplicationUser> userManager,
+        IAuditLogService auditLogService)
     {
         this.projectService = projectService;
         this.ticketService = ticketService;
+        this.auditLogService = auditLogService;
+        this.userManager = userManager;
     }
 
     [HttpGet("{projectName}/tickets")]
@@ -88,6 +97,14 @@ public class TicketsController : Controller
             ProjectId = viewModel.ProjectId,
         };
 
+        var user = await this.userManager.GetUserAsync(this.User);
+        await this.auditLogService.LogActionAsync(
+            user!.Id.ToString(),
+            "Create",
+            "Ticket",
+            ticket.Id.ToString(),
+            new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority, ticket.DueTo, ticket.ProjectId });
+
         this.TempData["MessageText"] = Common.Ticket.CreationOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
@@ -118,6 +135,14 @@ public class TicketsController : Controller
             UpdatedOn = DateTime.UtcNow,
         };
 
+        var user = await this.userManager.GetUserAsync(this.User);
+        await this.auditLogService.LogActionAsync(
+            user!.Id.ToString(),
+            "Update",
+            "Ticket",
+            ticket.Id.ToString(),
+            new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority });
+
         this.TempData["MessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
@@ -134,6 +159,17 @@ public class TicketsController : Controller
         {
             return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
         }
+
+        var ticket = await this.ticketService.GetTicketByIdAsync(projectId);
+
+        var user = await this.userManager.GetUserAsync(this.User);
+
+        await this.auditLogService.LogActionAsync(
+            user!.Id.ToString(),
+            "Delete",
+            "Ticket",
+            projectId.ToString(),
+            new { ticket!.Title, ticket.Description, ticket.Status, ticket.Priority });
 
         this.TempData["MessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";

@@ -90,14 +90,15 @@
                             <td>@(ticket.UpdatedBy ?? "---")</td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
-                                    <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id">
-                                        <button type="submit" class="btn btn-sm btn-edit">
-                                            <i class="mdi mdi-pencil"></i> @T.EditButtonText
-                                        </button>
+                                    <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id"
+                                       class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
+                                        <i class="mdi mdi-pencil"></i>
                                     </a>
-                                    <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id" method="post" onsubmit="return confirmDelete()">
-                                        <button type="submit" class="btn btn-sm btn-delete">
-                                            <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                    
+                                    <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id" method="post"
+                                          onsubmit="return confirmDelete()" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
+                                            <i class="mdi mdi-delete"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -121,5 +122,12 @@
         function confirmDelete() {
             return window.confirm(@Html.Raw($"'{Admin.DeleteConfirmationMessage}'"));
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
     </script>
 }

@@ -36,4 +36,5 @@ public class ProjectsViewModel
     public int TicketCount { get; set; }
 
     public ICollection<TicketViewModel> Tickets { get; set; } = new HashSet<TicketViewModel>();
+    public List<ProjectUpdateInfoViewModel> Updates { get; set; } = new List<ProjectUpdateInfoViewModel>();
 }
