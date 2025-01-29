@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -135,7 +136,7 @@ public class TicketsController : Controller
 
     [HttpPost("{projectName}/tickets/update")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName)
+    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, int ticketId)
     {
         if (!this.ModelState.IsValid)
         {
@@ -146,7 +147,7 @@ public class TicketsController : Controller
 
         var ticket = new Ticket
         {
-            Id = viewModel.Id,
+            Id = ticketId,
             Title = viewModel.Title!,
             Description = viewModel.Description,
             Status = viewModel.Status!,
