@@ -1,6 +1,19 @@
 ﻿@model ProjectsViewModel
 @{
     Layout = "_Layout";
+    var statusColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { Ticket.OpenText, "success" },
+        { Ticket.InProgressText, "warning" },
+        { Ticket.ClosedText, "danger" }
+    };
+
+    var priorityColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { Ticket.LowText, "secondary" },
+        { Ticket.MediumText, "warning" },
+        { Ticket.HighText, "danger" }
+    };
 }
 
 <div class="container mt-4">
@@ -45,7 +58,7 @@
 
                                             <div class="mt-2 small">
                                                 <i class="fas fa-info-circle me-1"></i>
-                                                @Project.ChangesText
+                                                @update.ActionType -> @update.Url
                                             </div>
                                             @Html.Raw(update.Changes)
                                         </div>
@@ -100,6 +113,23 @@
                                         <span class="badge bg-primary rounded-pill">@(counter)</span>
                                     </div>
                                     <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center small mb-3">
+                                            <span>
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "seconday")"
+                                                      data-bs-toggle="tooltip" data-bs-placement="top" title="Status: @ticket.Status">
+                                                      @ticket.Status
+                                                </span>
+                                            </span>
+                                            <span>
+                                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                                <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "seconday")"
+                                                      data-bs-toggle="tooltip" data-bs-placement="top" title="Priority: @ticket.Priority">
+                                                      @ticket.Priority
+                                                </span>
+                                            </span>
+                                        </div>
+                                        
                                         <p class="text-muted small mb-3">
                                             <i class="fas fa-calendar-alt me-2"></i>
                                             @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)

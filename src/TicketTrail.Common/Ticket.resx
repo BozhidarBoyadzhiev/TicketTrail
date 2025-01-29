@@ -111,4 +111,28 @@
     <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
         <value>Успешно обновихте задача</value>
     </data>
+    <data name="TicketHeaderUpdateFormText" xml:space="preserve">
+        <value>Обнови задача</value>
+    </data>
+    <data name="CreatedTicketText" xml:space="preserve">
+        <value>Създаден билет: {0}</value>
+    </data>
+    <data name="UpdatedTicketText" xml:space="preserve">
+        <value>Актуализиран билет: {0}</value>
+    </data>
+    <data name="DeletedTicketText" xml:space="preserve">
+        <value>Изтрит билет: {0}</value>
+    </data>
+    <data name="CreatedCommentText" xml:space="preserve">
+        <value>Създаден коментар: {0}</value>
+    </data>
+    <data name="UpdatedCommentText" xml:space="preserve">
+        <value>Актуализиран коментар: {0}</value>
+    </data>
+    <data name="DeletedCommentText" xml:space="preserve">
+        <value>	Изтрит коментар</value>
+    </data>
+    <data name="DefaultActionText" xml:space="preserve">
+        <value>Извършено действие</value>
+    </data>
 </root>

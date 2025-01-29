@@ -48,27 +48,35 @@ public class TicketsController : Controller
     }
 
     [HttpGet("{projectName}/tickets/create")]
-    public IActionResult Create(string projectName, int projectId)
+    public async Task<IActionResult> Create(string projectName, int projectId)
     {
         this.ViewBag.ProjectName = projectName;
 
-        return this.View(new TicketViewModel());
+        var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
+
+        var ticket = new TicketViewModel
+        {
+            ProjectId = (int)projectDb!.Id,
+        };
+
+        return this.View(ticket);
     }
 
     [HttpGet("{projectName}/tickets/update")]
-    public async Task<IActionResult> Update(string projectName, int projectId)
+    public async Task<IActionResult> Update(string projectName, int ticketId)
     {
-        var ticketDb = await this.ticketService.GetTicketByIdAsync(projectId);
+        var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
 
         var ticket = new TicketViewModel()
         {
             Id = (int)ticketDb!.Id,
+            ProjectId = (int)ticketDb.ProjectId,
             Title = ticketDb.Title,
             Description = ticketDb.Description,
             Status = ticketDb.Status,
             Priority = ticketDb.Priority!,
             DueTo = ticketDb.DueTo,
-            ProjectId = (int)ticketDb.ProjectId,
+            ProjectName = projectName,
         };
 
         return this.View(ticket);
@@ -94,19 +102,28 @@ public class TicketsController : Controller
             DueTo = (DateTime)viewModel.DueTo!,
             CreatedBy = email,
             CreatedOn = DateTime.UtcNow,
-            ProjectId = viewModel.ProjectId,
+            ProjectId = projectId,
         };
 
         var user = await this.userManager.GetUserAsync(this.User);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
             actionName,
             currentUrl,
-            ticket.Id.ToString(),
-            new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority, ticket.DueTo, ticket.ProjectId });
+            ticket.ProjectId.ToString(),
+            new
+            {
+                After = new
+                {
+                    ticket.Title,
+                    ticket.Description,
+                    ticket.Status,
+                    ticket.Priority,
+                },
+            });
 
         this.TempData["MessageText"] = Common.Ticket.CreationOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
@@ -118,11 +135,11 @@ public class TicketsController : Controller
 
     [HttpPost("{projectName}/tickets/update")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, int projectId)
+    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+            return this.RedirectToAction(nameof(this.Tickets), new { projectName, viewModel.ProjectId });
         }
 
         var email = this.User.FindFirstValue(ClaimTypes.Email);
@@ -136,54 +153,62 @@ public class TicketsController : Controller
             Priority = viewModel.Priority!,
             UpdatedBy = email,
             UpdatedOn = DateTime.UtcNow,
+            DueTo = (DateTime)viewModel.DueTo!,
         };
+
+        var changes = await this.auditLogService.GetTicketAuditLog(
+            viewModel.Id,
+            viewModel.Title!,
+            viewModel.Description!,
+            viewModel.Status!,
+            viewModel.Priority!);
 
         var user = await this.userManager.GetUserAsync(this.User);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
             actionName,
             currentUrl,
-            ticket.Id.ToString(),
-            new { ticket.Title, ticket.Description, ticket.Status, ticket.Priority });
+            viewModel.ProjectId.ToString(),
+            changes);
 
         this.TempData["MessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
         await this.ticketService.UpdateTicketAsync(ticket);
 
-        return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+        return this.RedirectToAction(nameof(this.Tickets), new { projectName, viewModel.ProjectId });
     }
 
     [HttpPost("{projectName}/tickets/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string projectName, int projectId)
+    public async Task<IActionResult> Delete(string projectName, int ticketId)
     {
+        var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
+
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+            return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
         }
-
-        var ticket = await this.ticketService.GetTicketByIdAsync(projectId);
 
         var user = await this.userManager.GetUserAsync(this.User);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
             actionName,
             currentUrl,
-            projectId.ToString(),
+            ticket!.ProjectId.ToString(),
             new { ticket!.Title, ticket.Description, ticket.Status, ticket.Priority });
 
         this.TempData["MessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
-        await this.ticketService.DeleteTicketAsync(projectId);
+        await this.ticketService.DeleteTicketAsync(ticketId);
 
-        return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
+        return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
     }
 }

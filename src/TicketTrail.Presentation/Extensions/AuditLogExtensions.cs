@@ -8,30 +8,39 @@ namespace TicketTrail.Presentation.Extensions;
 
 public static class AuditLogExtensions
 {
+    private static readonly Dictionary<string, string> KeyTranslations = new()
+    {
+        { "Title", @Common.Ticket.TitleHeaderText },
+        { "Description", @Common.Project.ProjectDescriptionTitleText },
+        { "Status", @Common.Ticket.StatusHeaderText },
+        { "Priority", @Common.Ticket.PriorityHeaderText },
+        { "Name", @Common.Project.NameHeaderTableText },
+    };
+
     public static List<ProjectUpdateInfoViewModel> ToProjectUpdateInfo(this IEnumerable<AuditLog> auditLogs)
     {
         return auditLogs.Select(log => new ProjectUpdateInfoViewModel
         {
             UpdatedOn = log.Timestamp,
-            UpdatedBy = log.UserEmail,
-            Changes = FormatChanges(log.Changes, log.ActionType!),
+            UpdatedBy = log.UserEmail!,
+            Changes = FormatChanges(log.Changes, log.ActionType!, log.Url, log.TargetedId),
+            ActionType = log.ActionType!,
+            Url = log.Url!,
         }).ToList();
     }
 
-    private static string FormatChanges(string? jsonChanges, string action)
+    private static string FormatChanges(string? jsonChanges, string action, string? url, string? targetedId)
     {
         if (string.IsNullOrEmpty(jsonChanges))
         {
-            return action == "Create"
-                ? @Common.Project.CreatedProjectText
-                : @Common.Project.UpdatedProjectDetailsText;
+            return DetermineActionText(action, url, targetedId);
         }
 
         try
         {
             var changedParts = new List<string>();
 
-            if (action == "Update")
+            if (action.Contains("Update"))
             {
                 var changes = JsonConvert.DeserializeAnonymousType(
                     jsonChanges,
@@ -43,55 +52,96 @@ public static class AuditLogExtensions
 
                 if (changes != null)
                 {
-                    if (changes.Before.TryGetValue("Name", out var oldName) &&
-                        changes.After.TryGetValue("Name", out var newName) &&
-                        oldName != newName)
+                    foreach (var key in changes.Before.Keys)
                     {
-                        changedParts.Add(string.Format(@Common.Project.NameUpdatedToText, oldName, $"<b>{newName}</b>"));
-                    }
-
-                    if (changes.Before.TryGetValue("Description", out var oldDescription) &&
-                        changes.After.TryGetValue("Description", out var newDescription) &&
-                        oldDescription != newDescription)
-                    {
-                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, oldDescription, $"<b>{newDescription}</b>"));
+                        if (changes.Before[key] != changes.After[key])
+                        {
+                            string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
+                            changedParts.Add($"{translatedKey}: {changes.Before[key]} -> <b>{changes.After[key]}</b>");
+                        }
                     }
                 }
+
+                if (!changedParts.Any() && changes != null)
+                {
+                    return DetermineActionText(action, url, targetedId);
+                }
+
+                return string.Join("<br/>", changedParts);
             }
-            else
+            else if (action.Contains("Create"))
             {
                 var changes = JsonConvert.DeserializeAnonymousType(
                     jsonChanges,
                     new { After = new Dictionary<string, string>() });
 
-                if (changes?.After != null)
+                if (changes != null)
                 {
-                    if (changes.After.TryGetValue("Name", out var name) && !string.IsNullOrEmpty(name))
+                    foreach (var key in changes!.After.Keys)
                     {
-                        changedParts.Add(string.Format(@Common.Project.NameWithValueText, $"<b>{name}</b>"));
+                        string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
+                        changedParts.Add($"{translatedKey}: {changes.After[key]}");
                     }
+                }
 
-                    if (changes.After.TryGetValue("Description", out var description) && !string.IsNullOrEmpty(description))
+                return string.Join("<br/>", changedParts);
+            }
+            else if (action.Contains("Delete"))
+            {
+                var deletedData = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonChanges);
+                if (deletedData != null)
+                {
+                    return string.Join("<br/>", deletedData.Select(kv =>
                     {
-                        changedParts.Add(string.Format(@Common.Project.DescriptionUpdatedText, $"<b>{description}</b>"));
-                    }
+                        string translatedKey = KeyTranslations.ContainsKey(kv.Key) ? KeyTranslations[kv.Key] : kv.Key;
+                        return $"{translatedKey}: <b>{kv.Value}</b>";
+                    }));
                 }
             }
 
-            if (changedParts.Any())
-            {
-                return string.Format(string.Join("<br/>", changedParts));
-            }
-
-            return action == "Create"
-                ? @Common.Project.CreatedProjectText
-                : @Common.Project.UpdatedProjectDetailsText;
+            return DetermineActionText(action, url, targetedId);
         }
         catch
         {
-            return action == "Create"
-                ? @Common.Project.CreatedProjectText
-                : @Common.Project.UpdatedProjectDetailsText;
+            return DetermineActionText(action, url, targetedId);
+        }
+    }
+
+    private static string DetermineActionText(string action, string? url, string? targetedId)
+    {
+        if (string.IsNullOrEmpty(url))
+        {
+            return @Common.Ticket.DefaultActionText;
+        }
+
+        if (url.Contains("tickets"))
+        {
+            return action switch
+            {
+                "Create" => string.Format(@Common.Ticket.CreatedTicketText, $"#{targetedId}"),
+                "Update" => string.Format(@Common.Ticket.UpdatedTicketText, $"#{targetedId}"),
+                "Delete" => string.Format(@Common.Ticket.DeletedTicketText, $"#{targetedId}"),
+                _ => @Common.Ticket.DefaultActionText,
+            };
+        }
+        else if (url.Contains("comments"))
+        {
+            return action switch
+            {
+                "Create" => @Common.Ticket.CreatedCommentText,
+                "Update" => @Common.Ticket.UpdatedCommentText,
+                "Delete" => @Common.Ticket.DeletedCommentText,
+                _ => @Common.Ticket.DefaultActionText,
+            };
+        }
+        else
+        {
+            return action switch
+            {
+                "Create" => @Common.Project.CreatedProjectText,
+                "Update" => @Common.Project.UpdatedProjectDetailsText,
+                _ => @Common.Ticket.DefaultActionText,
+            };
         }
     }
 }

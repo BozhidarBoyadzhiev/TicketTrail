@@ -87,7 +87,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Одитен регистър.
+        ///   Looks up a localized string similar to Отчет.
         /// </summary>
         public static string AdminSidebarForthOptionAuditLog {
             get {

@@ -9,9 +9,11 @@ Layout = "_Layout";
         <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - "@ViewBag.ProjectName"</h2>
         <hr />
 
-        <form asp-action="Create" asp-controller="Tickets" method="post" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@Model.Id">
+        <form asp-action="Create" asp-controller="Tickets" method="post" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@Model.ProjectId">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
 
+            <input type="hidden" asp-for="ProjectId">
+            
             <div class="form-group">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
                 <input asp-for="Title" class="form-control form-input" placeholder="@Ticket.TicketTitlePlaceholderText" />

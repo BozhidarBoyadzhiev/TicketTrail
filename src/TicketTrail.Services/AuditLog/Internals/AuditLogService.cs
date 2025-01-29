@@ -9,6 +9,7 @@ using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.AuditLog.Contracts.Models;
 using TicketTrail.Services.Project.Contracts;
+using TicketTrail.Services.TIcket.Contracts;
 
 namespace TicketTrail.Services.AuditLog.Internals;
 
@@ -16,13 +17,16 @@ public class AuditLogService : IAuditLogService
 {
     private readonly EntityContext dbContext;
     private readonly IProjectService projectService;
+    private readonly ITicketService ticketService;
 
     public AuditLogService(
         EntityContext context,
-        IProjectService projectService)
+        IProjectService projectService,
+        ITicketService ticketService)
     {
         this.dbContext = context;
         this.projectService = projectService;
+        this.ticketService = ticketService;
     }
 
     public async Task LogActionAsync(
@@ -72,6 +76,31 @@ public class AuditLogService : IAuditLogService
             {
                 ["Name"] = newName,
                 ["Description"] = newDescription,
+            },
+        };
+
+        return changes;
+    }
+
+    public async Task<object> GetTicketAuditLog(int ticketId, string newTitle, string newDescription, string newStatus, string newPriority)
+    {
+        var existingTicket = await this.ticketService.GetTicketByIdAsync(ticketId);
+
+        var changes = new Dictionary<string, object>
+        {
+            ["Before"] = new Dictionary<string, string>
+            {
+                ["Title"] = existingTicket?.Title ?? string.Empty,
+                ["Description"] = existingTicket?.Description ?? string.Empty,
+                ["Status"] = existingTicket?.Status ?? string.Empty,
+                ["Priority"] = existingTicket?.Priority ?? string.Empty,
+            },
+            ["After"] = new Dictionary<string, string>
+            {
+                ["Title"] = newTitle,
+                ["Description"] = newDescription,
+                ["Status"] = newStatus,
+                ["Priority"] = newPriority,
             },
         };
 

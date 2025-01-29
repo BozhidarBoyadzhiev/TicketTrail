@@ -3,16 +3,16 @@
     Layout = "_Layout";
     var statusColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        { "отворен", "success" },
-        { "в процес", "warning" },
-        { "затворено", "danger" }
+        { Ticket.OpenText, "success" },
+        { Ticket.InProgressText, "warning" },
+        { Ticket.ClosedText, "danger" }
     };
 
     var priorityColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        { "нисък", "secondary" },
-        { "среден", "warning" },
-        { "висок", "danger" }
+        { Ticket.LowText, "secondary" },
+        { Ticket.MediumText, "warning" },
+        { Ticket.HighText, "danger" }
     };
 
     var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
@@ -90,12 +90,12 @@
                             <td>@(ticket.UpdatedBy ?? "---")</td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
-                                    <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id"
+                                    <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
                                        class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
                                         <i class="mdi mdi-pencil"></i>
                                     </a>
                                     
-                                    <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-projectId="@ticket.Id" method="post"
+                                    <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id" asp-route-projectId="@ticket.ProjectId" method="post"
                                           onsubmit="return confirmDelete()" style="display: inline;">
                                         <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
                                             <i class="mdi mdi-delete"></i>

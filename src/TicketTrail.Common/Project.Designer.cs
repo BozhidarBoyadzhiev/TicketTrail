@@ -78,6 +78,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Добави проект.
+        /// </summary>
+        public static string AddProjectButtonText {
+            get {
+                return ResourceManager.GetString("AddProjectButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to от.
         /// </summary>
         public static string ByText {
@@ -159,15 +168,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Описание: {0} -&gt; {1}.
-        /// </summary>
-        public static string DescriptionUpdatedText {
-            get {
-                return ResourceManager.GetString("DescriptionUpdatedText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Управлявай задачите.
         /// </summary>
         public static string ManageTicketsButtonText {
@@ -200,24 +200,6 @@ namespace TicketTrail.Common {
         public static string NameStringLengthErrorMessage {
             get {
                 return ResourceManager.GetString("NameStringLengthErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Име: {0} -&gt; {1}.
-        /// </summary>
-        public static string NameUpdatedToText {
-            get {
-                return ResourceManager.GetString("NameUpdatedToText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to име - {0}.
-        /// </summary>
-        public static string NameWithValueText {
-            get {
-                return ResourceManager.GetString("NameWithValueText", resourceCulture);
             }
         }
         
@@ -272,15 +254,6 @@ namespace TicketTrail.Common {
         public static string ProjectDescriptionTitleText {
             get {
                 return ResourceManager.GetString("ProjectDescriptionTitleText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Детайли за проекта.
-        /// </summary>
-        public static string ProjectDetailsTitleCard {
-            get {
-                return ResourceManager.GetString("ProjectDetailsTitleCard", resourceCulture);
             }
         }
         

@@ -84,9 +84,6 @@
     <data name="ByText" xml:space="preserve">
         <value>от</value>
     </data>
-    <data name="ProjectDetailsTitleCard" xml:space="preserve">
-        <value>Детайли за проекта</value>
-    </data>
     <data name="TicketsCountText" xml:space="preserve">
         <value>Брой на задачите</value>
     </data>
@@ -123,16 +120,10 @@
     <data name="UpdatedProjectDetailsText" xml:space="preserve">
         <value>Актуализирани детайли на проекта</value>
     </data>
-    <data name="NameWithValueText" xml:space="preserve">
-        <value>име - {0}</value>
-    </data>
-    <data name="NameUpdatedToText" xml:space="preserve">
-        <value>Име: {0} -&gt; {1}</value>
-    </data>
-    <data name="DescriptionUpdatedText" xml:space="preserve">
-        <value>Описание: {0} -&gt; {1}</value>
-    </data>
     <data name="ChangesText" xml:space="preserve">
         <value>Промени</value>
+    </data>
+    <data name="AddProjectButtonText" xml:space="preserve">
+        <value>Добави проект</value>
     </data>
 </root>

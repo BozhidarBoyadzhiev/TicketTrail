@@ -10,5 +10,7 @@ public interface IAuditLogService
     public Task<List<Data.AuditLog>> GetAuditLogsAsync(int projectId);
 
     public Task<object> GetProjectAuditLog(int projectId, string name, string description);
+
+    public Task<object> GetTicketAuditLog(int ticketId, string newTitle, string newDescription, string newStatus, string newPriority);
     public Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize);
 }

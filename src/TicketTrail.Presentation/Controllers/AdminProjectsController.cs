@@ -94,7 +94,7 @@ public class AdminProjectsController : Controller
 
         var user = await this.userManager.GetUserAsync(this.User);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
@@ -151,7 +151,7 @@ public class AdminProjectsController : Controller
 
         await this.projectService.UpdateProjectAsync(project);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,
@@ -179,7 +179,7 @@ public class AdminProjectsController : Controller
 
         var user = await this.userManager.GetUserAsync(this.User);
 
-        var currentUrl = this.HttpContext.Request.Path;
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
             user!.Email!,

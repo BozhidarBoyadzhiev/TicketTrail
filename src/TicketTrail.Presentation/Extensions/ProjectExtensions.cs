@@ -10,6 +10,11 @@ public static class ProjectExtensions
 {
     public static ProjectsViewModel ToViewModel(this Project project, IEnumerable<Ticket> tickets)
     {
+        if (project == null)
+        {
+            throw new ArgumentNullException(nameof(project));
+        }
+
         return new ProjectsViewModel
         {
             Id = (int)project.Id,
@@ -19,8 +24,8 @@ public static class ProjectExtensions
             CreatedBy = project.CreatedBy,
             UpdatedOn = project.UpdatedOn,
             UpdatedBy = project.UpdatedBy,
-            TicketCount = project.Tickets.Count,
-            Tickets = tickets.Select(t => new TicketViewModel
+            TicketCount = tickets?.Count() ?? 0,
+            Tickets = tickets?.Select(t => new TicketViewModel
             {
                 Id = (int)t.Id,
                 Title = t.Title,
@@ -32,7 +37,7 @@ public static class ProjectExtensions
                 CreatedBy = t.CreatedBy,
                 UpdatedOn = t.UpdatedOn,
                 UpdatedBy = t.UpdatedBy,
-            }).ToList(),
+            }).ToList() ?? new List<TicketViewModel>(),
         };
     }
 }

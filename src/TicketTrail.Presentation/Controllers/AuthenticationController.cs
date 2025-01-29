@@ -85,7 +85,7 @@ public class AuthenticationController : Controller
 
             await this.SignInAsync(user, model.RememberMe);
 
-            var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+            var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
             var actionName = this.ControllerContext.ActionDescriptor.ActionName;
             await this.auditLogService.LogActionAsync(
                 user.Email!,
@@ -129,7 +129,7 @@ public class AuthenticationController : Controller
                 await this.userManager.AddToRoleAsync(user, DefaultRoles.User);
                 var admin = await this.userManager.GetUserAsync(this.User);
 
-                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
                 var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
                     admin!.Email!,
@@ -180,7 +180,7 @@ public class AuthenticationController : Controller
                 var resetPasswordUrl = this.HttpContext
                     .GetAbsoluteRoute($"/reset-password?email={user.Email}&token={resetPasswordEncodedToken}");
 
-                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
                 var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
                     user!.Email!,
@@ -252,7 +252,7 @@ public class AuthenticationController : Controller
             var result = await this.userManager.ResetPasswordAsync(user, model.Token!, model.Password!);
             if (result.Succeeded)
             {
-                var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+                var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
                 var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
                     user.Email!,
@@ -279,7 +279,7 @@ public class AuthenticationController : Controller
         var user = await this.userManager.GetUserAsync(this.User);
         if (user != null)
         {
-            var currentUrl = Uri.UnescapeDataString(this.HttpContext.Request.Path);
+            var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
             var actionName = this.ControllerContext.ActionDescriptor.ActionName;
             await this.auditLogService.LogActionAsync(
                 user.Email!,
