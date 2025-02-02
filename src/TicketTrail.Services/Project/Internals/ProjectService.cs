@@ -53,7 +53,7 @@ internal class ProjectService : IProjectService
         return existingProject;
     }
 
-    public async Task<Data.Project> DeleteProjectAsync(int projectId)
+    public async Task<Data.Project> DeleteProjectAsync(long projectId)
     {
         var project = await this.dbContext.Projects
             .Include(p => p.Tickets)
@@ -71,7 +71,7 @@ internal class ProjectService : IProjectService
         return project;
     }
 
-    public async Task<Data.Project?> GetProjectByIdAsync(int ticketId)
+    public async Task<Data.Project?> GetProjectByIdAsync(long ticketId)
     {
         return await this.dbContext.Projects
             .Include(p => p.Tickets)

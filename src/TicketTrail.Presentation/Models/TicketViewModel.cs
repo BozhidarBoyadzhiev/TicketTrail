@@ -1,11 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace TicketTrail.Presentation.Models;
 
 public class TicketViewModel
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
     public int ProjectId { get; set; }
 
     [Required(
@@ -46,4 +47,6 @@ public class TicketViewModel
     public DateTime? UpdatedOn { get; set; }
     public string? UpdatedBy { get; set; }
     public string? ProjectName { get; set; }
+
+    public ICollection<CommentViewModel> Comments { get; set; } = new HashSet<CommentViewModel>();
 }

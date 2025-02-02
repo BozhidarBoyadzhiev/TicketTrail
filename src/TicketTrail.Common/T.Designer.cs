@@ -78,15 +78,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to в.
-        /// </summary>
-        public static string AtText {
-            get {
-                return ResourceManager.GetString("AtText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Променете вашият имейл.
         /// </summary>
         public static string ChangeEmailHeaderText {

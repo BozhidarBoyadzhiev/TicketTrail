@@ -96,15 +96,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Промени.
-        /// </summary>
-        public static string ChangesText {
-            get {
-                return ResourceManager.GetString("ChangesText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Създаден на.
         /// </summary>
         public static string CreatedAtHeaderTableText {

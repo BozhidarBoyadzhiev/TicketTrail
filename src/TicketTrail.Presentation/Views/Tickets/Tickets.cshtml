@@ -90,6 +90,11 @@
                             <td>@(ticket.UpdatedBy ?? "---")</td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Read" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
+                                       class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
+                                        <i class="mdi mdi-eye"></i>
+                                    </a>
+                                    
                                     <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
                                        class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
                                         <i class="mdi mdi-pencil"></i>

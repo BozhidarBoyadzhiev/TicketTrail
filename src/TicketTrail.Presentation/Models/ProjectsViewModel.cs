@@ -6,7 +6,7 @@ namespace TicketTrail.Presentation.Models;
 
 public class ProjectsViewModel
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
 
     [Required(
         ErrorMessageResourceType = typeof(Common.Project),

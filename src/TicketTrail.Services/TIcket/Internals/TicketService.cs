@@ -46,7 +46,7 @@ internal class TicketService : ITicketService
         return existingTicket;
     }
 
-    public async Task<Data.Ticket> DeleteTicketAsync(int ticketId)
+    public async Task<Data.Ticket> DeleteTicketAsync(long ticketId)
     {
         var ticket = await this.dbContext.Tickets
             .Include(p => p.Comments)
@@ -57,7 +57,7 @@ internal class TicketService : ITicketService
         return ticket!;
     }
 
-    public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(int projectId)
+    public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId)
     {
         return await this.dbContext.Tickets
             .Include(t => t.Comments)
@@ -65,7 +65,7 @@ internal class TicketService : ITicketService
             .ToListAsync();
     }
 
-    public async Task<Data.Ticket?> GetTicketByIdAsync(int ticketId)
+    public async Task<Data.Ticket?> GetTicketByIdAsync(long ticketId)
     {
         return await this.dbContext.Tickets
             .Include(t => t.Comments)

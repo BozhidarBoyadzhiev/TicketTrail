@@ -61,7 +61,7 @@ public class AuditLogService : IAuditLogService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task<object> GetProjectAuditLog(int projectId, string newName, string newDescription)
+    public async Task<object> GetProjectAuditLog(long projectId, string newName, string newDescription)
     {
         var existingProject = await this.projectService.GetProjectByIdAsync(projectId);
 
@@ -82,7 +82,7 @@ public class AuditLogService : IAuditLogService
         return changes;
     }
 
-    public async Task<object> GetTicketAuditLog(int ticketId, string newTitle, string newDescription, string newStatus, string newPriority)
+    public async Task<object> GetTicketAuditLog(long ticketId, string newTitle, string newDescription, string newStatus, string newPriority)
     {
         var existingTicket = await this.ticketService.GetTicketByIdAsync(ticketId);
 
@@ -107,7 +107,7 @@ public class AuditLogService : IAuditLogService
         return changes;
     }
 
-    public async Task<List<Data.AuditLog>> GetAuditLogsAsync(int projectId)
+    public async Task<List<Data.AuditLog>> GetAuditLogsAsync(long projectId)
     {
         var projectIdStr = projectId.ToString();
         return await this.dbContext.AuditLogs

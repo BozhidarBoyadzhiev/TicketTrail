@@ -48,6 +48,12 @@ public class TicketsController : Controller
         return this.View(projectViewModel);
     }
 
+    [HttpGet("{projectName}/tickets/view")]
+    public IActionResult Read()
+    {
+        return this.View(new TicketViewModel());
+    }
+
     [HttpGet("{projectName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, int projectId)
     {

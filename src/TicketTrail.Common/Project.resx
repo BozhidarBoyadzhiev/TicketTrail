@@ -120,9 +120,6 @@
     <data name="UpdatedProjectDetailsText" xml:space="preserve">
         <value>Актуализирани детайли на проекта</value>
     </data>
-    <data name="ChangesText" xml:space="preserve">
-        <value>Промени</value>
-    </data>
     <data name="AddProjectButtonText" xml:space="preserve">
         <value>Добави проект</value>
     </data>
