@@ -78,6 +78,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Коментари.
+        /// </summary>
+        public static string CommentsText {
+            get {
+                return ResourceManager.GetString("CommentsText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Създаден коментар: {0}.
         /// </summary>
         public static string CreatedCommentText {
@@ -159,6 +168,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Детайли.
+        /// </summary>
+        public static string DetailsText {
+            get {
+                return ResourceManager.GetString("DetailsText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Срока на изпълнимост на задачата е задължително поле.
         /// </summary>
         public static string DueToRequiredErrorMessage {
@@ -231,6 +249,33 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Име на проекта.
+        /// </summary>
+        public static string ProjectNameText {
+            get {
+                return ResourceManager.GetString("ProjectNameText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Бързи действия.
+        /// </summary>
+        public static string QuickActionsEditTicketButtonText {
+            get {
+                return ResourceManager.GetString("QuickActionsEditTicketButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Върни се назад.
+        /// </summary>
+        public static string ReturnToTicketsPageButtonText {
+            get {
+                return ResourceManager.GetString("ReturnToTicketsPageButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Статус.
         /// </summary>
         public static string StatusHeaderText {
@@ -285,6 +330,33 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Създадено от.
+        /// </summary>
+        public static string TicketDetailsCreatedByText {
+            get {
+                return ResourceManager.GetString("TicketDetailsCreatedByText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to До.
+        /// </summary>
+        public static string TicketDetailsDueToText {
+            get {
+                return ResourceManager.GetString("TicketDetailsDueToText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обновено последно на.
+        /// </summary>
+        public static string TicketDetailsUpdatedLastlyOnText {
+            get {
+                return ResourceManager.GetString("TicketDetailsUpdatedLastlyOnText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to До.
         /// </summary>
         public static string TicketDueToFormText {
@@ -321,11 +393,47 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Публикувай.
+        /// </summary>
+        public static string TIcketPostACommentButtonText {
+            get {
+                return ResourceManager.GetString("TIcketPostACommentButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Приоритет.
         /// </summary>
         public static string TicketPriorityFormText {
             get {
                 return ResourceManager.GetString("TicketPriorityFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Активност.
+        /// </summary>
+        public static string TicketReadPageActivityHeaderText {
+            get {
+                return ResourceManager.GetString("TicketReadPageActivityHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дискусия.
+        /// </summary>
+        public static string TicketReadPageDiscussionTitle {
+            get {
+                return ResourceManager.GetString("TicketReadPageDiscussionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Редактирай задачата.
+        /// </summary>
+        public static string TicketsQuickActionsTitleText {
+            get {
+                return ResourceManager.GetString("TicketsQuickActionsTitleText", resourceCulture);
             }
         }
         
@@ -380,6 +488,15 @@ namespace TicketTrail.Common {
         public static string TitleHeaderText {
             get {
                 return ResourceManager.GetString("TitleHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Напиши коментар....
+        /// </summary>
+        public static string TypeCommentPlaceholderText {
+            get {
+                return ResourceManager.GetString("TypeCommentPlaceholderText", resourceCulture);
             }
         }
         

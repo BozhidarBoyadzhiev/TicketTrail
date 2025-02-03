@@ -1,19 +1,9 @@
 ﻿@model ProjectsViewModel
+@using TicketTrail.Presentation.Helpers
 @{
-    Layout = "_Layout";
-    var statusColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        { Ticket.OpenText, "success" },
-        { Ticket.InProgressText, "warning" },
-        { Ticket.ClosedText, "danger" }
-    };
-
-    var priorityColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        { Ticket.LowText, "secondary" },
-        { Ticket.MediumText, "warning" },
-        { Ticket.HighText, "danger" }
-    };
+Layout = "_Layout";
+var statusColors = TicketHelper.StatusColors;
+var priorityColors = TicketHelper.PriorityColors;
 }
 
 <div class="container mt-4">
@@ -45,10 +35,10 @@
                         </div>
                         <div class="card-body p-3 custom-scrollbar overflow-auto" style="max-height: 500px;">
                             <ul class="list-unstyled timeline mb-0">
-                                @foreach (var update in Model.Updates.OrderByDescending(u => u.UpdatedOn))
+                                @foreach (var update in Model.Updates)
                                 {
-                                    <li class="mb-3 position-relative">
-                                        <div class="timeline-content">
+                                <li class="mb-3 position-relative">
+                                    <div class="timeline-content">
                                             <span class="text-muted">
                                                 @update.UpdatedOn.ToString(T.DateFormat)
                                                 <span class="ms-2 badge bg-primary">
@@ -56,16 +46,71 @@
                                                 </span>
                                             </span>
 
-                                            <div class="mt-2 small">
-                                                <i class="fas fa-info-circle me-1"></i>
-                                                @update.ActionType -> @update.Url
-                                            </div>
-                                            @Html.Raw(update.Changes)
+                                        <div class="mt-2 small">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            @update.ActionType → @update.Url
                                         </div>
-                                    </li>
+                                        @Html.Raw(update.Changes)
+                                    </div>
+                                </li>
                                 }
                             </ul>
                         </div>
+
+                        <!-- Pagination Controls for Timeline Updates -->
+                        <div class="card-footer bg-light">
+                            <nav aria-label="Timeline pagination">
+                                <ul class="pagination justify-content-center mb-0">
+                                    <!-- First Page Link -->
+                                    <li class="page-item @(Model.UpdatesPageNumber == 1 ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = 1, pageSize = Model.UpdatesPageSize })" title="First">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <!-- Previous Page Link -->
+                                    <li class="page-item @(Model.UpdatesPageNumber == 1 ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesPageNumber - 1, pageSize = Model.UpdatesPageSize })" title="Previous">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+
+                                    @* Display a range of page numbers (up to 5 pages) *@
+                                    @{
+                                    int startPage = Math.Max(1, Model.UpdatesPageNumber - 2);
+                                    int endPage = Math.Min(Model.UpdatesTotalPages, startPage + 4);
+                                    for (int i = startPage; i <= endPage; i++)
+                                    {
+                                    if (i == Model.UpdatesPageNumber)
+                                    {
+                                    <li class="page-item active">
+                                        <span class="page-link">@i</span>
+                                    </li>
+                                    }
+                                    else
+                                    {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = i, pageSize = Model.UpdatesPageSize })">@i</a>
+                                    </li>
+                                    }
+                                    }
+                                    }
+
+                                    <!-- Next Page Link -->
+                                    <li class="page-item @(Model.UpdatesPageNumber == Model.UpdatesTotalPages ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesPageNumber + 1, pageSize = Model.UpdatesPageSize })" title="Next">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <!-- Last Page Link -->
+                                    <li class="page-item @(Model.UpdatesPageNumber == Model.UpdatesTotalPages ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesTotalPages, pageSize = Model.UpdatesPageSize })" title="Last">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                        <!-- End Pagination -->
                     </div>
                 </div>
 
@@ -101,52 +146,52 @@
 
                 @if (Model.TicketCount > 0)
                 {
-                    var counter = 0;
-                    <div class="row g-4">
-                        @foreach (var ticket in Model.Tickets)
-                        {
-                            counter++;
-                            <div class="col-md-6 col-xl-4">
-                                <div class="card h-100 border-primary shadow-hover">
-                                    <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
-                                        <h5 class="mb-0">@ticket.Title</h5>
-                                        <span class="badge bg-primary rounded-pill">@(counter)</span>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="d-flex justify-content-between align-items-center small mb-3">
+                var counter = 0;
+                <div class="row g-4">
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                    counter++;
+                    <div class="col-md-6 col-xl-4">
+                        <div class="card h-100 border-primary shadow-hover">
+                            <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">@ticket.Title</h5>
+                                <span class="badge bg-primary rounded-pill">@(counter)</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center small mb-3">
                                             <span>
                                                 <i class="fas fa-info-circle me-1"></i>
-                                                <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "seconday")"
+                                                <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")"
                                                       data-bs-toggle="tooltip" data-bs-placement="top" title="Status: @ticket.Status">
                                                       @ticket.Status
                                                 </span>
                                             </span>
-                                            <span>
+                                    <span>
                                                 <i class="fas fa-exclamation-triangle me-1"></i>
-                                                <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "seconday")"
+                                                <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")"
                                                       data-bs-toggle="tooltip" data-bs-placement="top" title="Priority: @ticket.Priority">
                                                       @ticket.Priority
                                                 </span>
                                             </span>
-                                        </div>
-                                        
-                                        <p class="text-muted small mb-3">
-                                            <i class="fas fa-calendar-alt me-2"></i>
-                                            @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
-                                        </p>
-                                        <p class="card-text">@ticket.Description</p>
-                                    </div>
                                 </div>
+
+                                <p class="text-muted small mb-3">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
+                                </p>
+                                <p class="card-text">@ticket.Description</p>
                             </div>
-                        }
+                        </div>
                     </div>
+                    }
+                </div>
                 }
                 else
                 {
-                    <div class="alert alert-primary d-flex align-items-center" role="alert">
-                        <i class="fas fa-info-circle me-3"></i>
-                        @Project.NoTicketsMessage
-                    </div>
+                <div class="alert alert-primary d-flex align-items-center" role="alert">
+                    <i class="fas fa-info-circle me-3"></i>
+                    @Project.NoTicketsMessage
+                </div>
                 }
             </div>
         </div>

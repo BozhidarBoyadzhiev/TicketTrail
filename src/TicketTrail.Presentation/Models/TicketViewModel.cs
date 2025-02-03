@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using TicketTrail.Data;
 
 namespace TicketTrail.Presentation.Models;
 
@@ -48,5 +49,12 @@ public class TicketViewModel
     public string? UpdatedBy { get; set; }
     public string? ProjectName { get; set; }
 
+    public string? Content { get; set; }
+    public long? TicketId { get; set; }
     public ICollection<CommentViewModel> Comments { get; set; } = new HashSet<CommentViewModel>();
+
+    public int CommentsPageNumber { get; set; }
+    public int CommentsPageSize { get; set; }
+    public int CommentsTotalCount { get; set; }
+    public int CommentsTotalPages { get; set; }
 }

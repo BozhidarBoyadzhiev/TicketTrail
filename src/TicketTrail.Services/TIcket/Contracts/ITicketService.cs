@@ -11,4 +11,5 @@ public interface ITicketService
     Task<Data.Ticket> DeleteTicketAsync(long ticketId);
     Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId);
     Task<Data.Ticket?> GetTicketByIdAsync(long id);
+    Task<Data.Comment?> PostACommentAsync(Data.Comment comment);
 }

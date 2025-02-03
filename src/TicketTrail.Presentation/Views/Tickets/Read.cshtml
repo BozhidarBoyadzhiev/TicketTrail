@@ -1,7 +1,13 @@
-﻿@model TicketViewModel
+﻿@using System.Security.Claims
+@using TicketTrail.Presentation.Helpers
+@using Ticket = TicketTrail.Common.Ticket
+@model TicketViewModel
 @{
     Layout = "_Layout";
-    // Status and priority color dictionaries
+    var statusColors = TicketHelper.StatusColors;
+    var priorityColors = TicketHelper.PriorityColors;
+    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
 }
 
 <div class="container py-5">
@@ -10,13 +16,21 @@
             <div>
                 <h1 class="display-6 fw-bold">@Model.Title</h1>
                 <div class="d-flex align-items-center gap-3 mt-2">
-                    <span class="badge fs-6">@Model.Status</span>
-                    <span class="badge fs-6">@Model.Priority</span>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
+                          class="badge fs-6 bg-@(statusColors.ContainsKey(@Model.Status!) ? statusColors[@Model.Status!] : "secondary")">
+                        @Model.Status
+                    </span>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
+                          class="badge fs-6 bg-@(priorityColors.ContainsKey(@Model.Priority!) ? priorityColors[@Model.Priority!] : "secondary")">
+                        @Model.Priority
+                    </span>
                     <span class="badge fs-6 bg-light text-dark">#@Model.Id</span>
                 </div>
             </div>
-            <a href="#" class="btn btn-light rounded-pill px-4">
-                <i class="fas fa-arrow-left me-2"></i>Back
+            <a asp-action="Tickets" asp-controller="Tickets"
+               asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId"
+                class="btn btn-light rounded-pill px-4">
+                <i class="fas fa-arrow-left me-2"></i> @Ticket.ReturnToTicketsPageButtonText
             </a>
         </div>
     </div>
@@ -26,40 +40,99 @@
             <div class="card glassmorphism-effect border-0 mb-4">
                 <div class="card-body">
                     <h3 class="card-title mb-4">
-                        <i class="fas fa-stream me-2"></i>Activity Timeline
+                        <i class="fas fa-stream me-2"></i>@Ticket.TicketReadPageActivityHeaderText
                     </h3>
                     
                     <div class="timeline-item ps-4 border-start border-primary">
                         <div class="d-flex justify-content-between mb-2">
-                            <h5>Description</h5>
-                            <small class="text-muted">@Model.CreatedOn?.ToString("dd MMM yyyy")</small>
+                            <h5>@Ticket.TicketDescriptionFormText</h5>
+                            <small class="text-muted">
+                                @{
+                                    var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(@Model.CreatedOn!.Value, bulgarianTimeZone);
+                                    @localTimeCreatedOn.ToString(T.DateFormat);
+                                }
+                            </small>
                         </div>
                         <p class="text-muted">@Model.Description</p>
                     </div>
 
                     <div class="timeline-item ps-4 border-start border-primary mt-4">
-                        <h5 class="mb-3"><i class="fas fa-comments me-2"></i>Conversation</h5>
-                        
+                        <h5 class="mb-3"><i class="fas fa-comments me-2"></i>@Ticket.TicketReadPageDiscussionTitle</h5>
+
                         @foreach (var comment in Model.Comments)
                         {
-                            <div class="comment-bubble mb-3 p-3 bg-light rounded-3">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <strong>@comment.CreatedBy</strong>
-                                    <small class="text-muted">@comment.CreatedOn?.ToString("HH:mm")</small>
-                                </div>
-                                <p class="mb-0">@comment.Content</p>
+                        <div class="card mb-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong>@comment.CreatedBy</strong>
+                                <small class="text-muted">
+                                    @{
+                                    var localTime = TimeZoneInfo.ConvertTimeFromUtc(comment.CreatedOn!.Value, bulgarianTimeZone);
+                                    @localTime.ToString(T.DateFormat);
+                                    }
+                                </small>
                             </div>
+                            <p class="card-text mb-0">@comment.Content</p>
+                        </div>
                         }
 
+                        <nav aria-label="Comments pagination">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item @(Model.CommentsPageNumber == 1 ? "disabled" : "")">
+                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = 1, pageSize = Model.CommentsPageSize })" title="First">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item @(Model.CommentsPageNumber == 1 ? "disabled" : "")">
+                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsPageNumber - 1, pageSize = Model.CommentsPageSize })" title="Previous">
+                                        <i class="fas fa-angle-left"></i>
+                                    </a>
+                                </li>
+
+                                @{
+                                int startPage = Math.Max(1, Model.CommentsPageNumber - 2);
+                                int endPage = Math.Min(Model.CommentsTotalPages, startPage + 4);
+                                    for (int i = startPage; i <= endPage; i++)
+                                    {
+                                        if (i == Model.CommentsPageNumber)
+                                        {
+                                            <li class="page-item active">
+                                                <span class="page-link">@i</span>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = i, pageSize = Model.CommentsPageSize })">@i</a>
+                                            </li>
+                                        }
+                                    }
+                                }
+                                
+                                <li class="page-item @(Model.CommentsPageNumber == Model.CommentsTotalPages ? "disabled" : "")">
+                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsPageNumber + 1, pageSize = Model.CommentsPageSize })" title="Next">
+                                        <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item @(Model.CommentsPageNumber == Model.CommentsTotalPages ? "disabled" : "")">
+                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsTotalPages, pageSize = Model.CommentsPageSize })" title="Last">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+
                         <div class="mt-4">
-                            <textarea class="form-control bg-light border-0 rounded-3" 
-                                    rows="3" 
-                                    placeholder="Type your comment..."></textarea>
-                            <div class="d-flex justify-content-end mt-3">
-                                <button class="btn btn-primary px-4 rounded-pill">
-                                    <i class="fas fa-paper-plane me-2"></i>Post
-                                </button>
-                            </div>
+                            <form asp-action="PostAComment" asp-controller="Tickets" method="post"
+                                  asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
+                                <input type="hidden" asp-for="TicketId" value="@Model.Id"/>
+                                <textarea class="form-control bg-light border-0 rounded-3" rows="3" placeholder="@Ticket.TypeCommentPlaceholderText"
+                                          asp-for="Content"></textarea>
+                                <div class="d-flex justify-content-end mt-3">
+                                    <button type="submit" class="btn btn-primary px-4 rounded-pill">
+                                        <i class="fas fa-paper-plane me-2"></i>@Ticket.TIcketPostACommentButtonText
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -70,63 +143,54 @@
             <div class="card border-0 glassmorphism-effect mb-4">
                 <div class="card-body">
                     <h3 class="card-title mb-4">
-                        <i class="fas fa-info-circle me-2"></i>Details
+                        <i class="fas fa-info-circle me-2"></i>@Ticket.DetailsText
                     </h3>
                     
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-project-diagram me-2"></i>Project</span>
+                            <span><i class="fas fa-project-diagram me-2"></i>@Ticket.ProjectNameText</span>
                             <span class="badge bg-primary">@Model.ProjectName</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-clock me-2"></i>Due Date</span>
-                            <span class="text-muted">@Model.DueTo?.ToString("dd MMM yyyy")</span>
+                            <span><i class="fas fa-clock me-2"></i>@Ticket.TicketDetailsDueToText</span>
+                            <span class="text-muted">@Model.DueTo?.ToString(T.DateFormat)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-user me-2"></i>Author</span>
+                            <span><i class="fas fa-user me-2"></i>@Ticket.TicketDetailsCreatedByText</span>
                             <span>@Model.CreatedBy</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-sync me-2"></i>Last Updated</span>
-                            <span>@Model.UpdatedOn?.ToString("dd MMM HH:mm")</span>
+                            <span><i class="fas fa-sync me-2"></i>@Ticket.TicketDetailsUpdatedLastlyOnText</span>
+                            <span>@Model.UpdatedOn?.ToString(T.DateFormat)</span>
                         </li>
                     </ul>
                 </div>
             </div>
+            @if(role == "Admin")
+            {
+            <div class="card border-0 glassmorphism-effect">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-bolt me-2"></i>@Ticket.TicketsQuickActionsTitleText
+                    </h3>
+                    <div class="d-grid gap-2">
+                        <a  asp-action="Update" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
+                            class="btn btn-outline-primary rounded-pill">
+                            <i class="fas fa-edit me-2"></i>@Ticket.QuickActionsEditTicketButtonText
+                        </a>
+                    </div>
+                </div>
+            </div>
+            }
         </div>
     </div>
 </div>
 
-<style>
-    .ticket-header {
-        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-    }
-
-    .glassmorphism-effect {
-        background: rgba(255, 255, 255, 0.9);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .comment-bubble {
-        position: relative;
-        transition: transform 0.2s;
-    }
-
-    .comment-bubble:hover {
-        transform: translateX(5px);
-    }
-
-    .comment-bubble::before {
-        content: "";
-        position: absolute;
-        left: -10px;
-        top: 15px;
-        width: 0;
-        height: 0;
-        border-top: 8px solid transparent;
-        border-bottom: 8px solid transparent;
-        border-right: 10px solid var(--bs-light);
-    }
-</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>

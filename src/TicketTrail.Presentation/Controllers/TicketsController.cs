@@ -49,28 +49,67 @@ public class TicketsController : Controller
     }
 
     [HttpGet("{projectName}/tickets/view")]
-    public IActionResult Read()
+    public async Task<IActionResult> Read(string projectName, long ticketId, int page = 1, int pageSize = 5)
     {
-        return this.View(new TicketViewModel());
+        var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
+
+        var totalCommentsCount = ticketDb!.Comments.Count;
+        var totalPages = (int)Math.Ceiling((double)totalCommentsCount / pageSize);
+
+        page = Math.Clamp(page, 1, totalPages == 0 ? 1 : totalPages);
+
+        var pagedComments = ticketDb.Comments
+            .OrderByDescending(c => c.CreatedOn)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new CommentViewModel
+            {
+                Content = c.Content,
+                CreatedBy = c.CreatedBy,
+                CreatedOn = c.CreatedOn,
+            })
+            .ToList();
+
+        var ticket = new TicketViewModel()
+        {
+            Id = (int)ticketDb.Id,
+            ProjectId = (int)ticketDb.ProjectId,
+            Title = ticketDb.Title,
+            Description = ticketDb.Description,
+            Status = ticketDb.Status,
+            Priority = ticketDb.Priority!,
+            DueTo = ticketDb.DueTo,
+            CreatedOn = ticketDb.CreatedOn,
+            CreatedBy = ticketDb.CreatedBy,
+            UpdatedOn = ticketDb.UpdatedOn,
+            UpdatedBy = ticketDb.UpdatedBy,
+            ProjectName = projectName,
+            Comments = pagedComments,
+            CommentsPageNumber = page,
+            CommentsPageSize = pageSize,
+            CommentsTotalCount = totalCommentsCount,
+            CommentsTotalPages = totalPages,
+        };
+
+        return this.View(ticket);
     }
 
     [HttpGet("{projectName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, int projectId)
     {
-        this.ViewBag.ProjectName = projectName;
-
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
 
         var ticket = new TicketViewModel
         {
             ProjectId = (int)projectDb!.Id,
+            ProjectName = projectName,
         };
 
         return this.View(ticket);
     }
 
     [HttpGet("{projectName}/tickets/update")]
-    public async Task<IActionResult> Update(string projectName, int ticketId)
+    public async Task<IActionResult> Update(string projectName, long ticketId)
     {
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
 
@@ -142,7 +181,7 @@ public class TicketsController : Controller
 
     [HttpPost("{projectName}/tickets/update")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, int ticketId)
+    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, long ticketId)
     {
         if (!this.ModelState.IsValid)
         {
@@ -191,7 +230,7 @@ public class TicketsController : Controller
 
     [HttpPost("{projectName}/tickets/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string projectName, int ticketId)
+    public async Task<IActionResult> Delete(string projectName, long ticketId)
     {
         var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
 
@@ -217,5 +256,38 @@ public class TicketsController : Controller
         await this.ticketService.DeleteTicketAsync(ticketId);
 
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
+    }
+
+    [HttpPost("{projectName}/tickets/postcomment")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PostAComment(CommentViewModel viewModel, string projectName, long ticketId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
+        }
+
+        var user = await this.userManager.GetUserAsync(this.User);
+
+        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
+        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
+        await this.auditLogService.LogActionAsync(
+            user!.Email!,
+            actionName,
+            currentUrl,
+            ticketId.ToString(),
+            new { viewModel.CreatedBy, viewModel.Content, viewModel.TicketId });
+
+        var comment = new Comment
+        {
+            Content = viewModel.Content,
+            TicketId = ticketId,
+            CreatedBy = user.Email,
+            CreatedOn = DateTime.UtcNow,
+        };
+
+        await this.ticketService.PostACommentAsync(comment);
+
+        return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
     }
 }

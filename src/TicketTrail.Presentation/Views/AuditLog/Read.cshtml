@@ -1,7 +1,8 @@
 ﻿@model AuditLogViewModel
+@using TicketTrail.Presentation.Helpers
 @{
     Layout = "_Layout";
-    var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
 }
 
 <div class="container mt-5">

@@ -1,0 +1,31 @@
+﻿.ticket-header {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+}
+
+.glassmorphism-effect {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.comment-bubble {
+    position: relative;
+    transition: transform 0.2s;
+}
+
+.comment-bubble:hover {
+    transform: translateX(5px);
+}
+
+.comment-bubble::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 15px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 10px solid var(--bs-light);
+}

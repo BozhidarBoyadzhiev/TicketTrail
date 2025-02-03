@@ -135,4 +135,43 @@
     <data name="DefaultActionText" xml:space="preserve">
         <value>Извършено действие</value>
     </data>
+    <data name="DetailsText" xml:space="preserve">
+        <value>Детайли</value>
+    </data>
+    <data name="CommentsText" xml:space="preserve">
+        <value>Коментари</value>
+    </data>
+    <data name="ReturnToTicketsPageButtonText" xml:space="preserve">
+        <value>Върни се назад</value>
+    </data>
+    <data name="TicketReadPageDiscussionTitle" xml:space="preserve">
+        <value>Дискусия</value>
+    </data>
+    <data name="TIcketPostACommentButtonText" xml:space="preserve">
+        <value>Публикувай</value>
+    </data>
+    <data name="ProjectNameText" xml:space="preserve">
+        <value>Име на проекта</value>
+    </data>
+    <data name="TicketDetailsDueToText" xml:space="preserve">
+        <value>До</value>
+    </data>
+    <data name="TicketDetailsCreatedByText" xml:space="preserve">
+        <value>Създадено от</value>
+    </data>
+    <data name="TicketDetailsUpdatedLastlyOnText" xml:space="preserve">
+        <value>Обновено последно на</value>
+    </data>
+    <data name="TicketsQuickActionsTitleText" xml:space="preserve">
+        <value>Редактирай задачата</value>
+    </data>
+    <data name="QuickActionsEditTicketButtonText" xml:space="preserve">
+        <value>Бързи действия</value>
+    </data>
+    <data name="TicketReadPageActivityHeaderText" xml:space="preserve">
+        <value>Активност</value>
+    </data>
+    <data name="TypeCommentPlaceholderText" xml:space="preserve">
+        <value>Напиши коментар...</value>
+    </data>
 </root>

@@ -44,22 +44,34 @@ public class AdminProjectsController : Controller
     }
 
     [HttpGet("/projects/view")]
-    public async Task<IActionResult> Read(int projectId)
+    public async Task<IActionResult> Read(int projectId, int page = 1, int pageSize = 5)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
-
         if (projectDb == null)
         {
             return this.NotFound();
         }
 
         var auditLogs = await this.auditLogService.GetAuditLogsAsync(projectId);
-
         var updates = auditLogs.ToProjectUpdateInfo();
 
-        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets);
+        var totalUpdatesCount = updates.Count();
+        var totalPages = (int)Math.Ceiling((double)totalUpdatesCount / pageSize);
+        page = Math.Clamp(page, 1, totalPages == 0 ? 1 : totalPages);
 
-        projectViewModel.Updates = updates;
+        var pagedUpdates = updates
+            .OrderByDescending(u => u.UpdatedOn)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets);
+        projectViewModel.Updates = pagedUpdates;
+
+        projectViewModel.UpdatesPageNumber = page;
+        projectViewModel.UpdatesPageSize = pageSize;
+        projectViewModel.UpdatesTotalCount = totalUpdatesCount;
+        projectViewModel.UpdatesTotalPages = totalPages;
 
         return this.View(projectViewModel);
     }

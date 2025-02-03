@@ -71,4 +71,11 @@ internal class TicketService : ITicketService
             .Include(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
+
+    public async Task<Data.Comment?> PostACommentAsync(Data.Comment comment)
+    {
+        this.dbContext.Comments.Add(comment);
+        await this.dbContext.SaveChangesAsync();
+        return comment;
+    }
 }
