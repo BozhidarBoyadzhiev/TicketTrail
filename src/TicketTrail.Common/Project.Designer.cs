@@ -373,5 +373,14 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("UpdateOnByHeaderTableText", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Виж повече.
+        /// </summary>
+        public static string ViewMoreDetailsButtonText {
+            get {
+                return ResourceManager.GetString("ViewMoreDetailsButtonText", resourceCulture);
+            }
+        }
     }
 }

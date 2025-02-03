@@ -203,7 +203,7 @@ public class TicketsController : Controller
         };
 
         var changes = await this.auditLogService.GetTicketAuditLog(
-            viewModel.Id,
+            ticketId,
             viewModel.Title!,
             viewModel.Description!,
             viewModel.Status!,

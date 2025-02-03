@@ -123,4 +123,7 @@
     <data name="AddProjectButtonText" xml:space="preserve">
         <value>Добави проект</value>
     </data>
+    <data name="ViewMoreDetailsButtonText" xml:space="preserve">
+        <value>Виж повече</value>
+    </data>
 </root>
