@@ -171,6 +171,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
     }
 
+    [Authorize(Roles="Admin")]
     [HttpPost("{projectName}/tickets/update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, long ticketId)

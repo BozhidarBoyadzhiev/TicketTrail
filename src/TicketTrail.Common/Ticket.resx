@@ -108,9 +108,6 @@
     <data name="DeletionOfTicketSuccessMessage" xml:space="preserve">
         <value>Успешно изтрихте задача</value>
     </data>
-    <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте задача</value>
-    </data>
     <data name="TicketHeaderUpdateFormText" xml:space="preserve">
         <value>Обнови задачата</value>
     </data>
@@ -173,5 +170,8 @@
     </data>
     <data name="TypeCommentPlaceholderText" xml:space="preserve">
         <value>Напиши коментар...</value>
+    </data>
+    <data name="QuickActionsDeleteTicketButtonText" xml:space="preserve">
+        <value>Изтрий задачата</value>
     </data>
 </root>

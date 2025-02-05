@@ -90,7 +90,7 @@
                                     </a>
                                     
                                     <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id" asp-route-projectId="@ticket.ProjectId" method="post"
-                                          onsubmit="return confirmDelete()" style="display: inline;">
+                                          onsubmit="return confirmDelete('@Html.Raw(Admin.DeleteConfirmationMessage)')" style="display: inline;">
                                         <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
                                             <i class="mdi mdi-delete"></i>
                                         </button>
@@ -111,17 +111,5 @@
     </a>
 </div>
 
-@section Scripts {
-    <script>
-        function confirmDelete() {
-            return window.confirm(@Html.Raw($"'{Admin.DeleteConfirmationMessage}'"));
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl);
-            });
-        });
-    </script>
-}
+<script src="~/js/tooltip.js" defer></script>
+<script src="~/js/confirm-delete.js" defer></script>

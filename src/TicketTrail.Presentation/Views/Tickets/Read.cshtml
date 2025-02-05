@@ -150,12 +150,18 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
                         </button>
                         <div id="editModeButtons" style="display: none;">
                             <button type="submit" id="saveChanges" class="btn btn-success w-100 mb-2">
-                                <i class="fas fa-save me-2"></i>Save Changes
+                                <i class="fas fa-save me-2"></i>@T.ApplyChangesButtonText
                             </button>
                             <button type="button" id="cancelEdit" class="btn btn-outline-secondary w-100">
-                                Cancel
+                                @T.CancelButtonText
                             </button>
                         </div>
+                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post"
+                              onsubmit="return confirmDelete('@Html.Raw(Admin.DeleteConfirmationMessage)')">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="mdi mdi-delete me-2"></i>@Ticket.QuickActionsDeleteTicketButtonText
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -164,178 +170,28 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
     </div>
 </div>
 
-<script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
-            new bootstrap.Tooltip(tooltipTriggerEl);
-        });
-
-        var batchSize = 5;
-        var totalComments = document.querySelectorAll('.comment-item').length;
-        var currentIndex = 0;
-
-        function loadMoreComments() {
-            var items = document.querySelectorAll('.comment-item');
-            for (var i = currentIndex; i < currentIndex + batchSize && i < totalComments; i++) {
-                items[i].style.display = "block";
-            }
-            currentIndex += batchSize;
+    window.ticketData = {
+        role: "@role",
+        ticketId: "@Model.Id",
+        projectId: "@Model.ProjectId",
+        deleteMessage: "@Html.Raw(Admin.DeleteConfirmationMessage)",
+        statusOptions: {
+            open: '@Ticket.OpenText',
+            inProgress: '@Ticket.InProgressText',
+            closed: '@Ticket.ClosedText'
+        },
+        priorityOptions: {
+            low: '@Ticket.LowText',
+            medium: '@Ticket.MediumText',
+            high: '@Ticket.HighText'
         }
-
-        loadMoreComments();
-
-        window.addEventListener('scroll', function () {
-            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
-                loadMoreComments();
-            }
-        });
-
-        const toggleEditMode = document.getElementById('toggleEditMode');
-        const saveChangesBtn = document.getElementById('saveChanges');
-        const cancelEditBtn = document.getElementById('cancelEdit');
-
-        // Editable elements
-        const titleEl = document.getElementById('ticket-title');
-        const descriptionEl = document.getElementById('ticket-description');
-        const statusBadge = document.querySelector('.ticket-status-badge');
-        const priorityBadge = document.querySelector('.ticket-priority-badge');
-
-        let originalValues = {
-            title: titleEl.innerText,
-            description: descriptionEl.innerHTML,
-            status: statusBadge.innerText,
-            priority: priorityBadge.innerText
-        };
-
-        let editorInstance = null;
-
-        toggleEditMode.addEventListener('click', () => {
-            // Enable editing
-            titleEl.contentEditable = true;
-            descriptionEl.contentEditable = true;
-            titleEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
-            descriptionEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
-
-            // Replace status and priority with select elements
-            statusBadge.innerHTML = createStatusSelect(originalValues.status);
-            priorityBadge.innerHTML = createPrioritySelect(originalValues.priority);
-
-            const dueDateDisplay = document.getElementById('due-date-display');
-            const dueDateInput = document.getElementById('due-date-input');
-            if (dueDateDisplay && dueDateInput) {
-                dueDateDisplay.style.display = 'none';
-                dueDateInput.style.display = 'block';
-            }
-
-            // Swap buttons
-            toggleEditMode.style.display = 'none';
-            document.getElementById('editModeButtons').style.display = 'block';
-
-            // Initialize CKEditor for description
-            ClassicEditor.create(descriptionEl)
-                .then(editor => {
-                    editorInstance = editor;
-                })
-                .catch(error => {
-                    console.error('Editor initialization error:', error);
-                });
-        });
-
-        saveChangesBtn.addEventListener('click', () => {
-            // Build FormData with the updated ticket values
-            const formData = new FormData();
-            formData.append("Title", titleEl.innerText.trim());
-            formData.append("Description", editorInstance ? editorInstance.getData() : descriptionEl.innerHTML);
-            formData.append("Status", document.getElementById('status-select')?.value || originalValues.status);
-            formData.append("Priority", document.getElementById('priority-select')?.value || originalValues.priority);
-            const dueDateInput = document.querySelector('input[name="DueTo"]');
-            if (dueDateInput) {
-                formData.append("DueTo", dueDateInput.value);
-            }
-            formData.append("ticketId", '@Model.Id');
-            formData.append("ProjectId", '@Model.ProjectId');
-            formData.append("ticketId", '@Model.Id'); // Model binding for ticketId
-            formData.append("ProjectId", '@Model.ProjectId');
-
-            // Append the antiforgery token (ensure @Html.AntiForgeryToken() is rendered)
-            const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
-            if (tokenElement) {
-                formData.append("__RequestVerificationToken", tokenElement.value);
-            }
-
-            const projectName = '@Model.ProjectName';
-            const encodedProjectName = projectName.replace(/&#x([0-9A-F]+);/gi, (match, hex) => {
-                return String.fromCharCode(parseInt(hex, 16));
-            });
-            fetch(`/${encodedProjectName}/tickets/update`, {
-                method: 'POST',
-                body: formData
-            })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Failed to update ticket.');
-                    }
-
-                    window.location.reload();
-                })
-                .catch(error => {
-                    console.error('Error updating ticket:', error);
-                    alert('There was an error saving your changes.');
-                });
-        });
-
-        cancelEditBtn.addEventListener('click', resetEditMode);
-
-        function resetEditMode() {
-            // Destroy CKEditor instance if exists
-            if (editorInstance) {
-                editorInstance.destroy();
-                editorInstance = null;
-            }
-            // Reset the fields back to original values
-            titleEl.innerText = originalValues.title;
-            descriptionEl.innerHTML = originalValues.description;
-            statusBadge.innerText = originalValues.status;
-            priorityBadge.innerText = originalValues.priority;
-
-            // Disable editing
-            titleEl.contentEditable = false;
-            descriptionEl.contentEditable = false;
-            titleEl.classList.remove('border', 'border-primary', 'p-2', 'rounded');
-            descriptionEl.classList.remove('border', 'border-primary', 'p-2', 'rounded');
-
-            // Swap buttons back
-            toggleEditMode.style.display = 'block';
-            document.getElementById('editModeButtons').style.display = 'none';
-
-            const dueDateDisplay = document.getElementById('due-date-display');
-            const dueDateInput = document.getElementById('due-date-input');
-            if (dueDateDisplay && dueDateInput) {
-                dueDateDisplay.style.display = 'block';
-                dueDateInput.style.display = 'none';
-            }
-        }
-
-        function createStatusSelect(currentStatus) {
-            return `
-                <select id="status-select" class="form-select form-select-sm">
-                    <option value="@Ticket.OpenText">${'@Ticket.OpenText'}</option>
-                    <option value="@Ticket.InProgressText">${'@Ticket.InProgressText'}</option>
-                    <option value="@Ticket.ClosedText">${'@Ticket.ClosedText'}</option>
-                </select>
-            `;
-        }
-
-        function createPrioritySelect(currentPriority) {
-            return `
-                <select id="priority-select" class="form-select form-select-sm">
-                    <option value="@Ticket.LowText">${'@Ticket.LowText'}</option>
-                    <option value="@Ticket.MediumText">${'@Ticket.MediumText'}</option>
-                    <option value="@Ticket.HighText">${'@Ticket.HighText'}</option>
-                </select>
-            `;
-        }
-    });
+    };
 </script>
+
+<script src="~/js/confirm-delete.js"></script>
+<script src="~/js/tooltip.js"></script>
+
+<script src="~/js/tickets/setup-data.js" defer></script>
+<script src="~/js/infinite-scroll.js" defer></script>
+<script src="~/js/tickets/edit-mode.js" defer></script>

@@ -258,6 +258,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изтрий задачата.
+        /// </summary>
+        public static string QuickActionsDeleteTicketButtonText {
+            get {
+                return ResourceManager.GetString("QuickActionsDeleteTicketButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Бързи действия.
         /// </summary>
         public static string QuickActionsEditTicketButtonText {
@@ -515,15 +524,6 @@ namespace TicketTrail.Common {
         public static string UpdatedTicketText {
             get {
                 return ResourceManager.GetString("UpdatedTicketText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте задача.
-        /// </summary>
-        public static string UpdateOfTicketSuccessMessage {
-            get {
-                return ResourceManager.GetString("UpdateOfTicketSuccessMessage", resourceCulture);
             }
         }
     }

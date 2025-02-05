@@ -171,4 +171,7 @@
     <data name="NextPaginationText" xml:space="preserve">
         <value>Следваща</value>
     </data>
+    <data name="CancelButtonText" xml:space="preserve">
+        <value>Отмени</value>
+    </data>
 </root>

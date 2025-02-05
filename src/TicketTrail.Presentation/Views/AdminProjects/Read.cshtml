@@ -149,7 +149,9 @@ var priorityColors = TicketHelper.PriorityColors;
                         <div class="card h-100 border-primary shadow-hover">
                             <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">@ticket.Title</h5>
-                                <span class="badge bg-primary rounded-pill">@(counter)</span>
+                                <span class="badge bg-primary rounded-pill">
+                                    @(counter)
+                                </span>
                             </div>
                             <div class="card-body d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-center small mb-3">
@@ -160,7 +162,7 @@ var priorityColors = TicketHelper.PriorityColors;
                                             @ticket.Status
                                         </span>
                                     </span>
-                                                            <span>
+                                    <span>
                                         <i class="fas fa-exclamation-triangle me-1"></i>
                                         <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")"
                                               data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText">
@@ -173,9 +175,8 @@ var priorityColors = TicketHelper.PriorityColors;
                                     <i class="fas fa-calendar-alt me-2"></i>
                                     @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
                                 </p>
-                                <p class="card-text flex-grow-1" style="max-height: 6em;">
-                                    @(ticket.Description?.Length > 140 ? ticket.Description.Substring(0, 140) + "..." : ticket.Description)
-                                </p>
+
+                                @(ticket.Description?.Length > 140 ? Html.Raw(ticket.Description.Substring(0, 140)) + "..." : Html.Raw(ticket.Description))
 
                                 <div class="mt-auto text-end">
                                     <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
@@ -203,14 +204,4 @@ var priorityColors = TicketHelper.PriorityColors;
 </div>
 
 <partial name="_CustomScrollbar" />
-
-@section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl);
-            });
-        });
-    </script>
-}
+<script src="js/tooltip.js" defer></script>
