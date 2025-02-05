@@ -3,25 +3,25 @@
 @using Ticket = TicketTrail.Common.Ticket
 @model TicketViewModel
 @{
-    Layout = "_Layout";
-    var statusColors = TicketHelper.StatusColors;
-    var priorityColors = TicketHelper.PriorityColors;
-    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
-    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
+Layout = "_Layout";
+var statusColors = TicketHelper.StatusColors;
+var priorityColors = TicketHelper.PriorityColors;
+var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
 }
 
 <div class="container py-5">
     <div class="ticket-header bg-gradient-primary rounded-4 p-4 mb-4 shadow">
         <div class="d-flex justify-content-between align-items-center text-white">
             <div>
-                <h1 class="display-6 fw-bold">@Model.Title</h1>
+                <h1 class="display-6 fw-bold" id="ticket-title" contenteditable="false">@Model.Title</h1>
                 <div class="d-flex align-items-center gap-3 mt-2">
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
-                          class="badge fs-6 bg-@(statusColors.ContainsKey(@Model.Status!) ? statusColors[@Model.Status!] : "secondary")">
+                          class="badge fs-6 bg-@(statusColors.ContainsKey(@Model.Status!) ? statusColors[@Model.Status!] : "secondary") ticket-status-badge">
                         @Model.Status
                     </span>
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
-                          class="badge fs-6 bg-@(priorityColors.ContainsKey(@Model.Priority!) ? priorityColors[@Model.Priority!] : "secondary")">
+                          class="badge fs-6 bg-@(priorityColors.ContainsKey(@Model.Priority!) ? priorityColors[@Model.Priority!] : "secondary") ticket-priority-badge">
                         @Model.Priority
                     </span>
                     <span class="badge fs-6 bg-light text-dark">#@Model.Id</span>
@@ -29,7 +29,7 @@
             </div>
             <a asp-action="Tickets" asp-controller="Tickets"
                asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId"
-                class="btn btn-light rounded-pill px-4">
+               class="btn btn-light rounded-pill px-4">
                 <i class="fas fa-arrow-left me-2"></i> @Ticket.ReturnToTicketsPageButtonText
             </a>
         </div>
@@ -42,97 +42,60 @@
                     <h3 class="card-title mb-4">
                         <i class="fas fa-stream me-2"></i>@Ticket.TicketReadPageActivityHeaderText
                     </h3>
-                    
+
                     <div class="timeline-item ps-4 border-start border-primary">
                         <div class="d-flex justify-content-between mb-2">
                             <h5>@Ticket.TicketDescriptionFormText</h5>
                             <small class="text-muted">
                                 @{
-                                    var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(@Model.CreatedOn!.Value, bulgarianTimeZone);
-                                    @localTimeCreatedOn.ToString(T.DateFormat);
+                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(@Model.CreatedOn!.Value, bulgarianTimeZone);
+                                @localTimeCreatedOn.ToString(T.DateFormat);
                                 }
                             </small>
                         </div>
-                        <p class="text-muted">@Model.Description</p>
+                        <div id="ticket-description" contenteditable="false">
+                            @Html.Raw(Model.Description)
+                        </div>
                     </div>
 
                     <div class="timeline-item ps-4 border-start border-primary mt-4">
-                        <h5 class="mb-3"><i class="fas fa-comments me-2"></i>@Ticket.TicketReadPageDiscussionTitle</h5>
+                        <h5 class="mb-3">
+                            <i class="fas fa-comments me-2"></i>@Ticket.TicketReadPageDiscussionTitle
+                        </h5>
 
-                        @foreach (var comment in Model.Comments)
-                        {
-                        <div class="card mb-3 shadow-sm">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <strong>@comment.CreatedBy</strong>
-                                <small class="text-muted">
-                                    @{
-                                    var localTime = TimeZoneInfo.ConvertTimeFromUtc(comment.CreatedOn!.Value, bulgarianTimeZone);
-                                    @localTime.ToString(T.DateFormat);
-                                    }
-                                </small>
-                            </div>
-                            <p class="card-text mb-0">@comment.Content</p>
-                        </div>
-                        }
-
-                        <nav aria-label="Comments pagination">
-                            <ul class="pagination justify-content-center">
-                                <li class="page-item @(Model.CommentsPageNumber == 1 ? "disabled" : "")">
-                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = 1, pageSize = Model.CommentsPageSize })" title="First">
-                                        <i class="fas fa-angle-double-left"></i>
-                                    </a>
-                                </li>
-                                <li class="page-item @(Model.CommentsPageNumber == 1 ? "disabled" : "")">
-                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsPageNumber - 1, pageSize = Model.CommentsPageSize })" title="Previous">
-                                        <i class="fas fa-angle-left"></i>
-                                    </a>
-                                </li>
-
-                                @{
-                                int startPage = Math.Max(1, Model.CommentsPageNumber - 2);
-                                int endPage = Math.Min(Model.CommentsTotalPages, startPage + 4);
-                                    for (int i = startPage; i <= endPage; i++)
-                                    {
-                                        if (i == Model.CommentsPageNumber)
-                                        {
-                                            <li class="page-item active">
-                                                <span class="page-link">@i</span>
-                                            </li>
-                                        }
-                                        else
-                                        {
-                                            <li class="page-item">
-                                                <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = i, pageSize = Model.CommentsPageSize })">@i</a>
-                                            </li>
-                                        }
-                                    }
-                                }
-                                
-                                <li class="page-item @(Model.CommentsPageNumber == Model.CommentsTotalPages ? "disabled" : "")">
-                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsPageNumber + 1, pageSize = Model.CommentsPageSize })" title="Next">
-                                        <i class="fas fa-angle-right"></i>
-                                    </a>
-                                </li>
-                                <li class="page-item @(Model.CommentsPageNumber == Model.CommentsTotalPages ? "disabled" : "")">
-                                    <a class="page-link" href="@Url.Action("Read", new { projectName = Model.ProjectName, ticketId = Model.Id, page = Model.CommentsTotalPages, pageSize = Model.CommentsPageSize })" title="Last">
-                                        <i class="fas fa-angle-double-right"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
-
-                        <div class="mt-4">
+                        <div class="card mb-4 shadow-sm">
                             <form asp-action="PostAComment" asp-controller="Tickets" method="post"
                                   asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
-                                <input type="hidden" asp-for="TicketId" value="@Model.Id"/>
-                                <textarea class="form-control bg-light border-0 rounded-3" rows="3" placeholder="@Ticket.TypeCommentPlaceholderText"
-                                          asp-for="Content"></textarea>
-                                <div class="d-flex justify-content-end mt-3">
-                                    <button type="submit" class="btn btn-primary px-4 rounded-pill">
+                                <input type="hidden" asp-for="TicketId" value="@Model.Id" />
+                                <div class="mb-3">
+                                    <textarea class="form-control" rows="3" placeholder="@Ticket.TypeCommentPlaceholderText"
+                                              asp-for="Content"></textarea>
+                                </div>
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary">
                                         <i class="fas fa-paper-plane me-2"></i>@Ticket.TIcketPostACommentButtonText
                                     </button>
                                 </div>
                             </form>
+                        </div>
+
+                        <div id="comments-container">
+                            @for (int i = 0; i < Model.Comments.Count; i++)
+                            {
+                            var comment = Model.Comments.ElementAt(i);
+                            <div class="card mb-3 shadow-sm comment-item" data-index="@i" style="display: none;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>@comment.CreatedBy</strong>
+                                    <small class="text-muted">
+                                        @{
+                                        var localTime = TimeZoneInfo.ConvertTimeFromUtc(comment.CreatedOn!.Value, bulgarianTimeZone);
+                                        @localTime.ToString(T.DateFormat);
+                                        }
+                                    </small>
+                                </div>
+                                <p class="card-text mb-0">@comment.Content</p>
+                            </div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -145,7 +108,7 @@
                     <h3 class="card-title mb-4">
                         <i class="fas fa-info-circle me-2"></i>@Ticket.DetailsText
                     </h3>
-                    
+
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-project-diagram me-2"></i>@Ticket.ProjectNameText</span>
@@ -153,7 +116,14 @@
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-clock me-2"></i>@Ticket.TicketDetailsDueToText</span>
-                            <span class="text-muted">@Model.DueTo?.ToString(T.DateFormat)</span>
+                            <input type="date"
+                                   name="DueTo"
+                                   value="@Model.DueTo?.ToString("yyyy-MM-dd")"
+                                   class="form-control form-control-sm w-auto"
+                                   style="display: none;"
+                                   id="due-date-input"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                            <span id="due-date-display" class="text-muted">@Model.DueTo?.ToString(T.DateFormat)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-user me-2"></i>@Ticket.TicketDetailsCreatedByText</span>
@@ -166,18 +136,26 @@
                     </ul>
                 </div>
             </div>
-            @if(role == "Admin")
+
+            @if (role == "Admin")
             {
-            <div class="card border-0 glassmorphism-effect">
+            <div class="card border-0 glassmorphism-effect" id="quickActionsCard">
                 <div class="card-body">
                     <h3 class="card-title mb-4">
-                        <i class="fas fa-bolt me-2"></i>@Ticket.TicketsQuickActionsTitleText
+                        <i class="fas fa-bolt me-2"></i>@Ticket.QuickActionsEditTicketButtonText
                     </h3>
                     <div class="d-grid gap-2">
-                        <a  asp-action="Update" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
-                            class="btn btn-outline-primary rounded-pill">
-                            <i class="fas fa-edit me-2"></i>@Ticket.QuickActionsEditTicketButtonText
-                        </a>
+                        <button type="button" id="toggleEditMode" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>@Ticket.TicketsQuickActionsTitleText
+                        </button>
+                        <div id="editModeButtons" style="display: none;">
+                            <button type="submit" id="saveChanges" class="btn btn-success w-100 mb-2">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                            <button type="button" id="cancelEdit" class="btn btn-outline-secondary w-100">
+                                Cancel
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -186,11 +164,178 @@
     </div>
 </div>
 
+<script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl);
         });
+
+        var batchSize = 5;
+        var totalComments = document.querySelectorAll('.comment-item').length;
+        var currentIndex = 0;
+
+        function loadMoreComments() {
+            var items = document.querySelectorAll('.comment-item');
+            for (var i = currentIndex; i < currentIndex + batchSize && i < totalComments; i++) {
+                items[i].style.display = "block";
+            }
+            currentIndex += batchSize;
+        }
+
+        loadMoreComments();
+
+        window.addEventListener('scroll', function () {
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+                loadMoreComments();
+            }
+        });
+
+        const toggleEditMode = document.getElementById('toggleEditMode');
+        const saveChangesBtn = document.getElementById('saveChanges');
+        const cancelEditBtn = document.getElementById('cancelEdit');
+
+        // Editable elements
+        const titleEl = document.getElementById('ticket-title');
+        const descriptionEl = document.getElementById('ticket-description');
+        const statusBadge = document.querySelector('.ticket-status-badge');
+        const priorityBadge = document.querySelector('.ticket-priority-badge');
+
+        let originalValues = {
+            title: titleEl.innerText,
+            description: descriptionEl.innerHTML,
+            status: statusBadge.innerText,
+            priority: priorityBadge.innerText
+        };
+
+        let editorInstance = null;
+
+        toggleEditMode.addEventListener('click', () => {
+            // Enable editing
+            titleEl.contentEditable = true;
+            descriptionEl.contentEditable = true;
+            titleEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
+            descriptionEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
+
+            // Replace status and priority with select elements
+            statusBadge.innerHTML = createStatusSelect(originalValues.status);
+            priorityBadge.innerHTML = createPrioritySelect(originalValues.priority);
+
+            const dueDateDisplay = document.getElementById('due-date-display');
+            const dueDateInput = document.getElementById('due-date-input');
+            if (dueDateDisplay && dueDateInput) {
+                dueDateDisplay.style.display = 'none';
+                dueDateInput.style.display = 'block';
+            }
+
+            // Swap buttons
+            toggleEditMode.style.display = 'none';
+            document.getElementById('editModeButtons').style.display = 'block';
+
+            // Initialize CKEditor for description
+            ClassicEditor.create(descriptionEl)
+                .then(editor => {
+                    editorInstance = editor;
+                })
+                .catch(error => {
+                    console.error('Editor initialization error:', error);
+                });
+        });
+
+        saveChangesBtn.addEventListener('click', () => {
+            // Build FormData with the updated ticket values
+            const formData = new FormData();
+            formData.append("Title", titleEl.innerText.trim());
+            formData.append("Description", editorInstance ? editorInstance.getData() : descriptionEl.innerHTML);
+            formData.append("Status", document.getElementById('status-select')?.value || originalValues.status);
+            formData.append("Priority", document.getElementById('priority-select')?.value || originalValues.priority);
+            const dueDateInput = document.querySelector('input[name="DueTo"]');
+            if (dueDateInput) {
+                formData.append("DueTo", dueDateInput.value);
+            }
+            formData.append("ticketId", '@Model.Id');
+            formData.append("ProjectId", '@Model.ProjectId');
+            formData.append("ticketId", '@Model.Id'); // Model binding for ticketId
+            formData.append("ProjectId", '@Model.ProjectId');
+
+            // Append the antiforgery token (ensure @Html.AntiForgeryToken() is rendered)
+            const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (tokenElement) {
+                formData.append("__RequestVerificationToken", tokenElement.value);
+            }
+
+            const projectName = '@Model.ProjectName';
+            const encodedProjectName = projectName.replace(/&#x([0-9A-F]+);/gi, (match, hex) => {
+                return String.fromCharCode(parseInt(hex, 16));
+            });
+            fetch(`/${encodedProjectName}/tickets/update`, {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to update ticket.');
+                    }
+
+                    window.location.reload();
+                })
+                .catch(error => {
+                    console.error('Error updating ticket:', error);
+                    alert('There was an error saving your changes.');
+                });
+        });
+
+        cancelEditBtn.addEventListener('click', resetEditMode);
+
+        function resetEditMode() {
+            // Destroy CKEditor instance if exists
+            if (editorInstance) {
+                editorInstance.destroy();
+                editorInstance = null;
+            }
+            // Reset the fields back to original values
+            titleEl.innerText = originalValues.title;
+            descriptionEl.innerHTML = originalValues.description;
+            statusBadge.innerText = originalValues.status;
+            priorityBadge.innerText = originalValues.priority;
+
+            // Disable editing
+            titleEl.contentEditable = false;
+            descriptionEl.contentEditable = false;
+            titleEl.classList.remove('border', 'border-primary', 'p-2', 'rounded');
+            descriptionEl.classList.remove('border', 'border-primary', 'p-2', 'rounded');
+
+            // Swap buttons back
+            toggleEditMode.style.display = 'block';
+            document.getElementById('editModeButtons').style.display = 'none';
+
+            const dueDateDisplay = document.getElementById('due-date-display');
+            const dueDateInput = document.getElementById('due-date-input');
+            if (dueDateDisplay && dueDateInput) {
+                dueDateDisplay.style.display = 'block';
+                dueDateInput.style.display = 'none';
+            }
+        }
+
+        function createStatusSelect(currentStatus) {
+            return `
+                <select id="status-select" class="form-select form-select-sm">
+                    <option value="@Ticket.OpenText">${'@Ticket.OpenText'}</option>
+                    <option value="@Ticket.InProgressText">${'@Ticket.InProgressText'}</option>
+                    <option value="@Ticket.ClosedText">${'@Ticket.ClosedText'}</option>
+                </select>
+            `;
+        }
+
+        function createPrioritySelect(currentPriority) {
+            return `
+                <select id="priority-select" class="form-select form-select-sm">
+                    <option value="@Ticket.LowText">${'@Ticket.LowText'}</option>
+                    <option value="@Ticket.MediumText">${'@Ticket.MediumText'}</option>
+                    <option value="@Ticket.HighText">${'@Ticket.HighText'}</option>
+                </select>
+            `;
+        }
     });
 </script>

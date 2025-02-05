@@ -112,7 +112,7 @@
         <value>Успешно обновихте задача</value>
     </data>
     <data name="TicketHeaderUpdateFormText" xml:space="preserve">
-        <value>Обнови задача</value>
+        <value>Обнови задачата</value>
     </data>
     <data name="CreatedTicketText" xml:space="preserve">
         <value>Създаден билет: {0}</value>

@@ -20,7 +20,7 @@
 
             <div class="form-group">
                 <label asp-for="Description" class="form-label fw-bold">@Ticket.TicketDescriptionFormText</label>
-                <textarea asp-for="Description" class="form-control form-textarea" rows="4"></textarea>
+                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
@@ -68,3 +68,14 @@
 
     </div>
 </div>
+
+<script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        ClassicEditor
+            .create(document.querySelector('#description-editor'))
+            .catch(error => {
+                console.error(error);
+            });
+    });
+</script>

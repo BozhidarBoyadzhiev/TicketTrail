@@ -2,19 +2,15 @@
 @{
 Layout = "_Layout";
 }
-
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
-
         <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - "@Model.ProjectName"</h2>
         <hr />
-
         <form asp-action="Create" asp-controller="Tickets" method="post"
               asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
-
             <input type="hidden" asp-for="ProjectId">
-            
+
             <div class="form-group">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
                 <input asp-for="Title" class="form-control form-input" placeholder="@Ticket.TicketTitlePlaceholderText" />
@@ -23,7 +19,7 @@ Layout = "_Layout";
 
             <div class="form-group">
                 <label asp-for="Description" class="form-label fw-bold">@Ticket.TicketDescriptionFormText</label>
-                <textarea asp-for="Description" class="form-control form-textarea" rows="4" placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
+                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
@@ -58,18 +54,28 @@ Layout = "_Layout";
             </div>
 
             <input asp-for="ProjectId" type="hidden">
-            
+
             <div class="form-buttons">
                 <button type="submit" class="form-button">
                     @Ticket.TicketCreateButtonText
                 </button>
-                <a asp-action="Tickets" asp-controller="Tickets" 
-                   asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId" 
+                <a asp-action="Tickets" asp-controller="Tickets"
+                   asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId"
                    class="cancel-button" style="text-decoration: none">
                     @Ticket.TicketCancelButtonText
                 </a>
             </div>
         </form>
-
     </div>
 </div>
+
+<script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        ClassicEditor
+            .create(document.querySelector('#description-editor'))
+            .catch(error => {
+                console.error(error);
+            });
+    });
+</script>

@@ -1,0 +1,21 @@
+﻿@model IEnumerable<TicketTrail.Presentation.Models.CommentViewModel>
+@using TicketTrail.Presentation.Helpers
+@{
+    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+}
+
+@foreach (var comment in Model)
+{
+    <div class="card mb-3 shadow-sm comment-item">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>@comment.CreatedBy</strong>
+            <small class="text-muted">
+                @{
+                    var localTime = TimeZoneInfo.ConvertTimeFromUtc(comment.CreatedOn!.Value, bulgarianTimeZone);
+                    @localTime.ToString(T.DateFormat);
+                }
+            </small>
+        </div>
+        <p class="card-text mb-0">@comment.Content</p>
+    </div>
+}

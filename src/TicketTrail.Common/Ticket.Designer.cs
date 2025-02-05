@@ -384,7 +384,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Обнови задача.
+        ///   Looks up a localized string similar to Обнови задачата.
         /// </summary>
         public static string TicketHeaderUpdateFormText {
             get {

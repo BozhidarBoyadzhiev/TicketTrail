@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TicketTrail.Data;
 
 namespace TicketTrail.Presentation.Models;
@@ -38,10 +39,6 @@ public class TicketViewModel
         ErrorMessageResourceType = typeof(Common.Ticket),
         ErrorMessageResourceName = "PriorityRequiredErrorMessage")]
     public string? Priority { get; set; }
-
-    [Required(
-        ErrorMessageResourceType = typeof(Common.Ticket),
-        ErrorMessageResourceName = "DueToRequiredErrorMessage")]
     public DateTime? DueTo { get; set; }
     public DateTime? CreatedOn { get; set; }
     public string? CreatedBy { get; set; }
@@ -52,9 +49,4 @@ public class TicketViewModel
     public string? Content { get; set; }
     public long? TicketId { get; set; }
     public ICollection<CommentViewModel> Comments { get; set; } = new HashSet<CommentViewModel>();
-
-    public int CommentsPageNumber { get; set; }
-    public int CommentsPageSize { get; set; }
-    public int CommentsTotalCount { get; set; }
-    public int CommentsTotalPages { get; set; }
 }
