@@ -68,13 +68,24 @@
         select2Instance = $('.users-select').select2({
             theme: 'bootstrap-5',
             width: '100%',
-            placeholder: 'Search users',
+            placeholder: $('.users-select').data('search-placeholder'),
+            language: {
+                noResults: function () {
+                    return $('.users-select').data('search-notfound');
+                }
+            },
             allowClear: true,
             closeOnSelect: false,
             tags: false
-        }).on('select2:open', function () {
-            $('.select2-search__field').attr('placeholder', 'Search users...');
+        }).on('change', function () {
+            $('.select2-search__field').attr('placeholder', $('.users-select').data('search-placeholder') + '...');
         });
+
+        const selectedValue = $('.users-select').val();
+
+        if (selectedValue) {
+            $('.users-select').val(selectedValue).trigger('change');
+        }
 
         const currentUsers = originalValues.assignedUsers;
         const selectElement = document.getElementById('assigned-users-select');

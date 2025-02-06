@@ -1,4 +1,5 @@
 ﻿$(document).ready(function() {
+    console.log("Select2 script loaded on Read page");
     $('.users-select').select2({
         theme: 'bootstrap-5',
         width: '100%',
@@ -11,12 +12,16 @@
         allowClear: true,
         closeOnSelect: false,
         tags: false,
-        templateResult: formatUser,
-        templateSelection: formatUserSelection,
-        matcher: customMatcher
-    }).on('select2:open', function() {
+    }).on('change', function () {
         $('.select2-search__field').attr('placeholder', $('.users-select').data('search-placeholder') + '...');
     });
+    
+    const selectedValue = $('.users-select').val();
+
+    if (selectedValue) {
+        $('.users-select').val(selectedValue).trigger('change');
+    }
+
 });
 
 function formatUser(user) {

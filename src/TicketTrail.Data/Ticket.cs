@@ -12,6 +12,7 @@ public class Ticket : AuditableEntity
     public string? Status { get; set; }
     public string? Priority { get; set; }
     public ICollection<ApplicationUser> AssignedUsers { get; set; } = new HashSet<ApplicationUser>();
+    public ICollection<TicketAttachment> Attachments { get; set; } = new HashSet<TicketAttachment>();
     public DateTime DueTo { get; set; }
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
