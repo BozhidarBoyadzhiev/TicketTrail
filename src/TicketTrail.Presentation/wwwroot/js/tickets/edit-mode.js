@@ -6,15 +6,19 @@
     const descriptionEl = document.getElementById('ticket-description');
     const statusBadge = document.querySelector('.ticket-status-badge');
     const priorityBadge = document.querySelector('.ticket-priority-badge');
+    const assignedUsersList = document.querySelector('.assigned-users-list');
+    const editAssignedUsers = document.getElementById('edit-assigned-users');
 
     let originalValues = {
         title: titleEl?.innerText || '',
         description: descriptionEl?.innerHTML || '',
         status: statusBadge?.innerText || '',
-        priority: priorityBadge?.innerText || ''
+        priority: priorityBadge?.innerText || '',
+        assignedUsers: Array.from(document.querySelectorAll('.assigned-user span')).map(span => span.innerText)
     };
 
     let editorInstance = null;
+    let select2Instance = null;
 
     function createStatusSelect(currentStatus) {
         const options = window.ticketData?.statusOptions || {
@@ -24,18 +28,18 @@
         };
 
         return `
-        <select id="status-select" class="form-select form-select-sm">
-            <option value="${options.open}" ${currentStatus === options.open ? 'selected' : ''}>
-                ${options.open}
-            </option>
-            <option value="${options.inProgress}" ${currentStatus === options.inProgress ? 'selected' : ''}>
-                ${options.inProgress}
-            </option>
-            <option value="${options.closed}" ${currentStatus === options.closed ? 'selected' : ''}>
-                ${options.closed}
-            </option>
-        </select>
-    `;
+            <select id="status-select" class="form-select form-select-sm">
+                <option value="${options.open}" ${currentStatus === options.open ? 'selected' : ''}>
+                    ${options.open}
+                </option>
+                <option value="${options.inProgress}" ${currentStatus === options.inProgress ? 'selected' : ''}>
+                    ${options.inProgress}
+                </option>
+                <option value="${options.closed}" ${currentStatus === options.closed ? 'selected' : ''}>
+                    ${options.closed}
+                </option>
+            </select>
+        `;
     }
 
     function createPrioritySelect(currentPriority) {
@@ -46,18 +50,43 @@
         };
 
         return `
-        <select id="priority-select" class="form-select form-select-sm">
-            <option value="${options.low}" ${currentPriority === options.low ? 'selected' : ''}>
-                ${options.low}
-            </option>
-            <option value="${options.medium}" ${currentPriority === options.medium ? 'selected' : ''}>
-                ${options.medium}
-            </option>
-            <option value="${options.high}" ${currentPriority === options.high ? 'selected' : ''}>
-                ${options.high}
-            </option>
-        </select>
-    `;
+            <select id="priority-select" class="form-select form-select-sm">
+                <option value="${options.low}" ${currentPriority === options.low ? 'selected' : ''}>
+                    ${options.low}
+                </option>
+                <option value="${options.medium}" ${currentPriority === options.medium ? 'selected' : ''}>
+                    ${options.medium}
+                </option>
+                <option value="${options.high}" ${currentPriority === options.high ? 'selected' : ''}>
+                    ${options.high}
+                </option>
+            </select>
+        `;
+    }
+
+    function initializeSelect2() {
+        select2Instance = $('.users-select').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Search users',
+            allowClear: true,
+            closeOnSelect: false,
+            tags: false
+        }).on('select2:open', function () {
+            $('.select2-search__field').attr('placeholder', 'Search users...');
+        });
+
+        const currentUsers = originalValues.assignedUsers;
+        const selectElement = document.getElementById('assigned-users-select');
+
+        if (window.availableUsers && selectElement) {
+            window.availableUsers.forEach(user => {
+                const option = new Option(user.text, user.value, false, currentUsers.includes(user.text));
+                selectElement.appendChild(option);
+            });
+        }
+
+        select2Instance.val(currentUsers).trigger('change');
     }
 
     function enableEditMode() {
@@ -74,6 +103,12 @@
 
         statusBadge.innerHTML = createStatusSelect(originalValues.status);
         priorityBadge.innerHTML = createPrioritySelect(originalValues.priority);
+
+        if (assignedUsersList && editAssignedUsers) {
+            assignedUsersList.style.display = 'none';
+            editAssignedUsers.style.display = 'block';
+            initializeSelect2();
+        }
 
         toggleEditMode.style.display = 'none';
         document.getElementById('editModeButtons').style.display = 'block';
@@ -106,10 +141,20 @@
             editorInstance = null;
         }
 
+        if (select2Instance) {
+            select2Instance.select2('destroy');
+            select2Instance = null;
+        }
+
         titleEl.innerText = originalValues.title;
         descriptionEl.innerHTML = originalValues.description;
         statusBadge.innerText = originalValues.status;
         priorityBadge.innerText = originalValues.priority;
+
+        if (assignedUsersList && editAssignedUsers) {
+            assignedUsersList.style.display = 'block';
+            editAssignedUsers.style.display = 'none';
+        }
 
         titleEl.contentEditable = false;
         descriptionEl.contentEditable = false;
@@ -153,9 +198,15 @@
             formData.append("Status", document.getElementById('status-select')?.value || originalValues.status);
             formData.append("Priority", document.getElementById('priority-select')?.value || originalValues.priority);
 
+            const selectedUsers = $('#assigned-users-select').val();
+            if (selectedUsers) {
+                selectedUsers.forEach((user, index) => {
+                    formData.append(`AssignedUserEmails[${index}]`, user);
+                });
+            }
+
             const ticketId = window.ticketData?.ticketId || document.querySelector('[name="ticketId"]')?.value;
             const projectId = window.ticketData?.projectId || document.querySelector('[name="ProjectId"]')?.value;
-            
 
             formData.append("ticketId", ticketId);
             formData.append("ProjectId", projectId);
@@ -202,11 +253,9 @@
     if (toggleEditMode) {
         toggleEditMode.addEventListener('click', enableEditMode);
     }
-
     if (saveChangesBtn) {
         saveChangesBtn.addEventListener('click', saveChanges);
     }
-
     if (cancelEditBtn) {
         cancelEditBtn.addEventListener('click', resetEditMode);
     }

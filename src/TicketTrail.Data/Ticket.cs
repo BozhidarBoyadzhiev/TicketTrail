@@ -9,8 +9,9 @@ public class Ticket : AuditableEntity
 {
     public required string? Title { get; set; }
     public string? Description { get; set; }
-    public string Status { get; set; } = "Open";
-    public string Priority { get; set; } = "Medium";
+    public string? Status { get; set; }
+    public string? Priority { get; set; }
+    public ICollection<ApplicationUser> AssignedUsers { get; set; } = new HashSet<ApplicationUser>();
     public DateTime DueTo { get; set; }
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
@@ -38,6 +39,10 @@ public class Ticket : AuditableEntity
                 .WithMany(x => x.Tickets)
                 .HasForeignKey(x => x.ProjectId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(x => x.AssignedUsers)
+                .WithMany(x => x.Tickets)
+                .UsingEntity(j => j.ToTable("TicketUsers"));
         }
     }
 }

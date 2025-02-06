@@ -126,4 +126,7 @@
     <data name="ViewMoreDetailsButtonText" xml:space="preserve">
         <value>Виж повече</value>
     </data>
+    <data name="CannotPreviewText" xml:space="preserve">
+        <value>Не може да се прегледа описанието</value>
+    </data>
 </root>

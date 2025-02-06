@@ -69,6 +69,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Възложено на.
+        /// </summary>
+        public static string AssignedUsersText {
+            get {
+                return ResourceManager.GetString("AssignedUsersText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Възложи на.
+        /// </summary>
+        public static string AssignUserText {
+            get {
+                return ResourceManager.GetString("AssignUserText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Затворен.
         /// </summary>
         public static string ClosedText {
@@ -222,6 +240,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Тази задача не е възложена на никого.
+        /// </summary>
+        public static string NoUsersAssignedText {
+            get {
+                return ResourceManager.GetString("NoUsersAssignedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Няма намери потребители.
+        /// </summary>
+        public static string NoUsersFoundSearchInputText {
+            get {
+                return ResourceManager.GetString("NoUsersFoundSearchInputText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Отворен.
         /// </summary>
         public static string OpenText {
@@ -281,6 +317,15 @@ namespace TicketTrail.Common {
         public static string ReturnToTicketsPageButtonText {
             get {
                 return ResourceManager.GetString("ReturnToTicketsPageButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Потърси потребител.
+        /// </summary>
+        public static string SearchUsersInputText {
+            get {
+                return ResourceManager.GetString("SearchUsersInputText", resourceCulture);
             }
         }
         

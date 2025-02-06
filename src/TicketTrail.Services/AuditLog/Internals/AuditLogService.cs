@@ -82,7 +82,13 @@ public class AuditLogService : IAuditLogService
         return changes;
     }
 
-    public async Task<object> GetTicketAuditLog(long ticketId, string newTitle, string newDescription, string newStatus, string newPriority)
+    public async Task<object> GetTicketAuditLog(
+        long ticketId,
+        string newTitle,
+        string newDescription,
+        string newStatus,
+        string newPriority,
+        List<string> newAssignedUsers)
     {
         var existingTicket = await this.ticketService.GetTicketByIdAsync(ticketId);
 
@@ -94,6 +100,7 @@ public class AuditLogService : IAuditLogService
                 ["Description"] = existingTicket?.Description ?? string.Empty,
                 ["Status"] = existingTicket?.Status ?? string.Empty,
                 ["Priority"] = existingTicket?.Priority ?? string.Empty,
+                ["AssignedUsers"] = string.Join(", ", existingTicket?.AssignedUsers.Select(u => u.Email) ?? Enumerable.Empty<string>()),
             },
             ["After"] = new Dictionary<string, string>
             {
@@ -101,6 +108,7 @@ public class AuditLogService : IAuditLogService
                 ["Description"] = newDescription,
                 ["Status"] = newStatus,
                 ["Priority"] = newPriority,
+                ["AssignedUsers"] = (newAssignedUsers != null ? string.Join(", ", newAssignedUsers) : null)!,
             },
         };
 

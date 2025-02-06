@@ -1,17 +1,20 @@
 ﻿@model TicketViewModel
 @{
-    Layout = "_Layout";
+Layout = "_Layout";
 }
 
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
-
         <h2 class="form-header">@Ticket.TicketHeaderUpdateFormText</h2>
         <hr />
 
-        <form asp-action="Update" asp-controller="Tickets" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id" method="post">
+        <form asp-action="Update"
+              asp-controller="Tickets"
+              asp-route-projectName="@Model.ProjectName"
+              asp-route-ticketId="@Model.Id"
+              method="post">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
-            
+
             <div class="form-group">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
                 <input asp-for="Title" class="form-control form-input" />
@@ -54,19 +57,39 @@
                 <span asp-validation-for="DueTo" class="form-error"></span>
             </div>
 
-            <input asp-for="ProjectId" type="hidden">
-            
+            <div class="form-group mb-3 user-select-container">
+                <label class="form-label fw-bold">@Ticket.AssignedUsersText</label>
+                <select asp-for="AssignedUserEmails"
+                        asp-items="Model.AvailableUsers"
+                        data-search-placeholder="@Ticket.SearchUsersInputText"
+                        data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                        class="form-control users-select"
+                        multiple="multiple">
+                </select>
+                <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+            </div>
+
+            <input asp-for="ProjectId" type="hidden" />
+
             <div class="form-buttons">
                 <button type="submit" class="form-button">
                     @T.ApplyChangesButtonText
                 </button>
-                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId" class="cancel-button" style="text-decoration: none">
+                <a asp-action="Tickets"
+                   asp-controller="Tickets"
+                   asp-route-projectName="@Model.ProjectName"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="cancel-button"
+                   style="text-decoration: none">
                     @Project.ProjectCancelButtonText
                 </a>
             </div>
         </form>
-
     </div>
 </div>
 
-<script src="js/ckeditor.js"></script>
+@section Scripts {
+    <script src="~/js/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/tickets/select2-setup.js"></script>
+}

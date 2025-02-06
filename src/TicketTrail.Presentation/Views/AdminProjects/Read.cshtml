@@ -176,7 +176,7 @@ var priorityColors = TicketHelper.PriorityColors;
                                     @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
                                 </p>
 
-                                @(ticket.Description?.Length > 140 ? Html.Raw(ticket.Description.Substring(0, 140)) + "..." : Html.Raw(ticket.Description))
+                                @(ticket.Description?.Length > 140 ? @Project.CannotPreviewText : Html.Raw(ticket.Description))
 
                                 <div class="mt-auto text-end">
                                     <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
@@ -204,4 +204,4 @@ var priorityColors = TicketHelper.PriorityColors;
 </div>
 
 <partial name="_CustomScrollbar" />
-<script src="js/tooltip.js" defer></script>
+<script src="~/js/tooltip.js" defer></script>

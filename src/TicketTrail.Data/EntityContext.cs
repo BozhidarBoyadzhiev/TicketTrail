@@ -20,6 +20,8 @@ namespace TicketTrail.Data
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<ApplicationUser>().HasAlternateKey(u => u.Email);
+
             builder.ApplyConfigurationsFromAssembly(typeof(EntityContext).Assembly);
         }
     }

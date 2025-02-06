@@ -110,19 +110,48 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
                     </h3>
 
                     <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span><i class="fas fa-users me-2"></i>@Ticket.AssignedUsersText</span>
+                            </div>
+                            <div class="assigned-users-list">
+                                @if (Model.AssignedUserEmails != null && Model.AssignedUserEmails.Any())
+                                {
+                                @foreach (var email in Model.AssignedUserEmails)
+                                {
+                                <div class="assigned-user d-flex align-items-center mb-1 p-1 rounded bg-light">
+                                    <i class="fas fa-user-circle me-2 text-muted"></i>
+                                    <span class="small">@email</span>
+                                </div>
+                                }
+                                }
+                                else
+                                {
+                                <div class="text-muted fst-italic small">@Ticket.NoUsersAssignedText</div>
+                                }
+                            </div>
+                            <div id="edit-assigned-users" class="user-select-container" style="display: none;">
+                                <select id="assigned-users-select"
+                                        data-search-placeholder="@Ticket.SearchUsersInputText"
+                                        data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                                        class="form-control users-select" 
+                                        multiple="multiple">
+                                    @foreach (var user in Model.AvailableUsers)
+                                    {
+                                        <option value="@user.Value">@user.Text</option>
+                                    }
+                                </select>
+                            </div>
+                        </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-project-diagram me-2"></i>@Ticket.ProjectNameText</span>
                             <span class="badge bg-primary">@Model.ProjectName</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-clock me-2"></i>@Ticket.TicketDetailsDueToText</span>
-                            <input type="date"
-                                   name="DueTo"
-                                   value="@Model.DueTo?.ToString("yyyy-MM-dd")"
-                                   class="form-control form-control-sm w-auto"
-                                   style="display: none;"
-                                   id="due-date-input"
-                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                            <input type="date" name="DueTo" value="@Model.DueTo?.ToString("yyyy-MM-dd")"
+                                   class="form-control form-control-sm w-auto" style="display: none;"
+                                   id="due-date-input" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
                             <span id="due-date-display" class="text-muted">@Model.DueTo?.ToString(T.DateFormat)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -156,7 +185,8 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
                                 @T.CancelButtonText
                             </button>
                         </div>
-                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post"
+                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
+                              asp-route-projectId="@Model.ProjectId" method="post"
                               onsubmit="return confirmDelete('@Html.Raw(Admin.DeleteConfirmationMessage)')">
                             <button type="submit" class="btn btn-outline-primary w-100">
                                 <i class="mdi mdi-delete me-2"></i>@Ticket.QuickActionsDeleteTicketButtonText
@@ -170,28 +200,33 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
     </div>
 </div>
 
-<script>
-    window.ticketData = {
-        role: "@role",
-        ticketId: "@Model.Id",
-        projectId: "@Model.ProjectId",
-        deleteMessage: "@Html.Raw(Admin.DeleteConfirmationMessage)",
-        statusOptions: {
-            open: '@Ticket.OpenText',
-            inProgress: '@Ticket.InProgressText',
-            closed: '@Ticket.ClosedText'
-        },
-        priorityOptions: {
-            low: '@Ticket.LowText',
-            medium: '@Ticket.MediumText',
-            high: '@Ticket.HighText'
-        }
-    };
-</script>
+@section Scripts {
+    <script>
+        window.ticketData = {
+            role: "@role",
+            ticketId: "@Model.Id",
+            projectId: "@Model.ProjectId",
+            deleteMessage: "@Html.Raw(Admin.DeleteConfirmationMessage)",
+            statusOptions: {
+                open: '@Ticket.OpenText',
+                inProgress: '@Ticket.InProgressText',
+                closed: '@Ticket.ClosedText'
+            },
+            priorityOptions: {
+                low: '@Ticket.LowText',
+                medium: '@Ticket.MediumText',
+                high: '@Ticket.HighText'
+            },
+            availableUsers: @Html.Raw(Json.Serialize(Model.AvailableUsers.Select(u => new { value = u.Value, text = u.Text })))
+        };
+    </script>
+    <script src="~/js/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/tickets/select2-setup.js"></script>
+    <script src="~/js/confirm-delete.js"></script>
+    <script src="~/js/tooltip.js"></script>
 
-<script src="~/js/confirm-delete.js"></script>
-<script src="~/js/tooltip.js"></script>
-
-<script src="~/js/tickets/setup-data.js" defer></script>
-<script src="~/js/infinite-scroll.js" defer></script>
-<script src="~/js/tickets/edit-mode.js" defer></script>
+    <script src="~/js/tickets/setup-data.js" defer></script>
+    <script src="~/js/infinite-scroll.js" defer></script>
+    <script src="~/js/tickets/edit-mode.js" defer></script>
+}

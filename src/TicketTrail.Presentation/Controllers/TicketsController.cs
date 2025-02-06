@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
@@ -64,6 +65,13 @@ public class TicketsController : Controller
             })
             .ToList();
 
+        var users = await this.userManager.Users.ToListAsync();
+        var availableUsers = users.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+        }).ToList();
+
         var ticket = new TicketViewModel()
         {
             Id = (int)ticketDb.Id,
@@ -79,6 +87,10 @@ public class TicketsController : Controller
             UpdatedBy = ticketDb.UpdatedBy,
             ProjectName = projectName,
             Comments = allComments,
+            AssignedUserEmails = (ticketDb.AssignedUsers?
+                .Select(u => u.Email)
+                .ToList() ?? new List<string>()!)!,
+            AvailableUsers = availableUsers,
         };
 
         return this.View(ticket);
@@ -89,12 +101,18 @@ public class TicketsController : Controller
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
 
-        var users = this.userManager.Users.ToList();
+        var users = await this.userManager.Users.ToListAsync();
+        var userSelectList = users.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+        }).ToList();
 
         var ticket = new TicketViewModel
         {
             ProjectId = (int)projectDb!.Id,
             ProjectName = projectName,
+            AvailableUsers = userSelectList,
         };
 
         return this.View(ticket);
@@ -104,10 +122,16 @@ public class TicketsController : Controller
     public async Task<IActionResult> Update(string projectName, long ticketId)
     {
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
-
-        var ticket = new TicketViewModel()
+        if (ticketDb == null)
         {
-            Id = (int)ticketDb!.Id,
+            return this.NotFound();
+        }
+
+        var allUsers = await this.userManager.Users.ToListAsync();
+
+        var model = new TicketViewModel
+        {
+            Id = (int)ticketDb.Id,
             ProjectId = (int)ticketDb.ProjectId,
             Title = ticketDb.Title,
             Description = ticketDb.Description,
@@ -115,9 +139,17 @@ public class TicketsController : Controller
             Priority = ticketDb.Priority!,
             DueTo = ticketDb.DueTo,
             ProjectName = projectName,
+            AssignedUserEmails = (ticketDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
 
-        return this.View(ticket);
+        model.AvailableUsers = allUsers.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+            Selected = model.AssignedUserEmails.Contains(u.Email!),
+        }).ToList();
+
+        return this.View(model);
     }
 
     [HttpPost("{projectName}/tickets/create")]
@@ -126,6 +158,12 @@ public class TicketsController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            var users = await this.userManager.Users.ToListAsync();
+            viewModel.AvailableUsers = users.Select(u => new SelectListItem
+            {
+                Value = u.Email,
+                Text = u.Email,
+            }).ToList();
             return this.View(viewModel);
         }
 
@@ -143,12 +181,24 @@ public class TicketsController : Controller
             ProjectId = projectId,
         };
 
-        var user = await this.userManager.GetUserAsync(this.User);
+        if (viewModel.AssignedUserEmails != null && viewModel.AssignedUserEmails.Any())
+        {
+            var assignedUsers = await this.userManager.Users
+                .Where(u => viewModel.AssignedUserEmails.Contains(u.Email!))
+                .ToListAsync();
+
+            foreach (var user in assignedUsers)
+            {
+                ticket.AssignedUsers.Add(user);
+            }
+        }
+
+        var getUserEmail = await this.userManager.GetUserAsync(this.User);
 
         var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
-            user!.Email!,
+            getUserEmail!.Email!,
             actionName,
             currentUrl,
             ticket.ProjectId.ToString(),
@@ -160,6 +210,7 @@ public class TicketsController : Controller
                     ticket.Description,
                     ticket.Status,
                     ticket.Priority,
+                    AssignedUsers = ticket.AssignedUsers.Select(u => u.Email),
                 },
             });
 
@@ -178,27 +229,29 @@ public class TicketsController : Controller
     {
         var email = this.User.FindFirstValue(ClaimTypes.Email);
 
-        var ticket = new Ticket
+        var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
+        if (ticket == null)
         {
-            Id = ticketId,
-            Title = viewModel.Title,
-            Description = viewModel.Description ?? string.Empty,
-            Status = viewModel.Status!,
-            Priority = viewModel.Priority!,
-            UpdatedBy = email,
-            UpdatedOn = DateTime.UtcNow,
-            DueTo = viewModel.DueTo ?? DateTime.MinValue,
-        };
+            return this.NotFound();
+        }
+
+        ticket.Title = viewModel.Title;
+        ticket.Description = viewModel.Description ?? string.Empty;
+        ticket.Status = viewModel.Status!;
+        ticket.Priority = viewModel.Priority!;
+        ticket.DueTo = viewModel.DueTo ?? DateTime.MinValue;
+        ticket.UpdatedBy = email;
+        ticket.UpdatedOn = DateTime.UtcNow;
 
         var changes = await this.auditLogService.GetTicketAuditLog(
             ticketId,
             viewModel.Title!,
             viewModel.Description ?? string.Empty,
             viewModel.Status!,
-            viewModel.Priority!);
+            viewModel.Priority!,
+            viewModel.AssignedUserEmails!);
 
         var user = await this.userManager.GetUserAsync(this.User);
-
         var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
         await this.auditLogService.LogActionAsync(
@@ -207,6 +260,18 @@ public class TicketsController : Controller
             currentUrl,
             viewModel.ProjectId.ToString(),
             changes);
+
+        var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
+        ticket.AssignedUsers.Clear();
+
+        foreach (var userEmail in selectedEmails)
+        {
+            var assignedUser = await this.userManager.FindByEmailAsync(userEmail);
+            if (assignedUser != null)
+            {
+                ticket.AssignedUsers.Add(assignedUser);
+            }
+        }
 
         await this.ticketService.UpdateTicketAsync(ticket);
 
@@ -243,7 +308,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
     }
 
-    [HttpPost("{projectName}/tickets/postcomment")]
+    [HttpPost("{projectName}/tickets/post-comment")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PostAComment(CommentViewModel viewModel, string projectName, long ticketId)
     {

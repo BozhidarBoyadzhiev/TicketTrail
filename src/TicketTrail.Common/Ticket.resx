@@ -174,4 +174,19 @@
     <data name="QuickActionsDeleteTicketButtonText" xml:space="preserve">
         <value>Изтрий задачата</value>
     </data>
+    <data name="AssignedUsersText" xml:space="preserve">
+        <value>Възложено на</value>
+    </data>
+    <data name="AssignUserText" xml:space="preserve">
+        <value>Възложи на</value>
+    </data>
+    <data name="NoUsersAssignedText" xml:space="preserve">
+        <value>Тази задача не е възложена на никого</value>
+    </data>
+    <data name="SearchUsersInputText" xml:space="preserve">
+        <value>Потърси потребител</value>
+    </data>
+    <data name="NoUsersFoundSearchInputText" xml:space="preserve">
+        <value>Няма намери потребители</value>
+    </data>
 </root>

@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Не може да се прегледа описанието.
+        /// </summary>
+        public static string CannotPreviewText {
+            get {
+                return ResourceManager.GetString("CannotPreviewText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Създаден на.
         /// </summary>
         public static string CreatedAtHeaderTableText {

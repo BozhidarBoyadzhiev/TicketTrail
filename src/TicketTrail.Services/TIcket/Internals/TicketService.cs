@@ -50,6 +50,7 @@ internal class TicketService : ITicketService
     {
         var ticket = await this.dbContext.Tickets
             .Include(p => p.Comments)
+            .Include(t => t.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
 
         this.dbContext.Tickets.Remove(ticket!);
@@ -69,6 +70,7 @@ internal class TicketService : ITicketService
     {
         return await this.dbContext.Tickets
             .Include(t => t.Comments)
+            .Include(t => t.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 

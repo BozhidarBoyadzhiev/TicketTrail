@@ -22,6 +22,21 @@ namespace TicketTrail.Data.Migration
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ApplicationUserTicket", b =>
+                {
+                    b.Property<Guid>("AssignedUsersId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("TicketsId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AssignedUsersId", "TicketsId");
+
+                    b.HasIndex("TicketsId");
+
+                    b.ToTable("TicketUsers", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
@@ -167,6 +182,7 @@ namespace TicketTrail.Data.Migration
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -207,6 +223,8 @@ namespace TicketTrail.Data.Migration
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("Email");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -376,6 +394,21 @@ namespace TicketTrail.Data.Migration
                     b.HasIndex("ProjectId");
 
                     b.ToTable("Tickets");
+                });
+
+            modelBuilder.Entity("ApplicationUserTicket", b =>
+                {
+                    b.HasOne("TicketTrail.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedUsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TicketTrail.Data.Ticket", null)
+                        .WithMany()
+                        .HasForeignKey("TicketsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

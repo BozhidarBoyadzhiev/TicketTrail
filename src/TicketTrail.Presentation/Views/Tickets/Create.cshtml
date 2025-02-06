@@ -1,7 +1,8 @@
 ﻿@model TicketViewModel
 @{
-Layout = "_Layout";
+    Layout = "_Layout";
 }
+
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
         <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - "@Model.ProjectName"</h2>
@@ -11,19 +12,20 @@ Layout = "_Layout";
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
             <input type="hidden" asp-for="ProjectId">
 
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
                 <input asp-for="Title" class="form-control form-input" placeholder="@Ticket.TicketTitlePlaceholderText" />
                 <span asp-validation-for="Title" class="form-error"></span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Description" class="form-label fw-bold">@Ticket.TicketDescriptionFormText</label>
-                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
+                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" 
+                          placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
                 <select asp-for="Status" class="form-control form-select">
                     <option value="@Ticket.OpenText">@Ticket.OpenText</option>
@@ -33,7 +35,7 @@ Layout = "_Layout";
                 <span asp-validation-for="Status" class="form-error"></span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
                 <select asp-for="Priority" class="form-control form-select">
                     <option value="@Ticket.LowText">@Ticket.LowText</option>
@@ -43,7 +45,7 @@ Layout = "_Layout";
                 <span asp-validation-for="Priority" class="form-error"></span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
                 <input asp-for="DueTo"
                        value="@DateTime.Now.ToString("yyyy-MM-dd")"
@@ -52,8 +54,18 @@ Layout = "_Layout";
                        min="@DateTime.Now.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="DueTo" class="form-error"></span>
             </div>
-
-            <input asp-for="ProjectId" type="hidden">
+            
+            <div class="form-group mb-3 user-select-container">
+                <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
+                <select asp-for="AssignedUserEmails"
+                        data-search-placeholder="@Ticket.SearchUsersInputText"
+                        data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                        class="form-select users-select"
+                        multiple="multiple"
+                        asp-items="@(new SelectList(Model.AvailableUsers, "Value", "Text"))">
+                </select>
+                <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+            </div>
 
             <div class="form-buttons">
                 <button type="submit" class="form-button">
@@ -69,4 +81,8 @@ Layout = "_Layout";
     </div>
 </div>
 
-<script src="js/ckeditor.js"></script>
+@section Scripts {
+    <script src="~/js/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/tickets/select2-setup.js"></script>
+}
