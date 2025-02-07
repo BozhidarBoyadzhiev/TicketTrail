@@ -425,6 +425,9 @@ namespace TicketTrail.Data.Migration
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("TicketId")
                         .HasColumnType("bigint");
 

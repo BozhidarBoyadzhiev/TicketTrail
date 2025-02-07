@@ -1,75 +1,216 @@
-﻿@model TicketViewModel
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model TicketViewModel
 @{
-Layout = "_Layout";
+    Layout = "_Layout";
 }
 
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
-        <h2 class="form-header">@Ticket.TicketHeaderUpdateFormText</h2>
+        <h2 class="form-header">@Ticket.TicketHeaderUpdateFormText - "@Model.ProjectName"</h2>
         <hr />
-
         <form asp-action="Update"
               asp-controller="Tickets"
+              method="post"
+              enctype="multipart/form-data"
               asp-route-projectName="@Model.ProjectName"
-              asp-route-ticketId="@Model.Id"
-              method="post">
+              asp-route-ticketId="@Model.Id">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <input type="hidden" asp-for="ProjectId" />
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
-                <input asp-for="Title" class="form-control form-input" />
+                <input asp-for="Title" class="form-control form-input" placeholder="@Ticket.TicketTitlePlaceholderText" />
                 <span asp-validation-for="Title" class="form-error"></span>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
                 <label asp-for="Description" class="form-label fw-bold">@Ticket.TicketDescriptionFormText</label>
-                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4"></textarea>
+                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4"
+                          placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
-                <select asp-for="Status" class="form-control form-select">
-                    <option value="@Ticket.OpenText">@Ticket.OpenText</option>
-                    <option value="@Ticket.InProgressText">@Ticket.InProgressText</option>
-                    <option value="@Ticket.ClosedText">@Ticket.ClosedText</option>
-                </select>
-                <span asp-validation-for="Status" class="form-error"></span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
+                    <select asp-for="Status" class="form-control form-select">
+                        <option value="@Ticket.OpenText">@Ticket.OpenText</option>
+                        <option value="@Ticket.InProgressText">@Ticket.InProgressText</option>
+                        <option value="@Ticket.ClosedText">@Ticket.ClosedText</option>
+                    </select>
+                    <span asp-validation-for="Status" class="form-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
+                    <select asp-for="Priority" class="form-control form-select">
+                        <option value="@Ticket.LowText">@Ticket.LowText</option>
+                        <option value="@Ticket.MediumText">@Ticket.MediumText</option>
+                        <option value="@Ticket.HighText">@Ticket.HighText</option>
+                    </select>
+                    <span asp-validation-for="Priority" class="form-error"></span>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
-                <select asp-for="Priority" class="form-control form-select">
-                    <option value="@Ticket.LowText">@Ticket.LowText</option>
-                    <option value="@Ticket.MediumText">@Ticket.MediumText</option>
-                    <option value="@Ticket.HighText">@Ticket.HighText</option>
-                </select>
-                <span asp-validation-for="Priority" class="form-error"></span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
+                    <input asp-for="DueTo"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           type="date"
+                           class="form-control form-input"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DueTo" class="form-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
+                    <select asp-for="AssignedUserEmails"
+                            data-search-placeholder="@Ticket.SearchUsersInputText"
+                            data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                            class="form-select users-select"
+                            multiple="multiple"
+                            asp-items="@(new SelectList(Model.AvailableUsers, "Value", "Text"))">
+                    </select>
+                    <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
-                <input asp-for="DueTo"
-                       value="@DateTime.Now.ToString("yyyy-MM-dd")"
-                       type="date"
-                       class="form-control form-input"
-                       min="@DateTime.Now.ToString("yyyy-MM-dd")" />
-                <span asp-validation-for="DueTo" class="form-error"></span>
+            <div class="mb-3">
+                <label class="form-label fw-bold">@Ticket.AddNewAttachmentFormTitle</label>
+                <input type="file" asp-for="Attachments" multiple class="form-control" accept=".pdf,.docx,.jpg,.jpeg,.png,.txt" />
+                <span asp-validation-for="Attachments" class="form-error"></span>
             </div>
 
-            <div class="form-group mb-3 user-select-container">
-                <label class="form-label fw-bold">@Ticket.AssignedUsersText</label>
-                <select asp-for="AssignedUserEmails"
-                        asp-items="Model.AvailableUsers"
-                        data-search-placeholder="@Ticket.SearchUsersInputText"
-                        data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
-                        class="form-control users-select"
-                        multiple="multiple">
-                </select>
-                <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
-            </div>
+            @if (Model.ExistingAttachments?.Any() == true)
+            {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row row-cols-5 g-4">
+                        @foreach (var attachment in Model.ExistingAttachments)
+                        {
+                        <div class="col">
+                            <div class="text-center">
+                                @{
+                                var iconUrl = TicketHelper.GetFileIcon(attachment.FileName);
+                                var isImage = attachment.ContentType.StartsWith("image/");
+                                var isPdf = attachment.ContentType == "application/pdf";
+                                var isTxt = attachment.ContentType == "text/plain";
+                                }
 
-            <input asp-for="ProjectId" type="hidden" />
+                                @if (isImage)
+                                {
+                                <div class="position-relative preview-hover">
+                                    <img src="@iconUrl"
+                                         alt="@attachment.FileName"
+                                         class="img-fluid mb-2 cursor-pointer"
+                                         style="max-width: 64px;"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#imageModal"
+                                         data-src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })" />
+                                    <div class="preview-indicator">
+                                        <i class="bi bi-eye"></i>
+                                    </div>
+                                </div>
+                                }
+                                else if (isPdf)
+                                {
+                                <div class="position-relative preview-hover">
+                                    <img src="@iconUrl"
+                                         alt="@attachment.FileName"
+                                         class="img-fluid mb-2 cursor-pointer"
+                                         style="max-width: 64px;"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#pdfModal-@attachment.FilePath.GetHashCode()" />
+                                    <div class="preview-indicator">
+                                        <i class="bi bi-eye"></i>
+                                    </div>
+                                </div>
+                                }
+                                else if (isTxt)
+                                {
+                                <div class="position-relative preview-hover">
+                                    <img src="@iconUrl"
+                                         alt="@attachment.FileName"
+                                         class="img-fluid mb-2 cursor-pointer"
+                                         style="max-width: 64px;"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#textModal-@attachment.FilePath.GetHashCode()" />
+                                    <div class="preview-indicator">
+                                        <i class="bi bi-eye"></i>
+                                    </div>
+                                </div>
+                                }
+                                else
+                                {
+                                <img src="@iconUrl"
+                                     alt="@attachment.FileName"
+                                     class="img-fluid mb-2"
+                                     style="max-width: 64px;" />
+                                }
+
+                                <div class="text-truncate mb-2" title="@attachment.FileName">
+                                    <small>@attachment.FileName</small>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2">
+                                    <a href="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })"
+                                       class="btn btn-sm btn-primary"
+                                       download>
+                                        <i class="bi bi-download"></i> @Ticket.DownloadAttachmentText
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger delete-attachment"
+                                            data-file-path="@attachment.FilePath">
+                                        <i class="bi bi-trash"></i> @Ticket.DeleteAttachmentText
+                                    </button>
+                                    <input type="hidden" asp-for="AttachmentsToDelete" value="" class="attachment-to-delete" />
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (isPdf)
+                        {
+                        <div class="modal fade" id="pdfModal-@attachment.FilePath.GetHashCode()" tabindex="-1">
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">@attachment.FileName</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body d-flex justify-content-center align-items-center p-0">
+                                        <iframe src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })"
+                                                style="width: 100%; height: 80vh; border: none;">
+                                        </iframe>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+
+                        @if (isTxt)
+                        {
+                        <div class="modal fade" id="textModal-@attachment.FilePath.GetHashCode()" tabindex="-1">
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">@attachment.FileName</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <pre class="text-wrap" style="max-height: 75vh; overflow-y: auto;"></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+                        }
+                    </div>
+                </div>
+            </div>
+            }
 
             <div class="form-buttons">
                 <button type="submit" class="form-button">
@@ -88,7 +229,23 @@ Layout = "_Layout";
     </div>
 </div>
 
+
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Image Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body d-flex justify-content-center align-items-center p-3">
+                <img id="modalImage" class="img-fluid" style="max-height: 80vh; object-fit: contain;" />
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
+    <script src="~/js/tickets/file-uploading.js"></script>
     <script src="~/js/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/tickets/select2-setup.js"></script>

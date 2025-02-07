@@ -7,64 +7,72 @@
     <div class="form-container">
         <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - "@Model.ProjectName"</h2>
         <hr />
-        <form asp-action="Create" asp-controller="Tickets" method="post"
+        <form asp-action="Create" asp-controller="Tickets" method="post" enctype="multipart/form-data"
               asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
             <input type="hidden" asp-for="ProjectId">
 
-            <div class="form-group mb-3">
+            <div class="mb-3">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
                 <input asp-for="Title" class="form-control form-input" placeholder="@Ticket.TicketTitlePlaceholderText" />
                 <span asp-validation-for="Title" class="form-error"></span>
             </div>
 
-            <div class="form-group mb-3">
+            <div class="mb-3">
                 <label asp-for="Description" class="form-label fw-bold">@Ticket.TicketDescriptionFormText</label>
                 <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" 
                           placeholder="@Ticket.TicketDescriptionPlaceholderText"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
-                <select asp-for="Status" class="form-control form-select">
-                    <option value="@Ticket.OpenText">@Ticket.OpenText</option>
-                    <option value="@Ticket.InProgressText">@Ticket.InProgressText</option>
-                    <option value="@Ticket.ClosedText">@Ticket.ClosedText</option>
-                </select>
-                <span asp-validation-for="Status" class="form-error"></span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
+                    <select asp-for="Status" class="form-control form-select">
+                        <option value="@Ticket.OpenText">@Ticket.OpenText</option>
+                        <option value="@Ticket.InProgressText">@Ticket.InProgressText</option>
+                        <option value="@Ticket.ClosedText">@Ticket.ClosedText</option>
+                    </select>
+                    <span asp-validation-for="Status" class="form-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
+                    <select asp-for="Priority" class="form-control form-select">
+                        <option value="@Ticket.LowText">@Ticket.LowText</option>
+                        <option value="@Ticket.MediumText">@Ticket.MediumText</option>
+                        <option value="@Ticket.HighText">@Ticket.HighText</option>
+                    </select>
+                    <span asp-validation-for="Priority" class="form-error"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
+                    <input asp-for="DueTo"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           type="date"
+                           class="form-control form-input"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DueTo" class="form-error"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
+                    <select asp-for="AssignedUserEmails"
+                            data-search-placeholder="@Ticket.SearchUsersInputText"
+                            data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                            class="form-select users-select"
+                            multiple="multiple"
+                            asp-items="@(new SelectList(Model.AvailableUsers, "Value", "Text"))">
+                    </select>
+                    <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+                </div>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="Priority" class="form-label fw-bold">@Ticket.TicketPriorityFormText</label>
-                <select asp-for="Priority" class="form-control form-select">
-                    <option value="@Ticket.LowText">@Ticket.LowText</option>
-                    <option value="@Ticket.MediumText">@Ticket.MediumText</option>
-                    <option value="@Ticket.HighText">@Ticket.HighText</option>
-                </select>
-                <span asp-validation-for="Priority" class="form-error"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
-                <input asp-for="DueTo"
-                       value="@DateTime.Now.ToString("yyyy-MM-dd")"
-                       type="date"
-                       class="form-control form-input"
-                       min="@DateTime.Now.ToString("yyyy-MM-dd")" />
-                <span asp-validation-for="DueTo" class="form-error"></span>
-            </div>
-            
-            <div class="form-group mb-3 user-select-container">
-                <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
-                <select asp-for="AssignedUserEmails"
-                        data-search-placeholder="@Ticket.SearchUsersInputText"
-                        data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
-                        class="form-select users-select"
-                        multiple="multiple"
-                        asp-items="@(new SelectList(Model.AvailableUsers, "Value", "Text"))">
-                </select>
-                <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+            <div class="mb-3">
+                <label asp-for="Attachments" class="form-label fw-bold">@Ticket.TicketAttachmentsFormTitle</label>
+                <input type="file" asp-for="Attachments" multiple class="form-control" accept=".pdf,.docx,.jpg,.jpeg,.png,.txt"/>
+                <span asp-validation-for="Attachments" class="form-error"></span>
             </div>
 
             <div class="form-buttons">

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -140,6 +141,14 @@ public class TicketsController : Controller
             DueTo = ticketDb.DueTo,
             ProjectName = projectName,
             AssignedUserEmails = (ticketDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
+            ExistingAttachments = ticketDb.Attachments?
+                .Select(a => new TicketAttachmentViewModel
+                {
+                    Id = a.Id,
+                    FileName = a.FileName!,
+                    FilePath = a.FilePath!,
+                    ContentType = a.ContentType!,
+                }).ToList(),
         };
 
         model.AvailableUsers = allUsers.Select(u => new SelectListItem
@@ -150,6 +159,21 @@ public class TicketsController : Controller
         }).ToList();
 
         return this.View(model);
+    }
+
+    [HttpGet("uploads/{fileName}")]
+    public IActionResult GetUploadedFile(string fileName)
+    {
+        var filePath = Path.Combine("Uploads", fileName);
+
+        if (!System.IO.File.Exists(filePath))
+        {
+            return this.NotFound();
+        }
+
+        var contentType = this.GetContentType(filePath);
+        var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+        return this.File(fileStream, contentType);
     }
 
     [HttpPost("{projectName}/tickets/create")]
@@ -217,7 +241,7 @@ public class TicketsController : Controller
         this.TempData["MessageText"] = Common.Ticket.CreationOfTicketSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
-        await this.ticketService.CreateTicketAsync(ticket);
+        await this.ticketService.CreateTicketAsync(ticket, viewModel.Attachments);
 
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, projectId });
     }
@@ -273,7 +297,10 @@ public class TicketsController : Controller
             }
         }
 
-        await this.ticketService.UpdateTicketAsync(ticket);
+        await this.ticketService.UpdateTicketAsync(
+            ticket,
+            viewModel.Attachments,
+            viewModel.AttachmentsToDelete);
 
         return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
     }
@@ -339,5 +366,16 @@ public class TicketsController : Controller
         await this.ticketService.PostACommentAsync(comment);
 
         return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
+    }
+
+    private string GetContentType(string path)
+    {
+        var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+        if (!provider.TryGetContentType(path, out var contentType))
+        {
+            contentType = "application/octet-stream";
+        }
+
+        return contentType;
     }
 }

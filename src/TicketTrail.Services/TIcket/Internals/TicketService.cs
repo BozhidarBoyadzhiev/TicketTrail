@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Services.TIcket.Contracts;
 
@@ -11,20 +15,69 @@ namespace TicketTrail.Services.TIcket.Internals;
 internal class TicketService : ITicketService
 {
     private readonly EntityContext dbContext;
+    private readonly IWebHostEnvironment environment;
+    private readonly IConfiguration configuration;
+    private readonly long maxFileSize;
+    private readonly string[] allowedExtensions;
+    private readonly string uploadDirectory;
 
-    public TicketService(EntityContext dbContext)
+    public TicketService(EntityContext dbContext, IWebHostEnvironment environment, IConfiguration configuration)
     {
         this.dbContext = dbContext;
+        this.environment = environment;
+        this.configuration = configuration;
+        this.maxFileSize = configuration.GetValue<long>("FileUpload:MaxFileSizeMB") * 1024 * 1024;
+        this.allowedExtensions = configuration.GetSection("FileUpload:AllowedExtensions").Get<string[]>()!;
+        this.uploadDirectory = Path.Combine(environment.ContentRootPath, "Uploads");
+        Directory.CreateDirectory(this.uploadDirectory);
     }
 
-    public async Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket)
+    public async Task<Ticket> CreateTicketAsync(Ticket ticket, List<IFormFile>? attachments)
     {
         this.dbContext.Tickets.Add(ticket);
         await this.dbContext.SaveChangesAsync();
+
+        if (attachments != null)
+        {
+            string safeTicketName = string.Concat(ticket.Title?.Split(Path.GetInvalidFileNameChars())!);
+            string ticketFolder = Path.Combine(this.uploadDirectory, $"{safeTicketName}-{ticket.Id}");
+            Directory.CreateDirectory(ticketFolder);
+
+            foreach (var file in attachments)
+            {
+                var extension = Path.GetExtension(file.FileName).ToLower();
+                if (!this.allowedExtensions.Contains(extension) || file.Length > this.maxFileSize)
+                {
+                    continue;
+                }
+
+                string uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                string filePath = Path.Combine(ticketFolder, uniqueFileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                var attachment = new TicketAttachment
+                {
+                    TicketId = ticket.Id,
+                    FileName = file.FileName,
+                    FilePath = Path.Combine($"{safeTicketName}-{ticket.Id}", uniqueFileName),
+                    ContentType = file.ContentType,
+                    FileSize = file.Length,
+                };
+
+                this.dbContext.TicketAttachments.Add(attachment);
+            }
+
+            await this.dbContext.SaveChangesAsync();
+        }
+
         return ticket;
     }
 
-    public async Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket)
+    public async Task<Ticket> UpdateTicketAsync(Ticket ticket, List<IFormFile>? attachments, List<string>? attachmentsToDelete)
     {
         var existingTicket = await this.dbContext.Tickets
             .FindAsync(ticket.Id);
@@ -34,6 +87,7 @@ internal class TicketService : ITicketService
             throw new Exception();
         }
 
+        // Update basic ticket information
         existingTicket.Title = ticket.Title;
         existingTicket.Description = ticket.Description;
         existingTicket.Status = ticket.Status!;
@@ -41,6 +95,62 @@ internal class TicketService : ITicketService
         existingTicket.DueTo = ticket.DueTo;
         existingTicket.UpdatedBy = ticket.UpdatedBy;
         existingTicket.UpdatedOn = ticket.UpdatedOn;
+
+        // Handle attachment deletions
+        if (attachmentsToDelete?.Any() == true)
+        {
+            foreach (var filePath in attachmentsToDelete)
+            {
+                var attachmentToDelete = existingTicket.Attachments
+                    .FirstOrDefault(a => a.FilePath == filePath);
+
+                if (attachmentToDelete != null)
+                {
+                    var physicalPath = Path.Combine(this.uploadDirectory, filePath);
+                    if (File.Exists(physicalPath))
+                    {
+                        File.Delete(physicalPath);
+                    }
+
+                    this.dbContext.TicketAttachments.Remove(attachmentToDelete);
+                }
+            }
+        }
+
+        if (attachments?.Any() == true)
+        {
+            string safeTicketName = string.Concat(existingTicket.Title?.Split(Path.GetInvalidFileNameChars())!);
+            string ticketFolder = Path.Combine(this.uploadDirectory, $"{safeTicketName}-{existingTicket.Id}");
+            Directory.CreateDirectory(ticketFolder);
+
+            foreach (var file in attachments)
+            {
+                var extension = Path.GetExtension(file.FileName).ToLower();
+                if (!this.allowedExtensions.Contains(extension) || file.Length > this.maxFileSize)
+                {
+                    continue;
+                }
+
+                string uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                string filePath = Path.Combine(ticketFolder, uniqueFileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                var attachment = new TicketAttachment
+                {
+                    TicketId = existingTicket.Id,
+                    FileName = file.FileName,
+                    FilePath = Path.Combine($"{safeTicketName}-{existingTicket.Id}", uniqueFileName),
+                    ContentType = file.ContentType,
+                    FileSize = file.Length,
+                };
+
+                this.dbContext.TicketAttachments.Add(attachment);
+            }
+        }
 
         await this.dbContext.SaveChangesAsync();
         return existingTicket;
@@ -71,6 +181,7 @@ internal class TicketService : ITicketService
         return await this.dbContext.Tickets
             .Include(t => t.Comments)
             .Include(t => t.AssignedUsers)
+            .Include(t => t.Attachments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 
@@ -79,5 +190,20 @@ internal class TicketService : ITicketService
         this.dbContext.Comments.Add(comment);
         await this.dbContext.SaveChangesAsync();
         return comment;
+    }
+
+    public async Task DeleteAttachmentsAsync(long ticketId)
+    {
+        var attachments = this.dbContext.TicketAttachments.Where(a => a.TicketId == ticketId).ToList();
+        foreach (var attachment in attachments)
+        {
+            if (File.Exists(attachment.FilePath))
+            {
+                File.Delete(attachment.FilePath);
+            }
+        }
+
+        this.dbContext.TicketAttachments.RemoveRange(attachments);
+        await this.dbContext.SaveChangesAsync();
     }
 }

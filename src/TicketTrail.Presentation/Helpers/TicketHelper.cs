@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using TicketTrail.Common;
 
 namespace TicketTrail.Presentation.Helpers;
@@ -21,4 +22,35 @@ public static class TicketHelper
     };
 
     public static TimeZoneInfo BulgarianTimeZone => TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+
+    public static string GetFileIcon(string fileName)
+    {
+        if (string.IsNullOrEmpty(fileName))
+        {
+            return "/images/file-types/file.png";
+        }
+
+        // Extract the file extension and normalize it
+        string extension = Path.GetExtension(fileName)?.TrimStart('.').ToLowerInvariant() ?? string.Empty;
+
+        // Map the extension to the corresponding icon
+        string iconPath = extension switch
+        {
+            "pdf" => "pdf.png",
+            "doc" or "docx" => "doc.png",
+            "xls" or "xlsx" => "xls.png",
+            "txt" => "txt.png",
+            "png" => "png.png",
+            "jpg" or "jpeg" => "jpg.png",
+            "gif" => "gif.png",
+            "zip" => "zip.png",
+            "rar" => "rar.png",
+            "mp3" => "mp3.png",
+            "mp4" => "mp4.png",
+            _ => "file.png",
+        };
+
+        // Return the full path to the icon
+        return $"/images/file-types/{iconPath}";
+    }
 }

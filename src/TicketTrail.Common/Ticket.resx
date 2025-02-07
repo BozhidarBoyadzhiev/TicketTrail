@@ -189,4 +189,22 @@
     <data name="NoUsersFoundSearchInputText" xml:space="preserve">
         <value>Няма намери потребители</value>
     </data>
+    <data name="TicketAttachmentsFormTitle" xml:space="preserve">
+        <value>Прикачи файлове</value>
+    </data>
+    <data name="AddNewAttachmentFormTitle" xml:space="preserve">
+        <value>Прикачи нов файл</value>
+    </data>
+    <data name="ExistingAttachmentsText" xml:space="preserve">
+        <value>Съществуващи файлове</value>
+    </data>
+    <data name="DownloadAttachmentText" xml:space="preserve">
+        <value>Изтегли</value>
+    </data>
+    <data name="DeleteAttachmentText" xml:space="preserve">
+        <value>Изтрий</value>
+    </data>
+    <data name="UndoDeleteAttachmentText" xml:space="preserve">
+        <value>Отмени изтриването</value>
+    </data>
 </root>

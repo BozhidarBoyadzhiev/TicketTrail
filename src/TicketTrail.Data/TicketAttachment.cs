@@ -8,10 +8,10 @@ public class TicketAttachment : AuditableEntity
 {
     public long TicketId { get; set; }
     public Ticket? Ticket { get; set; }
-
     public string? FileName { get; set; }
     public string? FilePath { get; set; }
     public string? ContentType { get; set; }
+    public long FileSize { get; set; }
 
     internal class Configuration : IEntityTypeConfiguration<TicketAttachment>
     {

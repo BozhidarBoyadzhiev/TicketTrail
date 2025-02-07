@@ -29,3 +29,42 @@
     border-bottom: 8px solid transparent;
     border-right: 10px solid var(--bs-light);
 }
+
+.preview-hover {
+    display: inline-block;
+}
+
+.preview-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 4px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    pointer-events: none;
+}
+
+.preview-hover:hover .preview-indicator {
+    opacity: 1;
+}
+
+.preview-hover:hover img {
+    opacity: 0.8;
+    transition: opacity 0.2s ease-in-out;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.modal-dialog {
+    transform: translate(0, -50px) !important;
+}
+
+.modal-content {
+    max-height: 90vh;
+}

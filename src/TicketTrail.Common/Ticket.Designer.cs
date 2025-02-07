@@ -60,6 +60,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Прикачи нов файл.
+        /// </summary>
+        public static string AddNewAttachmentFormTitle {
+            get {
+                return ResourceManager.GetString("AddNewAttachmentFormTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Добави задача.
         /// </summary>
         public static string AddTicketButtonText {
@@ -141,6 +150,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изтрий.
+        /// </summary>
+        public static string DeleteAttachmentText {
+            get {
+                return ResourceManager.GetString("DeleteAttachmentText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 	Изтрит коментар.
         /// </summary>
         public static string DeletedCommentText {
@@ -195,11 +213,29 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изтегли.
+        /// </summary>
+        public static string DownloadAttachmentText {
+            get {
+                return ResourceManager.GetString("DownloadAttachmentText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Срока на изпълнимост на задачата е задължително поле.
         /// </summary>
         public static string DueToRequiredErrorMessage {
             get {
                 return ResourceManager.GetString("DueToRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Съществуващи файлове.
+        /// </summary>
+        public static string ExistingAttachmentsText {
+            get {
+                return ResourceManager.GetString("ExistingAttachmentsText", resourceCulture);
             }
         }
         
@@ -344,6 +380,15 @@ namespace TicketTrail.Common {
         public static string StatusRequiredErrorMessage {
             get {
                 return ResourceManager.GetString("StatusRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Прикачи файлове.
+        /// </summary>
+        public static string TicketAttachmentsFormTitle {
+            get {
+                return ResourceManager.GetString("TicketAttachmentsFormTitle", resourceCulture);
             }
         }
         
@@ -551,6 +596,15 @@ namespace TicketTrail.Common {
         public static string TypeCommentPlaceholderText {
             get {
                 return ResourceManager.GetString("TypeCommentPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Отмени изтриването.
+        /// </summary>
+        public static string UndoDeleteAttachmentText {
+            get {
+                return ResourceManager.GetString("UndoDeleteAttachmentText", resourceCulture);
             }
         }
         
