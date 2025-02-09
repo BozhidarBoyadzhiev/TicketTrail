@@ -30,10 +30,8 @@ public static class TicketHelper
             return "/images/file-types/file.png";
         }
 
-        // Extract the file extension and normalize it
         string extension = Path.GetExtension(fileName)?.TrimStart('.').ToLowerInvariant() ?? string.Empty;
 
-        // Map the extension to the corresponding icon
         string iconPath = extension switch
         {
             "pdf" => "pdf.png",
@@ -50,7 +48,6 @@ public static class TicketHelper
             _ => "file.png",
         };
 
-        // Return the full path to the icon
         return $"/images/file-types/{iconPath}";
     }
 }

@@ -3,11 +3,12 @@
 @using Ticket = TicketTrail.Common.Ticket
 @model TicketViewModel
 @{
-Layout = "_Layout";
-var statusColors = TicketHelper.StatusColors;
-var priorityColors = TicketHelper.PriorityColors;
-var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
-var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
+    Layout = "_Layout";
+    var statusColors = TicketHelper.StatusColors;
+    var priorityColors = TicketHelper.PriorityColors;
+    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
+    ViewData["ShowDelete"] = false;
 }
 
 <div class="container py-5">
@@ -34,10 +35,11 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
             </a>
         </div>
     </div>
-
+    
+    
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card glassmorphism-effect border-0 mb-4">
+            <div class="card border-0 mb-4">
                 <div class="card-body">
                     <h3 class="card-title mb-4">
                         <i class="fas fa-stream me-2"></i>@Ticket.TicketReadPageActivityHeaderText
@@ -58,6 +60,28 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
                         </div>
                     </div>
 
+                    @if (Model.ExistingAttachments?.Any() == true)
+                    {
+                        <div class="timeline-item ps-4 border-start border-primary mt-4">
+                            <div class="card-header bg-light d-flex">
+                                <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
+                                <h5 id="edit-attachments" style="display: none;" class="mb-0 ms-auto">
+                                    <a asp-action="Update" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
+                                        @Ticket.UpdateFilesButtonText
+                                    </a>
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row row-cols-5 g-4">
+                                    @foreach (var attachment in Model.ExistingAttachments)
+                                    {
+                                        <partial name="_AttachmentItem" model="attachment" />
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
                     <div class="timeline-item ps-4 border-start border-primary mt-4">
                         <h5 class="mb-3">
                             <i class="fas fa-comments me-2"></i>@Ticket.TicketReadPageDiscussionTitle
@@ -219,14 +243,15 @@ var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognize
             },
             availableUsers: @Html.Raw(Json.Serialize(Model.AvailableUsers.Select(u => new { value = u.Value, text = u.Text })))
         };
+    
     </script>
-    <script src="~/js/ckeditor.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" defer></script>
-    <script src="~/js/tickets/select2-setup.js" defer></script>
-    <script src="~/js/confirm-delete.js" defer></script>
-    <script src="~/js/tooltip.js" defer></script>
-
-    <script src="~/js/tickets/setup-data.js" defer></script>
-    <script src="~/js/infinite-scroll.js" defer></script>
-    <script src="~/js/tickets/edit-mode.js" defer></script>
+    <script src="~/js/confirm-delete.js"></script>
+    <script src="~/js/tickets/preview-modal.js"></script>
+    <script src="~/js/ckeditor.js"></script>
+    <script src="~/js/tickets/setup-data.js"></script>
+    <script src="~/js/tooltip.js"></script>
+    <script src="~/js/infinite-scroll.js"></script>
+    <script src="~/js/tickets/edit-mode.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/tickets/select2-setup.js"></script>
 }

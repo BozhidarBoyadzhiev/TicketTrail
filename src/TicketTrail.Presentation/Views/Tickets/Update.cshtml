@@ -3,6 +3,7 @@
 @model TicketViewModel
 @{
     Layout = "_Layout";
+    ViewData["ShowDelete"] = true;
 }
 
 <div class="project-form col-lg-8 mx-auto">
@@ -17,6 +18,7 @@
               asp-route-ticketId="@Model.Id">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
             <input type="hidden" asp-for="ProjectId" />
+            <input type="hidden" asp-for="Page" value="Update"/>
 
             <div class="mb-3">
                 <label asp-for="Title" class="form-label fw-bold">@Ticket.TicketTitleFormText</label>
@@ -83,133 +85,19 @@
 
             @if (Model.ExistingAttachments?.Any() == true)
             {
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row row-cols-5 g-4">
-                        @foreach (var attachment in Model.ExistingAttachments)
-                        {
-                        <div class="col">
-                            <div class="text-center">
-                                @{
-                                var iconUrl = TicketHelper.GetFileIcon(attachment.FileName);
-                                var isImage = attachment.ContentType.StartsWith("image/");
-                                var isPdf = attachment.ContentType == "application/pdf";
-                                var isTxt = attachment.ContentType == "text/plain";
-                                }
-
-                                @if (isImage)
-                                {
-                                <div class="position-relative preview-hover">
-                                    <img src="@iconUrl"
-                                         alt="@attachment.FileName"
-                                         class="img-fluid mb-2 cursor-pointer"
-                                         style="max-width: 64px;"
-                                         data-bs-toggle="modal"
-                                         data-bs-target="#imageModal"
-                                         data-src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })" />
-                                    <div class="preview-indicator">
-                                        <i class="bi bi-eye"></i>
-                                    </div>
-                                </div>
-                                }
-                                else if (isPdf)
-                                {
-                                <div class="position-relative preview-hover">
-                                    <img src="@iconUrl"
-                                         alt="@attachment.FileName"
-                                         class="img-fluid mb-2 cursor-pointer"
-                                         style="max-width: 64px;"
-                                         data-bs-toggle="modal"
-                                         data-bs-target="#pdfModal-@attachment.FilePath.GetHashCode()" />
-                                    <div class="preview-indicator">
-                                        <i class="bi bi-eye"></i>
-                                    </div>
-                                </div>
-                                }
-                                else if (isTxt)
-                                {
-                                <div class="position-relative preview-hover">
-                                    <img src="@iconUrl"
-                                         alt="@attachment.FileName"
-                                         class="img-fluid mb-2 cursor-pointer"
-                                         style="max-width: 64px;"
-                                         data-bs-toggle="modal"
-                                         data-bs-target="#textModal-@attachment.FilePath.GetHashCode()" />
-                                    <div class="preview-indicator">
-                                        <i class="bi bi-eye"></i>
-                                    </div>
-                                </div>
-                                }
-                                else
-                                {
-                                <img src="@iconUrl"
-                                     alt="@attachment.FileName"
-                                     class="img-fluid mb-2"
-                                     style="max-width: 64px;" />
-                                }
-
-                                <div class="text-truncate mb-2" title="@attachment.FileName">
-                                    <small>@attachment.FileName</small>
-                                </div>
-
-                                <div class="d-flex flex-column gap-2">
-                                    <a href="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })"
-                                       class="btn btn-sm btn-primary"
-                                       download>
-                                        <i class="bi bi-download"></i> @Ticket.DownloadAttachmentText
-                                    </a>
-                                    <button type="button"
-                                            class="btn btn-sm btn-danger delete-attachment"
-                                            data-file-path="@attachment.FilePath">
-                                        <i class="bi bi-trash"></i> @Ticket.DeleteAttachmentText
-                                    </button>
-                                    <input type="hidden" asp-for="AttachmentsToDelete" value="" class="attachment-to-delete" />
-                                </div>
-                            </div>
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row row-cols-5 g-4">
+                            @foreach (var attachment in Model.ExistingAttachments)
+                            {
+                                <partial name="_AttachmentItem" model="attachment"  view-data="ViewData"/>
+                            }
                         </div>
-
-                        @if (isPdf)
-                        {
-                        <div class="modal fade" id="pdfModal-@attachment.FilePath.GetHashCode()" tabindex="-1">
-                            <div class="modal-dialog modal-lg modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">@attachment.FileName</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body d-flex justify-content-center align-items-center p-0">
-                                        <iframe src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = attachment.FilePath })"
-                                                style="width: 100%; height: 80vh; border: none;">
-                                        </iframe>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        }
-
-                        @if (isTxt)
-                        {
-                        <div class="modal fade" id="textModal-@attachment.FilePath.GetHashCode()" tabindex="-1">
-                            <div class="modal-dialog modal-lg modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">@attachment.FileName</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <pre class="text-wrap" style="max-height: 75vh; overflow-y: auto;"></pre>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        }
-                        }
                     </div>
                 </div>
-            </div>
             }
 
             <div class="form-buttons">
@@ -229,22 +117,8 @@
     </div>
 </div>
 
-
-<div class="modal fade" id="imageModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Image Preview</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body d-flex justify-content-center align-items-center p-3">
-                <img id="modalImage" class="img-fluid" style="max-height: 80vh; object-fit: contain;" />
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Scripts {
+    <script src="~/js/tickets/preview-modal.js"></script>
     <script src="~/js/tickets/file-uploading.js"></script>
     <script src="~/js/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>

@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -92,6 +93,15 @@ public class TicketsController : Controller
                 .Select(u => u.Email)
                 .ToList() ?? new List<string>()!)!,
             AvailableUsers = availableUsers,
+            ExistingAttachments = ticketDb.Attachments?
+                .Select(a => new TicketAttachmentViewModel
+                {
+                    Id = a.Id,
+                    FileName = a.FileName!,
+                    FilePath = a.FilePath!,
+                    ContentType = a.ContentType!,
+                }).ToList(),
+            Page = "Read",
         };
 
         return this.View(ticket);
@@ -149,6 +159,7 @@ public class TicketsController : Controller
                     FilePath = a.FilePath!,
                     ContentType = a.ContentType!,
                 }).ToList(),
+            Page = "Update",
         };
 
         model.AvailableUsers = allUsers.Select(u => new SelectListItem
@@ -238,8 +249,8 @@ public class TicketsController : Controller
                 },
             });
 
-        this.TempData["MessageText"] = Common.Ticket.CreationOfTicketSuccessMessage;
-        this.TempData["MessageVariant"] = "success";
+        this.TempData["TicketMessageText"] = Common.Ticket.CreationOfTicketSuccessMessage;
+        this.TempData["TicketMessageVariant"] = "success";
 
         await this.ticketService.CreateTicketAsync(ticket, viewModel.Attachments);
 
@@ -302,6 +313,13 @@ public class TicketsController : Controller
             viewModel.Attachments,
             viewModel.AttachmentsToDelete);
 
+        if (viewModel.Page == "Update")
+        {
+            this.TempData["TicketMessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
+            this.TempData["TicketMessageVariant"] = "success";
+            return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
+        }
+
         return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
     }
 
@@ -327,8 +345,8 @@ public class TicketsController : Controller
             ticket!.ProjectId.ToString(),
             new { ticket!.Title, ticket.Description, ticket.Status, ticket.Priority });
 
-        this.TempData["MessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
-        this.TempData["MessageVariant"] = "success";
+        this.TempData["TicketMessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
+        this.TempData["TicketMessageVariant"] = "success";
 
         await this.ticketService.DeleteTicketAsync(ticketId);
 

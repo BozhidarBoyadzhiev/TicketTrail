@@ -10,10 +10,10 @@
     <div class="card">
         <div class="card-body">
 
-            @if (TempData.ContainsKey("MessageText"))
+            @if (TempData.ContainsKey("TicketMessageText"))
             {
-                <span class="profile-alert d-block alert alert-@TempData["MessageVariant"]">
-                    @TempData["MessageText"]
+                <span class="profile-alert d-block alert alert-@TempData["TicketMessageVariant"]">
+                    @TempData["TicketMessageText"]
                 </span>
             }
 

@@ -9,6 +9,11 @@
       "SenderEmail": "email",
       "SenderPassword": "123"
   },
+    "FileUpload": {
+      "MaxFileSizeMB": {FileSize},
+      "AllowedExtensions": [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt"],
+      "UploadDirectory": {FolderName}
+    },
   "Logging": {
     "LogLevel": {
       "Default": "Information",

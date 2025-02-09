@@ -1,0 +1,98 @@
+﻿@using TicketTrail.Presentation.Helpers
+@model TicketAttachmentViewModel
+@{
+    var iconUrl = TicketHelper.GetFileIcon(Model.FileName);
+    var isImage = Model.ContentType.StartsWith("image/");
+    var isPdf = Model.ContentType == "application/pdf";
+    var isTxt = Model.ContentType == "text/plain";
+}
+
+<div class="col">
+    <div class="text-center">
+        @if (isImage)
+        {
+            <div class="position-relative preview-hover">
+                <img src="@iconUrl"
+                     alt="@Model.FileName"
+                     class="img-fluid mb-2 cursor-pointer"
+                     style="max-width: 64px;"
+                     data-bs-toggle="modal"
+                     data-bs-target="#imageModal"
+                     data-src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = Model.FilePath })" />
+                <div class="preview-indicator">
+                    <i class="bi bi-eye"></i>
+                </div>
+            </div>
+        }
+        else if (isPdf)
+        {
+            <div class="position-relative preview-hover">
+                <img src="@iconUrl"
+                     alt="@Model.FileName"
+                     class="img-fluid mb-2 cursor-pointer"
+                     style="max-width: 64px;"
+                     data-bs-toggle="modal"
+                     data-bs-target="#pdfModal-@Model.FilePath.GetHashCode()" />
+                <div class="preview-indicator">
+                    <i class="bi bi-eye"></i>
+                </div>
+            </div>
+        }
+        else if (isTxt)
+        {
+            <div class="position-relative preview-hover">
+                <img src="@iconUrl"
+                     alt="@Model.FileName"
+                     class="img-fluid mb-2 cursor-pointer"
+                     style="max-width: 64px;"
+                     data-bs-toggle="modal"
+                     data-bs-target="#textModal-@Model.FilePath.GetHashCode()" />
+                <div class="preview-indicator">
+                    <i class="bi bi-eye"></i>
+                </div>
+            </div>
+        }
+        else
+        {
+            <img src="@iconUrl"
+                 alt="@Model.FileName"
+                 class="img-fluid mb-2"
+                 style="max-width: 64px;" />
+        }
+
+        <div class="text-truncate mb-2" title="@Model.FileName">
+            <small>@Model.FileName</small>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+            <a href="@Url.Action("GetUploadedFile", "Tickets", new { fileName = Model.FilePath })"
+               class="btn btn-sm btn-primary"
+               download>
+                <i class="bi bi-download"></i> @Ticket.DownloadAttachmentText
+            </a>
+            @if ((bool)ViewData["ShowDelete"]!)
+            {
+                <button type="button"
+                        class="btn btn-sm btn-danger delete-attachment"
+                        data-file-path="@Model.FilePath">
+                    <i class="bi bi-trash"></i> @Ticket.DeleteAttachmentText
+                </button>
+                <input type="hidden" name="AttachmentsToDelete" value="" class="attachment-to-delete" />
+            }
+        </div>
+    </div>
+</div>
+
+@if (isPdf)
+{
+    <partial name="_PdfPreview"/>
+}
+@if (isTxt)
+{
+    <partial name="_TextPreview"/>
+}
+@if (isImage)
+{
+    <partial name="_ImagePreview"/>
+}
+

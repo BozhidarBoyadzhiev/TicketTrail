@@ -8,6 +8,7 @@
     const priorityBadge = document.querySelector('.ticket-priority-badge');
     const assignedUsersList = document.querySelector('.assigned-users-list');
     const editAssignedUsers = document.getElementById('edit-assigned-users');
+    const editAttachments = document.getElementById('edit-attachments');
 
     let originalValues = {
         title: titleEl?.innerText || '',
@@ -109,6 +110,8 @@
         titleEl.contentEditable = true;
         descriptionEl.contentEditable = true;
 
+        editAttachments.style.display = 'block';
+        
         titleEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
         descriptionEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
 
@@ -157,6 +160,8 @@
             select2Instance = null;
         }
 
+        editAttachments.style.display = 'none';
+
         titleEl.innerText = originalValues.title;
         descriptionEl.innerHTML = originalValues.description;
         statusBadge.innerText = originalValues.status;
@@ -200,6 +205,8 @@
         try {
             const formData = new FormData();
 
+            formData.append("Page", "Read")
+            
             if (!titleEl || !descriptionEl) {
                 throw new Error('Required form elements not found');
             }

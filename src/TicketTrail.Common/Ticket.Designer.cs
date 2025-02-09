@@ -625,5 +625,23 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("UpdatedTicketText", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to За редакция на файловете натиснете линка.
+        /// </summary>
+        public static string UpdateFilesButtonText {
+            get {
+                return ResourceManager.GetString("UpdateFilesButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно обновихте задачата.
+        /// </summary>
+        public static string UpdateOfTicketSuccessMessage {
+            get {
+                return ResourceManager.GetString("UpdateOfTicketSuccessMessage", resourceCulture);
+            }
+        }
     }
 }

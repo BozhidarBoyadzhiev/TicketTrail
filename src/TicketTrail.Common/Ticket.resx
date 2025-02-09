@@ -207,4 +207,10 @@
     <data name="UndoDeleteAttachmentText" xml:space="preserve">
         <value>Отмени изтриването</value>
     </data>
+    <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
+        <value>Успешно обновихте задачата</value>
+    </data>
+    <data name="UpdateFilesButtonText" xml:space="preserve">
+        <value>За редакция на файловете натиснете линка</value>
+    </data>
 </root>

@@ -53,6 +53,7 @@
             public List<string>? AttachmentsToDelete { get; set; }
             public string? Content { get; set; }
             public long? TicketId { get; set; }
+            public string? Page { get; set; }
             public ICollection<CommentViewModel> Comments { get; set; } = new HashSet<CommentViewModel>();
         }
     }
