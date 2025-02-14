@@ -15,6 +15,7 @@ public static class AuditLogExtensions
         { "Status", @Common.Ticket.StatusHeaderText },
         { "Priority", @Common.Ticket.PriorityHeaderText },
         { "Name", @Common.Project.NameHeaderTableText },
+        { "AssignedUsers", @Common.Ticket.AssignedUsersText },
     };
 
     public static List<ProjectUpdateInfoViewModel> ToProjectUpdateInfo(this IEnumerable<AuditLog> auditLogs)

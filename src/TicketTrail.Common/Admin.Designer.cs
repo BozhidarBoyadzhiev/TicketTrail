@@ -60,6 +60,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Откажи.
+        /// </summary>
+        public static string ButtonCancelMessage {
+            get {
+                return ResourceManager.GetString("ButtonCancelMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Да, изтрий го!.
+        /// </summary>
+        public static string ButtonConfirmationMessage {
+            get {
+                return ResourceManager.GetString("ButtonConfirmationMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Успешно създадохте проект.
         /// </summary>
         public static string CreationOfProjectSuccessMessage {
@@ -83,6 +101,15 @@ namespace TicketTrail.Common {
         public static string DeletionOfProjectSuccessMessage {
             get {
                 return ResourceManager.GetString("DeletionOfProjectSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сигурен ли си?.
+        /// </summary>
+        public static string TitleConfirmationMessage {
+            get {
+                return ResourceManager.GetString("TitleConfirmationMessage", resourceCulture);
             }
         }
         

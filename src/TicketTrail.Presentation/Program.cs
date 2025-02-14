@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -22,22 +23,34 @@ builder.Services
             options.AccessDeniedPath = "/access-denied";
         });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(DefaultPolicies.AdminPolicy, policyBuilder =>
+builder.Services.AddAuthorization(
+    options =>
     {
-        policyBuilder.RequireAuthenticatedUser();
-        policyBuilder.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme);
-        policyBuilder.RequireRole(DefaultRoles.Admin);
-    });
+        options.DefaultPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+            .Build();
 
-    options.AddPolicy(DefaultPolicies.UserPolicy, policyBuilder =>
-    {
-        policyBuilder.RequireAuthenticatedUser();
-        policyBuilder.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme);
-        policyBuilder.RequireRole(DefaultRoles.User);
+        options.AddPolicy(DefaultPolicies.AdminPolicy, policyBuilder =>
+        {
+            policyBuilder.RequireRole(DefaultRoles.Admin);
+        });
+
+        options.AddPolicy(DefaultPolicies.ProjectManagerPolicy, policyBuilder =>
+        {
+            policyBuilder.RequireRole(DefaultRoles.ProjectManager);
+        });
+
+        options.AddPolicy(DefaultPolicies.QaTesterPolicy, policyBuilder =>
+        {
+            policyBuilder.RequireRole(DefaultRoles.QaTester);
+        });
+
+        options.AddPolicy(DefaultPolicies.UserPolicy, policyBuilder =>
+        {
+            policyBuilder.RequireRole(DefaultRoles.User);
+        });
     });
-});
 
 builder.Services.AddHttpContextAccessor();
 

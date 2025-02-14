@@ -209,9 +209,12 @@
                                 @T.CancelButtonText
                             </button>
                         </div>
-                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
-                              asp-route-projectId="@Model.ProjectId" method="post"
-                              onsubmit="return confirmDelete('@Html.Raw(Admin.DeleteConfirmationMessage)')">
+                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post"
+                              onsubmit="return confirmDelete(
+                                  '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                              ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                              ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                              ,'@Html.Raw(Admin.ButtonCancelMessage)')">
                             <button type="submit" class="btn btn-outline-primary w-100">
                                 <i class="mdi mdi-delete me-2"></i>@Ticket.QuickActionsDeleteTicketButtonText
                             </button>

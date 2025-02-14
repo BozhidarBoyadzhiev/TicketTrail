@@ -55,6 +55,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>AuditLog.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="UserManagement.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>UserManagement.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -102,6 +106,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>AuditLog.resx</DependentUpon>
+      </Compile>
+      <Compile Update="UserManagement.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>UserManagement.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

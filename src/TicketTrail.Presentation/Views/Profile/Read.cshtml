@@ -1,0 +1,72 @@
+﻿@model IEnumerable<UsersTableViewModel>
+
+@{
+    Layout = "_Layout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        @if (TempData.ContainsKey("MessageText"))
+        {
+            <span class="profile-alert d-block alert alert-@TempData["MessageVariant"]">
+                @TempData["MessageText"]
+            </span>
+        }
+
+        <div class="d-flex justify-content-end align-items-center mb-4">
+            <a class="btn btn-primary" asp-action="Register" asp-controller="Authentication">
+                <i class="fas fa-plus me-2"></i>@UserManagement.AddUserButtonText
+            </a>
+        </div>
+        
+        <h2 class="text-center mb-4">@UserManagement.UserHeaderText</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>@UserManagement.EmailHeaderTableText</th>
+                        <th>@UserManagement.RoleHeaderTableText</th>
+                        <th>@UserManagement.CreatedAtHeaderTableText</th>
+                        <th>@UserManagement.LastLoginHeaderTableText</th>
+                        <th>@Project.ActionsHeaderTableText</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@user.Email</td>
+                        <td class="text-muted">@user.Role</td>
+                        <td class="text-muted font-weight-bold">@user.CreatedOn</td>
+                        <td class="text-muted font-weight-bold">@user.LastLogin</td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-action="Update" asp-route-userId="@user.Id"
+                                   class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+
+                                <form asp-action="Delete" asp-route-id="@user.Id" method="post"
+                                      onsubmit="return confirmDelete(
+                                          '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
+                                        <i class="mdi mdi-delete"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/tooltip.js" defer></script>
+<script src="~/js/confirm-delete.js" defer></script>

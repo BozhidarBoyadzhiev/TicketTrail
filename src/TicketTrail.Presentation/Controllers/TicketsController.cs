@@ -270,14 +270,6 @@ public class TicketsController : Controller
             return this.NotFound();
         }
 
-        ticket.Title = viewModel.Title;
-        ticket.Description = viewModel.Description ?? string.Empty;
-        ticket.Status = viewModel.Status!;
-        ticket.Priority = viewModel.Priority!;
-        ticket.DueTo = viewModel.DueTo ?? DateTime.MinValue;
-        ticket.UpdatedBy = email;
-        ticket.UpdatedOn = DateTime.UtcNow;
-
         var changes = await this.auditLogService.GetTicketAuditLog(
             ticketId,
             viewModel.Title!,
@@ -285,6 +277,14 @@ public class TicketsController : Controller
             viewModel.Status!,
             viewModel.Priority!,
             viewModel.AssignedUserEmails!);
+
+        ticket.Title = viewModel.Title;
+        ticket.Description = viewModel.Description ?? string.Empty;
+        ticket.Status = viewModel.Status!;
+        ticket.Priority = viewModel.Priority!;
+        ticket.DueTo = viewModel.DueTo ?? DateTime.MinValue;
+        ticket.UpdatedBy = email;
+        ticket.UpdatedOn = DateTime.UtcNow;
 
         var user = await this.userManager.GetUserAsync(this.User);
         var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);

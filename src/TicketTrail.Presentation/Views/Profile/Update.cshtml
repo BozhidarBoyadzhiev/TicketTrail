@@ -1,0 +1,64 @@
+﻿@model UserViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="project-form col-lg-8 mx-auto">
+    <div class="form-container">
+        <h2 class="form-header">@Profile.UpdateUserHeaderText</h2>
+        <hr />
+
+        <form asp-action="Update" asp-controller="Profile" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Email" class="form-label fw-bold">@Profile.EmailFormText</label>
+                <input asp-for="Email" class="form-control form-input" />
+                <span asp-validation-for="Email" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Role" class="form-label fw-bold">@T.RoleText</label>
+                <select asp-for="Role" class="form-control form-select">
+                    <option value="@T.AdminText">@T.AdminText</option>
+                    <option value="@T.ProjectManagerText">@T.ProjectManagerText</option>
+                    <option value="@T.QATesterText">@T.QATesterText</option>
+                    <option value="@T.DeveloperText">@T.DeveloperText</option>
+                </select>
+                <span asp-validation-for="Role" class="form-error"></span>
+            </div>
+
+            <div class="align-items-center mb-4">
+                <input asp-for="UpdatePassword" class="form-check-input me-2" id="UpdatePassword" style="margin-top: 0.1rem;"/>
+                <label asp-for="UpdatePassword" class="form-check-label">@Profile.UpdatePasswordCheckboxText</label>
+            </div>
+
+
+            <div id="passwordFields" style="display: none;">
+                <div class="form-group">
+                    <label asp-for="NewPassword" class="form-label fw-bold">@T.PasswordPlaceholderText</label>
+                    <input type="password" asp-for="NewPassword" class="form-control form-input"/>
+                    <span asp-validation-for="NewPassword" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmNewPassword" class="form-label fw-bold">@Profile.ConfirmPasswordFormText</label>
+                    <input type="password" asp-for="ConfirmNewPassword" class="form-control form-input"/>
+                    <span asp-validation-for="ConfirmNewPassword" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="form-button">@T.ApplyChangesButtonText</button>
+                <a asp-action="Read" asp-controller="Profile" class="cancel-button" style="text-decoration: none">
+                    @Project.ProjectCancelButtonText
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="js/show-update-password-fields.js"></script>
+}

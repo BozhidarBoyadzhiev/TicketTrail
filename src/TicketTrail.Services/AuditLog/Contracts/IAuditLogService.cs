@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using TicketTrail.Services.AuditLog.Contracts.Models;
 
@@ -11,5 +12,9 @@ public interface IAuditLogService
 
     public Task<object> GetProjectAuditLog(long projectId, string name, string description);
     public Task<object> GetTicketAuditLog(long ticketId, string newTitle, string newDescription, string newStatus, string newPriority, List<string> newAssignedUsers);
+    Task<Dictionary<string, object>> CreateUserUpdateAuditLogAsync(Guid userId, string newEmail, string newRole, bool updatePassword);
     public Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize);
+    Task<DateTime?> GetFirstActionTimestampAsync(string email, string action);
+    Task<DateTime?> GetLastActionTimestampAsync(string email, string action);
+    Task<Dictionary<string, object>> CreateUserDeleteAuditLogAsync(Guid userId);
 }

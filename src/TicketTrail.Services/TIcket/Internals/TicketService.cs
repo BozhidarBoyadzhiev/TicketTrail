@@ -72,6 +72,7 @@ internal class TicketService : ITicketService
         existingTicket.DueTo = ticket.DueTo;
         existingTicket.UpdatedBy = ticket.UpdatedBy;
         existingTicket.UpdatedOn = ticket.UpdatedOn;
+        existingTicket.AssignedUsers = ticket.AssignedUsers;
 
         if (attachmentsToDelete?.Any() == true)
         {

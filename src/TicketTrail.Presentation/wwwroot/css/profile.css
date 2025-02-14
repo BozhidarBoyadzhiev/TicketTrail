@@ -1,4 +1,8 @@
-﻿/* Profile Container */
+﻿.form-select{
+    color: black !important;
+}
+
+/* Profile Container */
 .profile .profile-container {
     background-color: #f8f7fc;
     border-radius: 10px;

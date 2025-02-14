@@ -60,6 +60,42 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Потвърди новата парола.
+        /// </summary>
+        public static string ConfirmPasswordFormText {
+            get {
+                return ResourceManager.GetString("ConfirmPasswordFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно изтрихте потребител.
+        /// </summary>
+        public static string DeleteUserSuccessMessage {
+            get {
+                return ResourceManager.GetString("DeleteUserSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Този имейл се използва вече.
+        /// </summary>
+        public static string EmailAlreadyInUseErrorMessage {
+            get {
+                return ResourceManager.GetString("EmailAlreadyInUseErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Имейл.
+        /// </summary>
+        public static string EmailFormText {
+            get {
+                return ResourceManager.GetString("EmailFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Имейлът не е намерен.
         /// </summary>
         public static string NoEmailFoundErrorMessage {
@@ -74,6 +110,33 @@ namespace TicketTrail.Common {
         public static string RoleIsNotRecognizedErrorMessage {
             get {
                 return ResourceManager.GetString("RoleIsNotRecognizedErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Промени паролата.
+        /// </summary>
+        public static string UpdatePasswordCheckboxText {
+            get {
+                return ResourceManager.GetString("UpdatePasswordCheckboxText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обнови потребител.
+        /// </summary>
+        public static string UpdateUserHeaderText {
+            get {
+                return ResourceManager.GetString("UpdateUserHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно обновихте потребителя.
+        /// </summary>
+        public static string UpdateUserSuccessMessage {
+            get {
+                return ResourceManager.GetString("UpdateUserSuccessMessage", resourceCulture);
             }
         }
         

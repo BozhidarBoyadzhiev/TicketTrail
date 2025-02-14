@@ -130,10 +130,7 @@
         <value>Върни се към началната страница</value>
     </data>
     <data name="AdminText" xml:space="preserve">
-        <value>Админ</value>
-    </data>
-    <data name="UserText" xml:space="preserve">
-        <value>Потребител</value>
+        <value>Admin</value>
     </data>
     <data name="ConfirmNewPasswordPlaceholderText" xml:space="preserve">
         <value>Потвърди новата парола</value>
@@ -173,5 +170,20 @@
     </data>
     <data name="CancelButtonText" xml:space="preserve">
         <value>Отмени</value>
+    </data>
+    <data name="RoleText" xml:space="preserve">
+        <value>Роля</value>
+    </data>
+    <data name="ProjectManagerText" xml:space="preserve">
+        <value>QaTester</value>
+    </data>
+    <data name="QATesterText" xml:space="preserve">
+        <value>ProjectManager</value>
+    </data>
+    <data name="DeveloperText" xml:space="preserve">
+        <value>Developer</value>
+    </data>
+    <data name="FailedErrorMessage" xml:space="preserve">
+        <value>Възникна проблем</value>
     </data>
 </root>

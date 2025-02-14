@@ -60,7 +60,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Админ.
+        ///   Looks up a localized string similar to Admin.
         /// </summary>
         public static string AdminText {
             get {
@@ -195,6 +195,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Developer.
+        /// </summary>
+        public static string DeveloperText {
+            get {
+                return ResourceManager.GetString("DeveloperText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Редактирай.
         /// </summary>
         public static string EditButtonText {
@@ -236,6 +245,15 @@ namespace TicketTrail.Common {
         public static string EmailPlaceholderText {
             get {
                 return ResourceManager.GetString("EmailPlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Възникна проблем.
+        /// </summary>
+        public static string FailedErrorMessage {
+            get {
+                return ResourceManager.GetString("FailedErrorMessage", resourceCulture);
             }
         }
         
@@ -420,6 +438,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to QaTester.
+        /// </summary>
+        public static string ProjectManagerText {
+            get {
+                return ResourceManager.GetString("ProjectManagerText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ProjectManager.
+        /// </summary>
+        public static string QATesterText {
+            get {
+                return ResourceManager.GetString("QATesterText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Покажи.
         /// </summary>
         public static string ReadButtonText {
@@ -501,6 +537,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Роля.
+        /// </summary>
+        public static string RoleText {
+            get {
+                return ResourceManager.GetString("RoleText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Изпрати заявка за промяна на парола.
         /// </summary>
         public static string SendResetRequestButtonText {
@@ -515,15 +560,6 @@ namespace TicketTrail.Common {
         public static string UserLockedOutErrorMessage {
             get {
                 return ResourceManager.GetString("UserLockedOutErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Потребител.
-        /// </summary>
-        public static string UserText {
-            get {
-                return ResourceManager.GetString("UserText", resourceCulture);
             }
         }
     }

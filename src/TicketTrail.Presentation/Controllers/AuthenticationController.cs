@@ -126,13 +126,13 @@ public class AuthenticationController : Controller
 
             if (result.Succeeded)
             {
-                await this.userManager.AddToRoleAsync(user, DefaultRoles.User);
+                await this.userManager.AddToRoleAsync(user, model.Role!);
                 var admin = await this.userManager.GetUserAsync(this.User);
 
                 var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
                 var actionName = this.ControllerContext.ActionDescriptor.ActionName;
                 await this.auditLogService.LogActionAsync(
-                    admin!.Email!,
+                    user.Email!,
                     actionName,
                     currentUrl,
                     user.Id.ToString(),

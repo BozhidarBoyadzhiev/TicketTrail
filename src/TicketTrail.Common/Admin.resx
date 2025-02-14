@@ -30,4 +30,13 @@
     <data name="UpdateOfProjectSuccessMessage" xml:space="preserve">
         <value>Успешно обновихте проект</value>
     </data>
+    <data name="TitleConfirmationMessage" xml:space="preserve">
+        <value>Сигурен ли си?</value>
+    </data>
+    <data name="ButtonConfirmationMessage" xml:space="preserve">
+        <value>Да, изтрий го!</value>
+    </data>
+    <data name="ButtonCancelMessage" xml:space="preserve">
+        <value>Откажи</value>
+    </data>
 </root>

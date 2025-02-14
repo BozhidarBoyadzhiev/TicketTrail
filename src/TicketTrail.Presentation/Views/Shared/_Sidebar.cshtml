@@ -1,22 +1,20 @@
 @using TicketTrail.Common
 @using System.Security.Claims
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
 @{
-    var email = User.FindFirst(ClaimTypes.Email)?.Value ?? @Profile.NoEmailFoundErrorMessage;
-    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
-    var roleToBulgarian =
-        role == "Admin" ? T.AdminText :
-        role == "User" ? T.UserText :
-        @Profile.RoleIsNotRecognizedErrorMessage;
+    var claimsHelper = new CommonHelper(User);
+    var email = claimsHelper.GetUserEmail();
+    var role = claimsHelper.GetUserRole();
 }
 
 <nav class="sidebar sidebar-offcanvas" id="sidebar">
     <ul class="nav">
         <li class="nav-item nav-profile">
-            <a asp-controller="Profile" asp-action="Profile" class="nav-link">
-                <div class="nav-profile-text d-flex flex-column text-center">
-                    <span class="font-weight-bold mb-2">@email</span>
-                    <span class="text-secondary text-small">Роля: @roleToBulgarian.ToLower()</span>
-                </div>
+            <a asp-controller="Profile" asp-action="Profile" class="nav-profile-text d-flex flex-column align-items-center justify-content-center text-center text-dark text-decoration-none">
+                <span class="fw-bold">@email</span>
+                <span class="text-secondary small lh-1">@T.RoleText: @role.ToLower()</span>
             </a>
         </li>
         <li class="nav-item">

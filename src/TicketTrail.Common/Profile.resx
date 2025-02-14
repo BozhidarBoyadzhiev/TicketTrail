@@ -27,4 +27,25 @@
     <data name="RoleIsNotRecognizedErrorMessage" xml:space="preserve">
         <value>Ролята не е разпозната</value>
     </data>
+    <data name="UpdateUserHeaderText" xml:space="preserve">
+        <value>Обнови потребител</value>
+    </data>
+    <data name="EmailFormText" xml:space="preserve">
+        <value>Имейл</value>
+    </data>
+    <data name="ConfirmPasswordFormText" xml:space="preserve">
+        <value>Потвърди новата парола</value>
+    </data>
+    <data name="EmailAlreadyInUseErrorMessage" xml:space="preserve">
+        <value>Този имейл се използва вече</value>
+    </data>
+    <data name="UpdateUserSuccessMessage" xml:space="preserve">
+        <value>Успешно обновихте потребителя</value>
+    </data>
+    <data name="UpdatePasswordCheckboxText" xml:space="preserve">
+        <value>Промени паролата</value>
+    </data>
+    <data name="DeleteUserSuccessMessage" xml:space="preserve">
+        <value>Успешно изтрихте потребител</value>
+    </data>
 </root>

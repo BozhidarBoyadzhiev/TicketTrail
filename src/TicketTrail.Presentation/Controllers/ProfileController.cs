@@ -1,4 +1,7 @@
-﻿using System.Security.Claims;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -126,5 +129,123 @@ public class ProfileController : Controller
         }
 
         return this.RedirectToAction(nameof(this.Profile));
+    }
+
+    [Authorize(Roles="Admin")]
+    [HttpGet("/manage-users")]
+    public async Task<IActionResult> Read()
+    {
+        var userDtos = await this.profileService.GetAllUsersWithDetailsAsync();
+
+        var viewModels = userDtos.Select(dto => new UsersTableViewModel
+        {
+            Id = dto.Id,
+            Email = dto.Email,
+            Role = string.Join(", ", dto.Role!),
+            CreatedOn = dto.CreatedOn?.ToString(T.DateFormat) ?? "---",
+            LastLogin = dto.LastLogin?.ToString(T.DateFormat) ?? "---",
+            IsActive = dto.LastLogin.HasValue,
+        });
+
+        return this.View(viewModels);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("/update-user")]
+    public async Task<IActionResult> Update(Guid userId)
+    {
+        var userDb = await this.userManager.FindByIdAsync(userId.ToString());
+        if (userDb == null)
+        {
+            return this.NotFound();
+        }
+
+        var role = (await this.userManager.GetRolesAsync(userDb)).FirstOrDefault();
+
+        var user = new UserViewModel
+        {
+            Id = userDb.Id,
+            Email = userDb.Email,
+            Role = role,
+            UpdatePassword = false,
+        };
+
+        return this.View(user);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("/update-user")]
+    public async Task<IActionResult> Update(UserViewModel model)
+    {
+        var user = await this.userManager.FindByIdAsync(model.Id.ToString());
+        if (user == null)
+        {
+            return this.NotFound();
+        }
+
+        var currentAdmin = await this.userManager.GetUserAsync(this.User);
+
+        var changes = await this.auditLogService.CreateUserUpdateAuditLogAsync(
+            model.Id,
+            model.Email ?? string.Empty,
+            model.Role ?? string.Empty,
+            model.UpdatePassword);
+
+        var result = await this.profileService.UpdateUserAsync(
+            model.Id,
+            model.Email!,
+            (model.UpdatePassword ? model.NewPassword : null)!,
+            model.Role!);
+
+        if (!result.Success)
+        {
+            this.ModelState.AddModelError(string.Empty, result.ErrorMessage);
+            return this.View(model);
+        }
+
+        await this.auditLogService.LogActionAsync(
+            currentAdmin!.Email!,
+            nameof(this.Update),
+            this.HttpContext.Request.Path,
+            model.Id.ToString(),
+            changes);
+
+        this.TempData["MessageText"] = TicketTrail.Common.Profile.UpdateUserSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+        return this.RedirectToAction(nameof(this.Read));
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("/delete-user")]
+    public async Task<IActionResult> Delete(UserViewModel model)
+    {
+        var user = await this.userManager.FindByIdAsync(model.Id.ToString());
+        if (user == null)
+        {
+            return this.NotFound();
+        }
+
+        var currentAdmin = await this.userManager.GetUserAsync(this.User);
+
+        var changes = await this.auditLogService.CreateUserDeleteAuditLogAsync(model.Id);
+
+        var result = await this.profileService.DeleteUserAsync(model.Id);
+
+        if (!result.Success)
+        {
+            this.ModelState.AddModelError(string.Empty, result.ErrorMessage);
+            return this.View(model);
+        }
+
+        await this.auditLogService.LogActionAsync(
+            currentAdmin!.Email!,
+            nameof(this.Delete),
+            this.HttpContext.Request.Path,
+            model.Id.ToString(),
+            changes);
+
+        this.TempData["MessageText"] = Common.Profile.DeleteUserSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+        return this.RedirectToAction(nameof(this.Read));
     }
 }

@@ -20,4 +20,7 @@ public class RegisterViewModel
         ErrorMessageResourceType = typeof(Common.T),
         ErrorMessageResourceName = "PasswordIsDifferentThanConfirmedErrorMessage")]
     public string? ConfirmPassword { get; set; }
+
+    [Required]
+    public string? Role { get; set; }
 }

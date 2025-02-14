@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.AuditLog.Internals;
 using TicketTrail.Services.Common;
