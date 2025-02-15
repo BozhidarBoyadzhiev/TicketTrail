@@ -59,6 +59,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>UserManagement.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Inbox.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Inbox.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -111,6 +115,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>UserManagement.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Inbox.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Inbox.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

@@ -110,7 +110,9 @@
         titleEl.contentEditable = true;
         descriptionEl.contentEditable = true;
 
-        editAttachments.style.display = 'block';
+        if (editAttachments) {
+            editAttachments.style.display = 'block';
+        }
         
         titleEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
         descriptionEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
@@ -160,7 +162,9 @@
             select2Instance = null;
         }
 
-        editAttachments.style.display = 'none';
+        if (editAttachments) {
+            editAttachments.style.display = 'none';
+        }
 
         titleEl.innerText = originalValues.title;
         descriptionEl.innerHTML = originalValues.description;

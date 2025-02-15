@@ -20,6 +20,7 @@ internal class ProjectService : IProjectService
     public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
     {
         return await this.dbContext.Projects
+            .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .ToListAsync();
@@ -48,6 +49,7 @@ internal class ProjectService : IProjectService
         existingProject.Description = project.Description;
         existingProject.UpdatedBy = project.UpdatedBy;
         existingProject.UpdatedOn = project.UpdatedOn;
+        existingProject.AssignedProjMaster = project.AssignedProjMaster;
 
         await this.dbContext.SaveChangesAsync();
         return existingProject;
@@ -56,6 +58,7 @@ internal class ProjectService : IProjectService
     public async Task<Data.Project> DeleteProjectAsync(long projectId)
     {
         var project = await this.dbContext.Projects
+            .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == projectId);
@@ -74,6 +77,7 @@ internal class ProjectService : IProjectService
     public async Task<Data.Project?> GetProjectByIdAsync(long ticketId)
     {
         return await this.dbContext.Projects
+            .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);

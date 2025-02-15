@@ -1,5 +1,4 @@
 ﻿$(document).ready(function() {
-    console.log("Select2 script loaded on Read page");
     $('.users-select').select2({
         theme: 'bootstrap-5',
         width: '100%',

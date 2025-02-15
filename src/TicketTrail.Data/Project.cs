@@ -8,6 +8,7 @@ public class Project : AuditableEntity
 {
     public required string? Name { get; set; }
     public string? Description { get; set; }
+    public ICollection<ApplicationUser> AssignedProjMaster { get; set; } = new HashSet<ApplicationUser>();
     public ICollection<Ticket> Tickets { get; set; } = new HashSet<Ticket>();
     internal class Configuration : IEntityTypeConfiguration<Project>
     {
@@ -24,6 +25,10 @@ public class Project : AuditableEntity
                 .WithOne(x => x.Project)
                 .HasForeignKey(x => x.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(x => x.AssignedProjMaster)
+                .WithMany(x => x.Projects)
+                .UsingEntity(j => j.ToTable("ProjectUsers"));
         }
     }
 }

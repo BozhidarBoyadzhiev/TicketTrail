@@ -122,6 +122,15 @@ internal class TicketService : ITicketService
         return ticket!;
     }
 
+    public async Task<List<Data.Ticket>> GetTicketsByAssignedUserAsync(string email)
+    {
+        return await this.dbContext.Tickets
+            .Include(t => t.AssignedUsers)
+            .Include(t => t.Project)
+            .Where(t => t.AssignedUsers.Any(u => u.Email == email))
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId)
     {
         return await this.dbContext.Tickets

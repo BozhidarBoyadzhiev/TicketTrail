@@ -65,7 +65,7 @@ public class AuditLogService : IAuditLogService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task<object> GetProjectAuditLog(long projectId, string newName, string newDescription)
+    public async Task<object> GetProjectAuditLog(long projectId, string newName, string newDescription, List<string> newAssignedUsers)
     {
         var existingProject = await this.projectService.GetProjectByIdAsync(projectId);
 
@@ -75,11 +75,13 @@ public class AuditLogService : IAuditLogService
             {
                 ["Name"] = existingProject?.Name ?? string.Empty,
                 ["Description"] = existingProject?.Description ?? string.Empty,
+                ["AssignedUsers"] = string.Join(", ", existingProject?.AssignedProjMaster.Select(u => u.Email) ?? null!),
             },
             ["After"] = new Dictionary<string, string>
             {
                 ["Name"] = newName,
                 ["Description"] = newDescription,
+                ["AssignedUsers"] = (newAssignedUsers != null ? string.Join(", ", newAssignedUsers) : string.Empty)!,
             },
         };
 

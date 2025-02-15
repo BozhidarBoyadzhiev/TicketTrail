@@ -22,6 +22,21 @@ namespace TicketTrail.Data.Migration
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ApplicationUserProject", b =>
+                {
+                    b.Property<Guid>("AssignedProjMasterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ProjectsId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AssignedProjMasterId", "ProjectsId");
+
+                    b.HasIndex("ProjectsId");
+
+                    b.ToTable("ProjectUsers", (string)null);
+                });
+
             modelBuilder.Entity("ApplicationUserTicket", b =>
                 {
                     b.Property<Guid>("AssignedUsersId")
@@ -442,6 +457,21 @@ namespace TicketTrail.Data.Migration
                     b.HasIndex("TicketId");
 
                     b.ToTable("TicketAttachments");
+                });
+
+            modelBuilder.Entity("ApplicationUserProject", b =>
+                {
+                    b.HasOne("TicketTrail.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedProjMasterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TicketTrail.Data.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ApplicationUserTicket", b =>

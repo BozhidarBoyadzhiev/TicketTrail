@@ -10,7 +10,7 @@ public interface IAuditLogService
     Task LogActionAsync(string userEmail, string actionType, string url, string targetedId, object? changes);
     public Task<List<Data.AuditLog>> GetAuditLogsAsync(long projectId);
 
-    public Task<object> GetProjectAuditLog(long projectId, string name, string description);
+    public Task<object> GetProjectAuditLog(long projectId, string name, string description, List<string> newAssignedUsers);
     public Task<object> GetTicketAuditLog(long ticketId, string newTitle, string newDescription, string newStatus, string newPriority, List<string> newAssignedUsers);
     Task<Dictionary<string, object>> CreateUserUpdateAuditLogAsync(Guid userId, string newEmail, string newRole, bool updatePassword);
     public Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize);

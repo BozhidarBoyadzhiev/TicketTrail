@@ -1,1 +1,12 @@
-﻿Access Denied
+﻿@{
+    Layout = "_AuthLayout";
+}
+
+<div class="container text-center">
+    <div class="card p-4 shadow">
+        <h1 class="text-danger">403</h1>
+        <h3>@T.AccessDeniedHeaderText</h3>
+        <p>@T.NoAccessText</p>
+        <a onclick="window.history.back()" class="btn btn-danger">@T.GoBackButton</a>
+    </div>
+</div>

@@ -51,8 +51,8 @@
 
             <div class="form-buttons">
                 <button type="submit" class="form-button">@T.ApplyChangesButtonText</button>
-                <a asp-action="Read" asp-controller="Profile" class="cancel-button" style="text-decoration: none">
-                    @Project.ProjectCancelButtonText
+                <a onclick="window.history.back()" class="cancel-button" style="text-decoration: none">
+                    @T.GoBackButton
                 </a>
             </div>
         </form>

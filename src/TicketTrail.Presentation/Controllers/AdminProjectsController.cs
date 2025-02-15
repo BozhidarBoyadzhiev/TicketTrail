@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
@@ -52,6 +54,13 @@ public class AdminProjectsController : Controller
             return this.NotFound();
         }
 
+        var users = await this.userManager.Users.ToListAsync();
+        var availableUsers = users.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+        }).ToList();
+
         var auditLogs = await this.auditLogService.GetAuditLogsAsync(projectId);
         var updates = auditLogs.ToProjectUpdateInfo();
 
@@ -72,14 +81,30 @@ public class AdminProjectsController : Controller
         projectViewModel.UpdatesPageSize = pageSize;
         projectViewModel.UpdatesTotalCount = totalUpdatesCount;
         projectViewModel.UpdatesTotalPages = totalPages;
+        projectViewModel.AssignedUserEmails = (projectDb.AssignedProjMaster?
+            .Select(u => u.Email)
+            .ToList() ?? new List<string>()!)!;
+        projectViewModel.AvailableUsers = availableUsers;
 
         return this.View(projectViewModel);
     }
 
     [HttpGet("/projects/create")]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return this.View(new ProjectsViewModel());
+        var users = await this.userManager.Users.ToListAsync();
+        var userSelectList = users.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+        }).ToList();
+
+        var project = new ProjectsViewModel()
+        {
+            AvailableUsers = userSelectList,
+        };
+
+        return this.View(project);
     }
 
     [HttpPost("/projects/create")]
@@ -100,6 +125,18 @@ public class AdminProjectsController : Controller
             CreatedBy = email,
             CreatedOn = DateTime.UtcNow,
         };
+
+        if (viewModel.AssignedUserEmails != null && viewModel.AssignedUserEmails.Any())
+        {
+            var assignedUsers = await this.userManager.Users
+                .Where(u => viewModel.AssignedUserEmails.Contains(u.Email!))
+                .ToListAsync();
+
+            foreach (var assignedUser in assignedUsers)
+            {
+                project.AssignedProjMaster.Add(assignedUser);
+            }
+        }
 
         this.TempData["MessageText"] = Admin.CreationOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";
@@ -124,13 +161,22 @@ public class AdminProjectsController : Controller
     public async Task<IActionResult> Update(int projectId)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
+        var allUsers = await this.userManager.Users.ToListAsync();
 
         var project = new ProjectsViewModel()
         {
             Id = (int)projectDb!.Id,
             Name = projectDb!.Name,
             Description = projectDb!.Description,
+            AssignedUserEmails = (projectDb.AssignedProjMaster?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
+
+        project.AvailableUsers = allUsers.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+            Selected = project.AssignedUserEmails.Contains(u.Email!),
+        }).ToList();
 
         return this.View(project);
     }
@@ -159,9 +205,8 @@ public class AdminProjectsController : Controller
         var changes = await this.auditLogService.GetProjectAuditLog(
             viewModel.Id,
             viewModel.Name!,
-            viewModel.Description!);
-
-        await this.projectService.UpdateProjectAsync(project);
+            viewModel.Description!,
+            viewModel.AssignedUserEmails!);
 
         var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
         var actionName = this.ControllerContext.ActionDescriptor.ActionName;
@@ -172,6 +217,19 @@ public class AdminProjectsController : Controller
             viewModel.Id.ToString(),
             changes);
 
+        var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
+        project.AssignedProjMaster.Clear();
+
+        foreach (var userEmail in selectedEmails)
+        {
+            var assignedUser = await this.userManager.FindByEmailAsync(userEmail);
+            if (assignedUser != null)
+            {
+                project.AssignedProjMaster.Add(assignedUser);
+            }
+        }
+
+        await this.projectService.UpdateProjectAsync(project);
         this.TempData["MessageText"] = Admin.UpdateOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 

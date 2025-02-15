@@ -186,4 +186,13 @@
     <data name="FailedErrorMessage" xml:space="preserve">
         <value>Възникна проблем</value>
     </data>
+    <data name="AccessDeniedHeaderText" xml:space="preserve">
+        <value>Достъпът е отказан</value>
+    </data>
+    <data name="NoAccessText" xml:space="preserve">
+        <value>Нямате разрешение за достъп до тази страница.</value>
+    </data>
+    <data name="GoBackButton" xml:space="preserve">
+        <value>Върни се назад</value>
+    </data>
 </root>

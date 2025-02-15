@@ -58,7 +58,7 @@ public static class AuditLogExtensions
                         if (changes.Before[key] != changes.After[key])
                         {
                             string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
-                            if (translatedKey == @Common.Project.ProjectDescriptionTitleText && url!.Contains("ticket"))
+                            if (translatedKey == @Common.Project.ProjectDescriptionTitleText && (url!.Contains("ticket") || url!.Contains("project")))
                             {
                                 changedParts.Add($"{translatedKey}: {changes.Before[key]} <span style='font-size:25px;'>&#8595;</span> {changes.After[key]}");
                             }

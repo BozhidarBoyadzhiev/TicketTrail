@@ -60,6 +60,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Достъпът е отказан.
+        /// </summary>
+        public static string AccessDeniedHeaderText {
+            get {
+                return ResourceManager.GetString("AccessDeniedHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Admin.
         /// </summary>
         public static string AdminText {
@@ -285,6 +294,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Върни се назад.
+        /// </summary>
+        public static string GoBackButton {
+            get {
+                return ResourceManager.GetString("GoBackButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Имейлът или паролата не съвпадат.
         /// </summary>
         public static string InvalidLoginErrorMessage {
@@ -353,6 +371,15 @@ namespace TicketTrail.Common {
         public static string NextPaginationText {
             get {
                 return ResourceManager.GetString("NextPaginationText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Нямате разрешение за достъп до тази страница..
+        /// </summary>
+        public static string NoAccessText {
+            get {
+                return ResourceManager.GetString("NoAccessText", resourceCulture);
             }
         }
         

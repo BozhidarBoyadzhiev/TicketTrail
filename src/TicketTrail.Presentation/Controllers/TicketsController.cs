@@ -41,6 +41,7 @@ public class TicketsController : Controller
         this.userManager = userManager;
     }
 
+    [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/tickets")]
     public async Task<IActionResult> Tickets(string projectName, long projectId)
     {
@@ -107,6 +108,7 @@ public class TicketsController : Controller
         return this.View(ticket);
     }
 
+    [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, long projectId)
     {
@@ -129,6 +131,7 @@ public class TicketsController : Controller
         return this.View(ticket);
     }
 
+    [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/tickets/update")]
     public async Task<IActionResult> Update(string projectName, long ticketId)
     {
@@ -188,6 +191,7 @@ public class TicketsController : Controller
     }
 
     [HttpPost("{projectName}/tickets/create")]
+    [Authorize(Roles="Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TicketViewModel viewModel, string projectName, int projectId)
     {
@@ -323,6 +327,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Read), new { projectName, ticketId });
     }
 
+    [Authorize(Roles="Admin")]
     [HttpPost("{projectName}/tickets/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(string projectName, long ticketId)

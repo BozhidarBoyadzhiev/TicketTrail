@@ -1,6 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
-@using TicketTrail.Presentation.Helpers
-@model TicketViewModel
+﻿@model TicketViewModel
 @{
     Layout = "_Layout";
     ViewData["ShowDelete"] = true;
@@ -104,13 +102,10 @@
                 <button type="submit" class="form-button">
                     @T.ApplyChangesButtonText
                 </button>
-                <a asp-action="Tickets"
-                   asp-controller="Tickets"
-                   asp-route-projectName="@Model.ProjectName"
-                   asp-route-projectId="@Model.ProjectId"
+                <a onclick="window.history.back()"
                    class="cancel-button"
                    style="text-decoration: none">
-                    @Project.ProjectCancelButtonText
+                    @T.GoBackButton
                 </a>
             </div>
         </form>

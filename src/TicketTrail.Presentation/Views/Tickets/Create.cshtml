@@ -79,10 +79,8 @@
                 <button type="submit" class="form-button">
                     @Ticket.TicketCreateButtonText
                 </button>
-                <a asp-action="Tickets" asp-controller="Tickets"
-                   asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId"
-                   class="cancel-button" style="text-decoration: none">
-                    @Ticket.TicketCancelButtonText
+                <a onclick="window.history.back()" class="cancel-button" style="text-decoration: none">
+                    @T.GoBackButton
                 </a>
             </div>
         </form>
