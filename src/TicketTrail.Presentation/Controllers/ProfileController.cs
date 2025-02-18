@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -13,7 +12,8 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
-using TicketTrail.Services.Profile.Contract;
+using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Profile.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 
@@ -133,9 +133,10 @@ public class ProfileController : Controller
 
     [Authorize(Roles="Admin")]
     [HttpGet("/manage-users")]
-    public async Task<IActionResult> Read()
+    public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {
         var userDtos = await this.profileService.GetAllUsersWithDetailsAsync();
+        var pagedResult = await this.profileService.GetPagedLogsAsync(paginationParams);
 
         var viewModels = userDtos.Select(dto => new UsersTableViewModel
         {
@@ -145,6 +146,9 @@ public class ProfileController : Controller
             CreatedOn = dto.CreatedOn?.ToString(T.DateFormat) ?? "---",
             LastLogin = dto.LastLogin?.ToString(T.DateFormat) ?? "---",
             IsActive = dto.LastLogin.HasValue,
+            CurrentPage = pagedResult.CurrentPage,
+            TotalPages = pagedResult.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
         });
 
         return this.View(viewModels);

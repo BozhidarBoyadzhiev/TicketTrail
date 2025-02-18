@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
-using TicketTrail.Services.AuditLog.Contracts.Models;
+using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.TIcket.Contracts;
 
@@ -20,17 +21,20 @@ public class AuditLogService : IAuditLogService
     private readonly IProjectService projectService;
     private readonly ITicketService ticketService;
     private readonly UserManager<ApplicationUser> userManager;
+    private readonly IPaginationService<Data.AuditLog> paginationService;
 
     public AuditLogService(
         EntityContext context,
         IProjectService projectService,
         ITicketService ticketService,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IPaginationService<Data.AuditLog> paginationService)
     {
         this.dbContext = context;
         this.projectService = projectService;
         this.ticketService = ticketService;
         this.userManager = userManager;
+        this.paginationService = paginationService;
     }
 
     public async Task LogActionAsync(
@@ -178,24 +182,12 @@ public class AuditLogService : IAuditLogService
             .ToListAsync();
     }
 
-    public async Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(int page, int pageSize)
+    public async Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(PaginationModel paginationParams)
     {
-        var query = this.dbContext.AuditLogs.OrderByDescending(l => l.Timestamp);
+        var query = this.dbContext.AuditLogs
+            .OrderByDescending(l => l.Timestamp);
 
-        var totalItems = await query.CountAsync();
-        var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-
-        var items = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-
-        return new PageResult<Data.AuditLog>
-        {
-            Items = items,
-            TotalItems = totalItems,
-            TotalPages = totalPages,
-        };
+        return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
     public async Task<DateTime?> GetFirstActionTimestampAsync(string email, string action)

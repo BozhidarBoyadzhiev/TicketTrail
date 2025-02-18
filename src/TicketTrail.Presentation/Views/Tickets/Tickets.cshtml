@@ -5,6 +5,13 @@
     var statusColors = TicketHelper.StatusColors;
     var priorityColors = TicketHelper.PriorityColors;
     var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = Model.CurrentPage,
+        TotalPages = Model.TotalPages,
+        ActionName = Model.ActionName,
+        RouteValues = Model.RouteValues,
+    };
 }
 <div class="container mt-5">
     <div class="card">
@@ -106,6 +113,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <partial name="_Pagination" model="paginationModel"/>
         </div>
     </div>
 

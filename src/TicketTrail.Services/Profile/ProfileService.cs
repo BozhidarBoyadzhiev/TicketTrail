@@ -8,8 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
-using TicketTrail.Services.Profile.Contract;
-using TicketTrail.Services.Profile.Contract.Models;
+using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Profile.Contracts;
+using TicketTrail.Services.Profile.Contracts.Models;
 
 namespace TicketTrail.Services.Profile;
 
@@ -18,18 +20,18 @@ public class ProfileService : IProfileService
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuditLogService auditLogService;
     private readonly EntityContext dbContext;
-    private readonly ILogger<ProfileService> logger;
+    private readonly IPaginationService<ApplicationUser> paginationService;
 
     public ProfileService(
         UserManager<ApplicationUser> userManager,
         IAuditLogService auditLogService,
         EntityContext dbContext,
-        ILogger<ProfileService> logger)
+        IPaginationService<ApplicationUser> paginationService)
     {
         this.userManager = userManager;
         this.auditLogService = auditLogService;
-        this.logger = logger;
         this.dbContext = dbContext;
+        this.paginationService = paginationService;
     }
 
     public async Task<(bool Success, IEnumerable<IdentityError> Errors)> UpdateEmailAsync(ClaimsPrincipal userPrincipal, string newEmail)
@@ -106,6 +108,13 @@ public class ProfileService : IProfileService
         }
 
         return userDtos;
+    }
+
+    public async Task<PageResult<ApplicationUser>> GetPagedLogsAsync(PaginationModel paginationParams)
+    {
+        var query = this.userManager.Users;
+
+        return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
     public async Task<DateTime?> GetUserCreationDateAsync(string email)

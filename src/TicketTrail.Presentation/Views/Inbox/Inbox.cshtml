@@ -4,6 +4,12 @@
     Layout = "_Layout";
     var statusColors = TicketHelper.StatusColors;
     var priorityColors = TicketHelper.PriorityColors;
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = Model.CurrentPage,
+        TotalPages = Model.TotalPages,
+        ActionName = Model.ActionName
+    };
 }
 
 <link rel="stylesheet" href="~/css/inbox.css">
@@ -134,6 +140,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <partial name="_Pagination" model="paginationModel"/>
         </div>
     </div>
 </div>

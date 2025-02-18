@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TicketTrail.Presentation.Models;
 
-public class UsersTableViewModel
+public class UsersTableViewModel : PaginationViewModel
 {
     public Guid Id { get; set; }
     public string? Email { get; set; }

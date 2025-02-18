@@ -4,6 +4,13 @@
 Layout = "_Layout";
 var statusColors = TicketHelper.StatusColors;
 var priorityColors = TicketHelper.PriorityColors;
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = Model.CurrentPage,
+        TotalPages = Model.TotalPages,
+        ActionName = Model.ActionName,
+        RouteValues = Model.RouteValues,
+    };
 }
 
 <div class="container mt-4">
@@ -58,52 +65,7 @@ var priorityColors = TicketHelper.PriorityColors;
                         </div>
 
                         <div class="card-footer bg-light">
-                            <nav aria-label="Timeline pagination">
-                                <ul class="pagination justify-content-center mb-0">
-                                    <li class="page-item @(Model.UpdatesPageNumber == 1 ? "disabled" : "")">
-                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = 1, pageSize = Model.UpdatesPageSize })" title="First">
-                                            <i class="fas fa-angle-double-left"></i>
-                                        </a>
-                                    </li>
-                                    <li class="page-item @(Model.UpdatesPageNumber == 1 ? "disabled" : "")">
-                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesPageNumber - 1, pageSize = Model.UpdatesPageSize })" title="Previous">
-                                            <i class="fas fa-angle-left"></i>
-                                        </a>
-                                    </li>
-                                    
-                                    @{
-                                    int startPage = Math.Max(1, Model.UpdatesPageNumber - 2);
-                                    int endPage = Math.Min(Model.UpdatesTotalPages, startPage + 4);
-                                    
-                                    for (int i = startPage; i <= endPage; i++)
-                                    {
-                                        if (i == Model.UpdatesPageNumber)
-                                        {
-                                            <li class="page-item active">
-                                                <span class="page-link">@i</span>
-                                            </li>
-                                        }
-                                        else
-                                        {
-                                            <li class="page-item">
-                                                <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = i, pageSize = Model.UpdatesPageSize })">@i</a>
-                                            </li>
-                                        }
-                                    }
-                                    }
-                                    
-                                    <li class="page-item @(Model.UpdatesPageNumber >= Model.UpdatesTotalPages ? "disabled" : "")">
-                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesPageNumber + 1, pageSize = Model.UpdatesPageSize })" title="Next">
-                                            <i class="fas fa-angle-right"></i>
-                                        </a>
-                                    </li>
-                                    <li class="page-item @(Model.UpdatesPageNumber >= Model.UpdatesTotalPages ? "disabled" : "")">
-                                        <a class="page-link" href="@Url.Action("Read", new { projectId = Model.Id, page = Model.UpdatesTotalPages, pageSize = Model.UpdatesPageSize })" title="Last">
-                                            <i class="fas fa-angle-double-right"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </nav>
+                            <partial name="_Pagination" model="paginationModel"/>
                         </div>
                     </div>
                 </div>

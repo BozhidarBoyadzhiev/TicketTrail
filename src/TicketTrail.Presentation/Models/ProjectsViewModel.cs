@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TicketTrail.Presentation.Models;
 
-public class ProjectsViewModel
+public class ProjectsViewModel : PaginationViewModel
 {
     public long Id { get; set; }
 
@@ -38,9 +38,4 @@ public class ProjectsViewModel
     public List<SelectListItem> AvailableUsers { get; set; } = new();
     public ICollection<TicketViewModel> Tickets { get; set; } = new HashSet<TicketViewModel>();
     public ICollection<ProjectUpdateInfoViewModel> Updates { get; set; } = new HashSet<ProjectUpdateInfoViewModel>();
-
-    public int UpdatesPageNumber { get; set; }
-    public int UpdatesPageSize { get; set; }
-    public int UpdatesTotalCount { get; set; }
-    public int UpdatesTotalPages { get; set; }
 }

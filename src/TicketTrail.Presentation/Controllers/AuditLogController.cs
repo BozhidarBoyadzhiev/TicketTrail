@@ -4,13 +4,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 
 namespace TicketTrail.Presentation.Controllers;
 
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class AuditLogController : Controller
 {
-    private const int PageSize = 10;
     private readonly IAuditLogService auditLogService;
 
     public AuditLogController(IAuditLogService auditLogService)
@@ -19,15 +19,15 @@ public class AuditLogController : Controller
     }
 
     [HttpGet("/audit-log")]
-    public async Task<IActionResult> Read(int page = 1)
+    public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {
-        var pagedResult = await this.auditLogService.GetPagedLogsAsync(page, PageSize);
+        var pagedResult = await this.auditLogService.GetPagedLogsAsync(paginationParams);
         var viewModel = new AuditLogViewModel
         {
             Logs = pagedResult.Items,
-            CurrentPage = page,
+            CurrentPage = pagedResult.CurrentPage,
             TotalPages = pagedResult.TotalPages,
-            TotalItems = pagedResult.TotalItems,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
         };
 
         return this.View(viewModel);

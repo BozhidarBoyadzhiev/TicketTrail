@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.TIcket.Contracts;
 
 namespace TicketTrail.Services.TIcket.Internals;
@@ -20,8 +22,13 @@ internal class TicketService : ITicketService
     private readonly long maxFileSize;
     private readonly string[] allowedExtensions;
     private readonly string uploadDirectory;
+    private readonly IPaginationService<Data.Ticket> paginationService;
 
-    public TicketService(EntityContext dbContext, IWebHostEnvironment environment, IConfiguration configuration)
+    public TicketService(
+        EntityContext dbContext,
+        IWebHostEnvironment environment,
+        IConfiguration configuration,
+        IPaginationService<Data.Ticket> paginationService)
     {
         this.dbContext = dbContext;
         this.environment = environment;
@@ -30,6 +37,7 @@ internal class TicketService : ITicketService
         this.allowedExtensions = configuration.GetSection("FileUpload:AllowedExtensions").Get<string[]>()!;
         this.uploadDirectory = Path.Combine(environment.ContentRootPath, "Uploads");
         Directory.CreateDirectory(this.uploadDirectory);
+        this.paginationService = paginationService;
     }
 
     public async Task<Ticket> CreateTicketAsync(Ticket ticket, List<IFormFile>? attachments)
@@ -122,13 +130,15 @@ internal class TicketService : ITicketService
         return ticket!;
     }
 
-    public async Task<List<Data.Ticket>> GetTicketsByAssignedUserAsync(string email)
+    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByAssignedUserAsync(PaginationModel paginationParams, string email)
     {
-        return await this.dbContext.Tickets
+        var query = this.dbContext.Tickets
             .Include(t => t.AssignedUsers)
             .Include(t => t.Project)
             .Where(t => t.AssignedUsers.Any(u => u.Email == email))
-            .ToListAsync();
+            .OrderByDescending(t => t.CreatedOn);
+
+        return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
     public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId)
@@ -153,6 +163,15 @@ internal class TicketService : ITicketService
         this.dbContext.Comments.Add(comment);
         await this.dbContext.SaveChangesAsync();
         return comment;
+    }
+
+    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, PaginationModel paginationParams)
+    {
+        var query = this.dbContext.Tickets
+            .Where(t => t.ProjectId == projectId)
+            .OrderByDescending(t => t.CreatedOn);
+
+        return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
     public async Task DeleteAttachmentsAsync(long ticketId)

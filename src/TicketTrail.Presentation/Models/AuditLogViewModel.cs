@@ -1,12 +1,10 @@
 ﻿using System.Collections.Generic;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Models.Pagination;
 
 namespace TicketTrail.Presentation.Models;
 
-public class AuditLogViewModel
+public class AuditLogViewModel : PaginationViewModel
 {
-    public IEnumerable<AuditLog>? Logs { get; set; }
-    public int CurrentPage { get; set; }
-    public int TotalPages { get; set; }
-    public int TotalItems { get; set; }
+    public IList<AuditLog>? Logs { get; set; }
 }

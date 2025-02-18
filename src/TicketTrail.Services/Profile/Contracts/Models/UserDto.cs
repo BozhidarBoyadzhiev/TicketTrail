@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace TicketTrail.Services.Profile.Contract.Models;
+namespace TicketTrail.Services.Profile.Contracts.Models;
 
 public class UserDto
 {

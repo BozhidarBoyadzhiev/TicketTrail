@@ -3,6 +3,12 @@
 @{
     Layout = "_Layout";
     var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = Model.CurrentPage,
+        TotalPages = Model.TotalPages,
+        ActionName = Model.ActionName
+    };
 }
 
 <div class="container mt-5">
@@ -72,27 +78,8 @@
                 </table>
             </div>
 
-            @if (Model.TotalPages > 1)
-            {
-                <nav aria-label="Page navigation" class="mt-4">
-                    <ul class="pagination justify-content-center">
-                        <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
-                            <a class="page-link" href="@Url.Action("Read", new { page = Model.CurrentPage - 1 })" tabindex="-1">@T.PreviousPaginationText</a>
-                        </li>
+            <partial name="_Pagination" model="paginationModel"/>
 
-                        @for (int i = 1; i <= Model.TotalPages; i++)
-                        {
-                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
-                                <a class="page-link" href="@Url.Action("Read", new { page = i })">@i</a>
-                            </li>
-                        }
-
-                        <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
-                            <a class="page-link" href="@Url.Action("Read", new { page = Model.CurrentPage + 1 })">@T.NextPaginationText</a>
-                        </li>
-                    </ul>
-                </nav>
-            }
         </div>
     </div>
 </div>

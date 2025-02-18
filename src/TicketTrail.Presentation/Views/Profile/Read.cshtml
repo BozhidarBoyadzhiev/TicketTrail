@@ -2,6 +2,12 @@
 
 @{
     Layout = "_Layout";
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = Model.First().CurrentPage,
+        TotalPages = Model.First().TotalPages,
+        ActionName = Model.First().ActionName,
+    };
 }
 
 <div class="card shadow-sm">
@@ -25,13 +31,13 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
-                    <tr class="text-center">
-                        <th>@UserManagement.EmailHeaderTableText</th>
-                        <th>@UserManagement.RoleHeaderTableText</th>
-                        <th>@UserManagement.CreatedAtHeaderTableText</th>
-                        <th>@UserManagement.LastLoginHeaderTableText</th>
-                        <th>@Project.ActionsHeaderTableText</th>
-                    </tr>
+                <tr class="text-center">
+                    <th>@UserManagement.EmailHeaderTableText</th>
+                    <th>@UserManagement.RoleHeaderTableText</th>
+                    <th>@UserManagement.CreatedAtHeaderTableText</th>
+                    <th>@UserManagement.LastLoginHeaderTableText</th>
+                    <th>@Project.ActionsHeaderTableText</th>
+                </tr>
                 </thead>
                 <tbody class="text-center">
                 @foreach (var user in Model)
@@ -65,6 +71,8 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="paginationModel"/>
     </div>
 </div>
 

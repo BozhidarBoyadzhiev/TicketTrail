@@ -15,6 +15,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.TIcket.Contracts;
 using Ticket = TicketTrail.Data.Ticket;
@@ -43,12 +44,30 @@ public class TicketsController : Controller
 
     [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/tickets")]
-    public async Task<IActionResult> Tickets(string projectName, long projectId)
+    public async Task<IActionResult> Tickets(
+        string projectName,
+        long projectId,
+        [FromQuery] PaginationModel paginationParams)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
+        if (projectDb == null)
+        {
+            return this.NotFound();
+        }
 
-        var ticketsDb = await this.ticketService.GetAllTicketsByProjectIdAsync(projectId);
-        var projectViewModel = projectDb!.ToViewModel(ticketsDb);
+        var pagedResult = await this.ticketService.GetPagedTicketsByProjectIdAsync(
+            projectId,
+            paginationParams);
+
+        var projectViewModel = projectDb.ToViewModel(pagedResult.Items!);
+        projectViewModel.CurrentPage = pagedResult.CurrentPage;
+        projectViewModel.TotalPages = pagedResult.TotalPages;
+        projectViewModel.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString();
+        projectViewModel.RouteValues = new Dictionary<string, string>
+        {
+            { "projectName", projectName },
+            { "projectId", projectId.ToString() },
+        };
 
         return this.View(projectViewModel);
     }

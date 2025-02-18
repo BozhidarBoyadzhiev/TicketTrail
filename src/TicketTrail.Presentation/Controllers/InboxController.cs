@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Common;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.TIcket.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -24,21 +25,22 @@ public class InboxController : Controller
     }
 
     [HttpGet("/inbox")]
-    public async Task<IActionResult> Inbox()
+    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams)
     {
         var email = this.User.FindFirstValue(ClaimTypes.Email);
-        var ticketsDb = await this.ticketService.GetTicketsByAssignedUserAsync(email!);
+        var ticketsDb = await this.ticketService.GetPagedTicketsByAssignedUserAsync(paginationParams, email!);
 
-        var tickets = ticketsDb.OrderBy(t => t.UpdatedOn).Select(t => new TicketViewModel
-        {
-            TicketId = t.Id,
-            TicketName = t.Title,
-            ProjectName = t.Project!.Name,
-            Priority = t.Priority,
-            Status = t.Status,
-            DueTo = t.DueTo,
-            UpdatedOn = t.UpdatedOn,
-        }).ToList();
+        var tickets = ticketsDb.Items!
+            .Select(t => new TicketViewModel
+            {
+                TicketId = t.Id,
+                TicketName = t.Title,
+                ProjectName = t.Project!.Name,
+                Priority = t.Priority,
+                Status = t.Status,
+                DueTo = t.DueTo,
+                UpdatedOn = t.UpdatedOn,
+            }).ToList();
 
         var priorityOrder = new Dictionary<string, int>
         {
@@ -56,9 +58,9 @@ public class InboxController : Controller
 
         var primaryTasks = tickets
             .Where(t => t.Status != Ticket.ClosedText)
-            .OrderBy(t => priorityOrder!.GetValueOrDefault(t.Priority, 0)) // 1. Priority (High first)
-            .ThenByDescending(t => statusOrder!.GetValueOrDefault(t.Status, 99)) // 2. Status (InProgress before Open)
-            .ThenByDescending(t => t.DueTo ?? DateTime.MaxValue) // 3. Due Date (soonest first)
+            .OrderBy(t => priorityOrder!.GetValueOrDefault(t.Priority, int.MaxValue))
+            .ThenBy(t => statusOrder!.GetValueOrDefault(t.Status, int.MaxValue))
+            .ThenByDescending(t => t.DueTo ?? DateTime.MaxValue)
             .Take(5)
             .ToList();
 
@@ -66,6 +68,9 @@ public class InboxController : Controller
         {
             PrimaryTasks = primaryTasks,
             AllTickets = tickets,
+            CurrentPage = ticketsDb.CurrentPage,
+            TotalPages = ticketsDb.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
         };
 
         return this.View(viewModel);

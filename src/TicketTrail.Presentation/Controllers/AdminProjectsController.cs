@@ -14,6 +14,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
 using Project = TicketTrail.Data.Project;
 
@@ -38,15 +39,19 @@ public class AdminProjectsController : Controller
     }
 
     [HttpGet("/projects")]
-    public async Task<IActionResult> Projects()
+    public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
     {
-        var projects = await this.projectService.GetAllProjectsAsync();
+        var pagedProjects = await this.projectService.GetPagedProjectsAsync(paginationParams);
 
-        return this.View(projects);
+        this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
+        this.ViewBag.TotalPages = pagedProjects.TotalPages;
+        this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString();
+
+        return this.View(pagedProjects.Items);
     }
 
     [HttpGet("/projects/view")]
-    public async Task<IActionResult> Read(int projectId, int page = 1, int pageSize = 5)
+    public async Task<IActionResult> Read(int projectId, [FromQuery] PaginationModel paginationParams)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
         if (projectDb == null)
@@ -61,30 +66,30 @@ public class AdminProjectsController : Controller
             Text = u.Email,
         }).ToList();
 
-        var auditLogs = await this.auditLogService.GetAuditLogsAsync(projectId);
-        var updates = auditLogs.ToProjectUpdateInfo();
+        var pagedAuditLogs = await this.auditLogService.GetPagedLogsAsync(paginationParams);
 
-        var totalUpdatesCount = updates.Count();
-        var totalPages = (int)Math.Ceiling((double)totalUpdatesCount / pageSize);
-        page = Math.Clamp(page, 1, totalPages == 0 ? 1 : totalPages);
-
-        var pagedUpdates = updates
-            .OrderByDescending(u => u.UpdatedOn)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToList();
+        var updates = pagedAuditLogs.Items!.ToProjectUpdateInfo();
 
         var projectViewModel = projectDb.ToViewModel(projectDb.Tickets);
-        projectViewModel.Updates = pagedUpdates;
 
-        projectViewModel.UpdatesPageNumber = page;
-        projectViewModel.UpdatesPageSize = pageSize;
-        projectViewModel.UpdatesTotalCount = totalUpdatesCount;
-        projectViewModel.UpdatesTotalPages = totalPages;
+        var paginationViewModel = new PaginationViewModel
+        {
+            CurrentPage = pagedAuditLogs.CurrentPage,
+            TotalPages = pagedAuditLogs.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
+            RouteValues = new Dictionary<string, string>
+            {
+                { "projectId", projectId.ToString() },
+            },
+        };
+
+        projectViewModel.Updates = updates;
         projectViewModel.AssignedUserEmails = (projectDb.AssignedProjMaster?
             .Select(u => u.Email)
             .ToList() ?? new List<string>()!)!;
         projectViewModel.AvailableUsers = availableUsers;
+
+        this.ViewBag.Pagination = paginationViewModel;
 
         return this.View(projectViewModel);
     }

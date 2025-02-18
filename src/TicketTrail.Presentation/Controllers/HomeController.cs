@@ -1,22 +1,8 @@
 using System.Diagnostics;
-using System.Security.Claims;
-using System.Text.Encodings.Web;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Tokens;
-using TicketTrail.Common;
-using TicketTrail.Data;
-using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
-using TicketTrail.Services.AuditLog.Contracts;
-using TicketTrail.Services.Common.Contracts;
-using TicketTrail.Services.Profile.Contract;
-using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 

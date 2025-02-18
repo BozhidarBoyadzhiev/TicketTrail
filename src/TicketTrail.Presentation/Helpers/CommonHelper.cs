@@ -14,6 +14,19 @@ public class CommonHelper
         this.user = user ?? throw new ArgumentNullException(nameof(user));
     }
 
+    public static (int StartPage, int EndPage) GetPaginationRange(int currentPage, int totalPages, int maxPagesToShow = 5)
+    {
+        int startPage = Math.Max(1, currentPage - (maxPagesToShow / 2));
+        int endPage = Math.Min(totalPages, startPage + maxPagesToShow - 1);
+
+        if (endPage - startPage + 1 < maxPagesToShow)
+        {
+            startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+        }
+
+        return (startPage, endPage);
+    }
+
     public string GetUserEmail()
     {
         return this.user.FindFirst(ClaimTypes.Email)?.Value ?? @Profile.NoEmailFoundErrorMessage;

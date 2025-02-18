@@ -1,7 +1,14 @@
-﻿@model IEnumerable<TicketTrail.Data.Project>
+﻿@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@model IEnumerable<TicketTrail.Data.Project>
 @{
     Layout = "_Layout";
     var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = ViewBag.CurrentPage,
+        TotalPages = ViewBag.TotalPages,
+        ActionName = ViewBag.ActionName,
+    };
 }
 
 <div class="card shadow-sm">
@@ -25,15 +32,15 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
-                    <tr class="text-center">
-                        <th>@Project.NameHeaderTableText</th>
-                        <th>@Project.TicketsHeaderTableText</th>
-                        <th>@Project.CreatedAtHeaderTableText</th>
-                        <th>@Project.CreatedByHeaderTableText</th>
-                        <th>@Project.UpdateOnByHeaderTableText</th>
-                        <th>@Project.UpdateByHeaderTableText</th>
-                        <th>@Project.ActionsHeaderTableText</th>
-                    </tr>
+                <tr class="text-center">
+                    <th>@Project.NameHeaderTableText</th>
+                    <th>@Project.TicketsHeaderTableText</th>
+                    <th>@Project.CreatedAtHeaderTableText</th>
+                    <th>@Project.CreatedByHeaderTableText</th>
+                    <th>@Project.UpdateOnByHeaderTableText</th>
+                    <th>@Project.UpdateByHeaderTableText</th>
+                    <th>@Project.ActionsHeaderTableText</th>
+                </tr>
                 </thead>
                 <tbody class="text-center">
                 @foreach (var project in Model)
@@ -99,6 +106,8 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="paginationModel"/>
     </div>
 </div>
 

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Services.Project.Internals;
@@ -11,10 +13,14 @@ namespace TicketTrail.Services.Project.Internals;
 internal class ProjectService : IProjectService
 {
     private readonly EntityContext dbContext;
+    private readonly IPaginationService<Data.Project> paginationService;
 
-    public ProjectService(EntityContext dbContext)
+    public ProjectService(
+        EntityContext dbContext,
+        IPaginationService<Data.Project> paginationService)
     {
         this.dbContext = dbContext;
+        this.paginationService = paginationService;
     }
 
     public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
@@ -81,5 +87,16 @@ internal class ProjectService : IProjectService
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
+    }
+
+    public async Task<PageResult<Data.Project>> GetPagedProjectsAsync(PaginationModel paginationParams)
+    {
+        var query = this.dbContext.Projects
+            .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.Comments)
+            .OrderByDescending(p => p.CreatedOn);
+
+        return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 }
