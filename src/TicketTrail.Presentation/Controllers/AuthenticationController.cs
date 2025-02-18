@@ -45,6 +45,12 @@ public class AuthenticationController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [HttpGet("not-found")]
+    public new IActionResult NotFound()
+    {
+        return this.View();
+    }
+
     [HttpGet("/login")]
     [AllowAnonymous]
     public IActionResult Login()

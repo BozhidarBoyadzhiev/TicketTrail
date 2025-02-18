@@ -21,48 +21,72 @@
     let editorInstance = null;
     let select2Instance = null;
 
+    function decodeHtmlEntities(text) {
+        const textArea = document.createElement('textarea');
+        textArea.innerHTML = text;
+        return textArea.value;
+    }
+
     function createStatusSelect(currentStatus) {
         const options = window.ticketData?.statusOptions || {
-            open: 'Open',
-            inProgress: 'In Progress',
-            closed: 'Closed'
+            open: 'Отворен',
+            inProgress: 'В процес',
+            closed: 'Затворен'
         };
 
+        // Decode each option value
+        const decodedOptions = {
+            open: decodeHtmlEntities(options.open),
+            inProgress: decodeHtmlEntities(options.inProgress),
+            closed: decodeHtmlEntities(options.closed)
+        };
+
+        const decodedCurrentStatus = decodeHtmlEntities(currentStatus).trim();
+
         return `
-            <select id="status-select" class="form-select form-select-sm">
-                <option value="${options.open}" ${currentStatus === options.open ? 'selected' : ''}>
-                    ${options.open}
-                </option>
-                <option value="${options.inProgress}" ${currentStatus === options.inProgress ? 'selected' : ''}>
-                    ${options.inProgress}
-                </option>
-                <option value="${options.closed}" ${currentStatus === options.closed ? 'selected' : ''}>
-                    ${options.closed}
-                </option>
-            </select>
-        `;
+    <select id="status-select" class="form-select form-select-sm">
+        <option value="${decodedOptions.open}" ${decodedCurrentStatus === decodedOptions.open ? 'selected' : ''}>
+            ${decodedOptions.open}
+        </option>
+        <option value="${decodedOptions.inProgress}" ${decodedCurrentStatus === decodedOptions.inProgress ? 'selected' : ''}>
+            ${decodedOptions.inProgress}
+        </option>
+        <option value="${decodedOptions.closed}" ${decodedCurrentStatus === decodedOptions.closed ? 'selected' : ''}>
+            ${decodedOptions.closed}
+        </option>
+    </select>
+    `;
     }
 
     function createPrioritySelect(currentPriority) {
         const options = window.ticketData?.priorityOptions || {
-            low: 'Low',
-            medium: 'Medium',
-            high: 'High'
+            low: 'Нисък',
+            medium: 'Среден',
+            high: 'Висок'
         };
 
+        // Decode each option value
+        const decodedOptions = {
+            low: decodeHtmlEntities(options.low),
+            medium: decodeHtmlEntities(options.medium),
+            high: decodeHtmlEntities(options.high)
+        };
+
+        const decodedCurrentPriority = decodeHtmlEntities(currentPriority).trim();
+
         return `
-            <select id="priority-select" class="form-select form-select-sm">
-                <option value="${options.low}" ${currentPriority === options.low ? 'selected' : ''}>
-                    ${options.low}
-                </option>
-                <option value="${options.medium}" ${currentPriority === options.medium ? 'selected' : ''}>
-                    ${options.medium}
-                </option>
-                <option value="${options.high}" ${currentPriority === options.high ? 'selected' : ''}>
-                    ${options.high}
-                </option>
-            </select>
-        `;
+    <select id="priority-select" class="form-select form-select-sm">
+        <option value="${decodedOptions.low}" ${decodedCurrentPriority === decodedOptions.low ? 'selected' : ''}>
+            ${decodedOptions.low}
+        </option>
+        <option value="${decodedOptions.medium}" ${decodedCurrentPriority === decodedOptions.medium ? 'selected' : ''}>
+            ${decodedOptions.medium}
+        </option>
+        <option value="${decodedOptions.high}" ${decodedCurrentPriority === decodedOptions.high ? 'selected' : ''}>
+            ${decodedOptions.high}
+        </option>
+    </select>
+    `;
     }
 
     function initializeSelect2() {
@@ -208,21 +232,36 @@
     function saveChanges() {
         try {
             const formData = new FormData();
+            formData.append("Page", "Read");
 
-            formData.append("Page", "Read")
-            
             if (!titleEl || !descriptionEl) {
                 throw new Error('Required form elements not found');
             }
 
             formData.append("Title", titleEl.innerText.trim());
             formData.append("Description", editorInstance ? editorInstance.getData() : descriptionEl.innerHTML);
-            formData.append("Status", document.getElementById('status-select')?.value || originalValues.status);
-            formData.append("Priority", document.getElementById('priority-select')?.value || originalValues.priority);
+
+            const statusSelect = document.getElementById('status-select');
+            if (statusSelect) {
+                formData.append("Status", statusSelect.value);
+            } else {
+                formData.append("Status", originalValues.status);
+            }
+
+            const prioritySelect = document.getElementById('priority-select');
+            if (prioritySelect) {
+                formData.append("Priority", prioritySelect.value);
+            } else {
+                formData.append("Priority", originalValues.priority);
+            }
 
             const selectedUsers = $('#assigned-users-select').val();
             if (selectedUsers) {
                 selectedUsers.forEach((user, index) => {
+                    formData.append(`AssignedUserEmails[${index}]`, user);
+                });
+            } else {
+                originalValues.assignedUsers.forEach((user, index) => {
                     formData.append(`AssignedUserEmails[${index}]`, user);
                 });
             }

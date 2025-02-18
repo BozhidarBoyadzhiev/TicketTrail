@@ -195,4 +195,10 @@
     <data name="GoBackButton" xml:space="preserve">
         <value>Върни се назад</value>
     </data>
+    <data name="PageNotFoundHeaderText" xml:space="preserve">
+        <value>Страницата не е намерена</value>
+    </data>
+    <data name="PageNotFoundText" xml:space="preserve">
+        <value>Тази страница, която посетихте не може да бъде намерена.</value>
+    </data>
 </root>

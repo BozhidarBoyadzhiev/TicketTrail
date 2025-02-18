@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -5,10 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using TicketTrail.Data;
 using TicketTrail.Presentation;
+using TicketTrail.Presentation.Middleware;
 using TicketTrail.Services;
 using TicketTrail.Services.Identity.Constants;
-using TicketTrail.Services.Profile;
-using TicketTrail.Services.Profile.Contract;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +57,14 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddData(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
 
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 builder.Services.AddMvc();
 
 var app = builder.Build();
@@ -70,17 +78,21 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
     app.UseHttpsRedirection();
 }
 
 app.UseStaticFiles();
 
+app.UseSession();
+
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<BreadcrumbMiddleware>();
+app.UseMiddleware<NotFoundMiddleware>();
 
 app.MapControllers();
 

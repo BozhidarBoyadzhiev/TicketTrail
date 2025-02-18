@@ -384,6 +384,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Страницата не е намерена.
+        /// </summary>
+        public static string PageNotFoundHeaderText {
+            get {
+                return ResourceManager.GetString("PageNotFoundHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Тази страница, която посетихте не може да бъде намерена..
+        /// </summary>
+        public static string PageNotFoundText {
+            get {
+                return ResourceManager.GetString("PageNotFoundText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Потвърдената парола не съвпада.
         /// </summary>
         public static string PasswordIsDifferentThanConfirmedErrorMessage {
