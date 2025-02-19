@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Notification.Contracts;
 using TicketTrail.Services.TIcket.Contracts;
 
 namespace TicketTrail.Services.TIcket.Internals;
@@ -23,12 +24,14 @@ internal class TicketService : ITicketService
     private readonly string[] allowedExtensions;
     private readonly string uploadDirectory;
     private readonly IPaginationService<Data.Ticket> paginationService;
+    private readonly INotificationService notificationService;
 
     public TicketService(
         EntityContext dbContext,
         IWebHostEnvironment environment,
         IConfiguration configuration,
-        IPaginationService<Data.Ticket> paginationService)
+        IPaginationService<Data.Ticket> paginationService,
+        INotificationService notificationService)
     {
         this.dbContext = dbContext;
         this.environment = environment;
@@ -38,12 +41,25 @@ internal class TicketService : ITicketService
         this.uploadDirectory = Path.Combine(environment.ContentRootPath, "Uploads");
         Directory.CreateDirectory(this.uploadDirectory);
         this.paginationService = paginationService;
+        this.notificationService = notificationService;
     }
 
     public async Task<Ticket> CreateTicketAsync(Ticket ticket, List<IFormFile>? attachments)
     {
         this.dbContext.Tickets.Add(ticket);
         await this.dbContext.SaveChangesAsync();
+
+        if (ticket.AssignedUsers?.Any() == true)
+        {
+            foreach (var user in ticket.AssignedUsers)
+            {
+                await this.notificationService.CreateTicketNotificationAsync(
+                    ticket.Id,
+                    NotificationType.NewTicketCreated,
+                    user.Id,
+                    ticket.CreatedBy!);
+            }
+        }
 
         if (attachments != null)
         {
@@ -66,12 +82,20 @@ internal class TicketService : ITicketService
 
     public async Task<Ticket> UpdateTicketAsync(Ticket ticket, List<IFormFile>? attachments, List<string>? attachmentsToDelete)
     {
-        var existingTicket = await this.dbContext.Tickets.FindAsync(ticket.Id);
+        var existingTicket = await this.dbContext.Tickets
+            .Include(t => t.AssignedUsers)
+            .FirstOrDefaultAsync(t => t.Id == ticket.Id);
 
         if (existingTicket == null)
         {
             throw new Exception();
         }
+
+        bool statusChanged = existingTicket.Status != ticket.Status;
+        bool priorityChanged = existingTicket.Priority != ticket.Priority;
+        var existingUserIds = existingTicket.AssignedUsers.Select(u => u.Id).ToHashSet();
+        var newUserIds = ticket.AssignedUsers.Select(u => u.Id).ToHashSet();
+        var newlyAssignedUsers = newUserIds.Except(existingUserIds).ToList();
 
         existingTicket.Title = ticket.Title;
         existingTicket.Description = ticket.Description;
@@ -81,6 +105,38 @@ internal class TicketService : ITicketService
         existingTicket.UpdatedBy = ticket.UpdatedBy;
         existingTicket.UpdatedOn = ticket.UpdatedOn;
         existingTicket.AssignedUsers = ticket.AssignedUsers;
+
+        if (statusChanged)
+        {
+            foreach (var user in existingTicket.AssignedUsers)
+            {
+                await this.notificationService.CreateTicketNotificationAsync(
+                    existingTicket.Id,
+                    NotificationType.TicketStatusChanged,
+                    user.Id,
+                    ticket.UpdatedBy!);
+            }
+        }
+
+        if (priorityChanged)
+        {
+            foreach (var user in existingTicket.AssignedUsers)
+            {
+                await this.notificationService.CreateTicketNotificationAsync(
+                    existingTicket.Id,
+                    NotificationType.TicketPriorityUpdated,
+                    user.Id,
+                    ticket.UpdatedBy!);
+            }
+        }
+
+        foreach (var userId in newlyAssignedUsers)
+        {
+            await this.notificationService.CreateTicketAssignmentNotificationAsync(
+                existingTicket.Id,
+                userId,
+                ticket.UpdatedBy!);
+        }
 
         if (attachmentsToDelete?.Any() == true)
         {
@@ -120,10 +176,26 @@ internal class TicketService : ITicketService
 
     public async Task<Data.Ticket> DeleteTicketAsync(long ticketId)
     {
+        await this.notificationService.DeleteNotificationsForEntityAsync(
+            NotificationType.TicketAssigned, ticketId);
+
         var ticket = await this.dbContext.Tickets
             .Include(p => p.Comments)
             .Include(t => t.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
+
+        if (ticket != null)
+        {
+            foreach (var user in ticket.AssignedUsers)
+            {
+                await this.notificationService.CreateTicketNotificationAsync(
+                    ticketId,
+                    NotificationType.TicketStatusChanged,
+                    user.Id,
+                    ticket.UpdatedBy ?? ticket.CreatedBy!,
+                    customMessage: "Ticket Deleted");
+            }
+        }
 
         this.dbContext.Tickets.Remove(ticket!);
         await this.dbContext.SaveChangesAsync();
@@ -162,6 +234,13 @@ internal class TicketService : ITicketService
     {
         this.dbContext.Comments.Add(comment);
         await this.dbContext.SaveChangesAsync();
+
+        await this.notificationService.CreateCommentNotificationAsync(
+            comment.TicketId,
+            comment.Id,
+            comment.CreatedBy!);
+
+        await this.ProcessMentionsInComment(comment);
         return comment;
     }
 
@@ -257,5 +336,32 @@ internal class TicketService : ITicketService
         };
 
         return attachment;
+    }
+
+    private async Task ProcessMentionsInComment(Data.Comment comment)
+    {
+        if (string.IsNullOrEmpty(comment.Content))
+        {
+            return;
+        }
+
+        var words = comment.Content.Split(' ');
+        foreach (var word in words)
+        {
+            if (word.StartsWith("@"))
+            {
+                var email = word.Substring(1);
+
+                var user = await this.dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
+                if (user != null)
+                {
+                    await this.notificationService.CreateMentionNotificationAsync(
+                        comment.TicketId,
+                        comment.Id,
+                        user.Id,
+                        comment.CreatedBy!);
+                }
+            }
+        }
     }
 }

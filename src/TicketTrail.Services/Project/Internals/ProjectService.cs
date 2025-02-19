@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Notification.Contracts;
 using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Services.Project.Internals;
@@ -14,13 +15,16 @@ internal class ProjectService : IProjectService
 {
     private readonly EntityContext dbContext;
     private readonly IPaginationService<Data.Project> paginationService;
+    private readonly INotificationService notificationService;
 
     public ProjectService(
         EntityContext dbContext,
-        IPaginationService<Data.Project> paginationService)
+        IPaginationService<Data.Project> paginationService,
+        INotificationService notificationService)
     {
         this.dbContext = dbContext;
         this.paginationService = paginationService;
+        this.notificationService = notificationService;
     }
 
     public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
@@ -38,24 +42,67 @@ internal class ProjectService : IProjectService
 
         this.dbContext.Projects.Add(project);
         await this.dbContext.SaveChangesAsync();
+
+        await this.notificationService.CreateProjectNotificationAsync(
+                project.Id,
+                NotificationType.NewProjectCreated,
+                (Guid)project.AssignedProjMaster.FirstOrDefault()?.Id!,
+                project.CreatedBy!);
+
         return project;
     }
 
     public async Task<Data.Project> UpdateProjectAsync(Data.Project project)
     {
         var existingProject = await this.dbContext.Projects
-            .FindAsync(project.Id);
+            .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.AssignedUsers)
+            .FirstOrDefaultAsync(p => p.Id == project.Id);
 
         if (existingProject == null)
         {
             throw new Exception();
         }
 
+        var existingProjMaster = existingProject.AssignedProjMaster?.FirstOrDefault()?.Id;
+        var newProjMaster = project.AssignedProjMaster?.FirstOrDefault()?.Id;
+
+        bool projectMasterChanged = existingProjMaster != newProjMaster;
+
+        if (projectMasterChanged && newProjMaster.HasValue)
+        {
+            await this.notificationService.CreateProjectNotificationAsync(
+                projectId: project.Id,
+                type: NotificationType.RoleAssignmentChanged,
+                userId: newProjMaster.Value,
+                createdBy: project.UpdatedBy!);
+        }
+
+        bool significantUpdate = existingProject.Name != project.Name ||
+                                 existingProject.Description != project.Description;
+
+        if (significantUpdate)
+        {
+            var assignedUsers = existingProject.Tickets
+                .SelectMany(t => t.AssignedUsers)
+                .DistinctBy(u => u.Id);
+
+            foreach (var user in assignedUsers)
+            {
+                await this.notificationService.CreateProjectNotificationAsync(
+                    projectId: project.Id,
+                    type: NotificationType.ProjectUpdated,
+                    userId: user.Id,
+                    createdBy: project.UpdatedBy!);
+            }
+        }
+
         existingProject.Name = project.Name;
         existingProject.Description = project.Description;
         existingProject.UpdatedBy = project.UpdatedBy;
         existingProject.UpdatedOn = project.UpdatedOn;
-        existingProject.AssignedProjMaster = project.AssignedProjMaster;
+        existingProject.AssignedProjMaster = project.AssignedProjMaster!;
 
         await this.dbContext.SaveChangesAsync();
         return existingProject;
@@ -66,14 +113,53 @@ internal class ProjectService : IProjectService
         var project = await this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
-            .ThenInclude(t => t.Comments)
+            .ThenInclude(t => t.AssignedUsers).Include(project => project.Tickets)
+            .ThenInclude(ticket => ticket.Comments)
             .FirstOrDefaultAsync(p => p.Id == projectId);
+
+        if (project != null)
+        {
+            var allUsers = new HashSet<ApplicationUser>();
+
+            if (project.AssignedProjMaster?.Any() == true)
+            {
+                foreach (var master in project.AssignedProjMaster)
+                {
+                    allUsers.Add(master);
+                }
+            }
+
+            foreach (var ticket in project.Tickets)
+            {
+                foreach (var user in ticket.AssignedUsers)
+                {
+                    allUsers.Add(user);
+                }
+            }
+
+            foreach (var user in allUsers)
+            {
+                await this.notificationService.CreateProjectNotificationAsync(
+                    projectId,
+                    NotificationType.ProjectUpdated,
+                    user.Id,
+                    project.UpdatedBy ?? project.CreatedBy!);
+            }
+        }
 
         foreach (var ticket in project!.Tickets.ToList())
         {
+            await this.notificationService.DeleteNotificationsForEntityAsync(
+                NotificationType.TicketAssigned, ticket.Id);
+
             this.dbContext.Comments.RemoveRange(ticket.Comments);
             this.dbContext.Tickets.Remove(ticket);
         }
+
+        await this.notificationService.DeleteNotificationsForEntityAsync(
+            NotificationType.NewProjectCreated, projectId);
+        await this.notificationService.DeleteNotificationsForEntityAsync(
+            NotificationType.ProjectUpdated, projectId);
 
         this.dbContext.Projects.Remove(project);
         await this.dbContext.SaveChangesAsync();

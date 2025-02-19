@@ -90,11 +90,12 @@
                                 </a>
 
                                 <form asp-action="Delete" asp-route-projectId="@project.Id" method="post"
-                                      onsubmit="return confirmDelete(
-                                          '@Html.Raw(Admin.DeleteConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.TitleConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
+                                      onsubmit="return confirmDelete(event,
+                                          '@Html.Raw(Admin.DeleteConfirmationMessage)',
+                                          '@Html.Raw(Admin.TitleConfirmationMessage)',
+                                          '@Html.Raw(Admin.ButtonConfirmationMessage)',
+                                          '@Html.Raw(Admin.ButtonCancelMessage)')"
+                                      style="display: inline;">
                                     <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
                                         <i class="mdi mdi-delete"></i>
                                     </button>

@@ -60,20 +60,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Съобщения.
+        ///   Looks up a localized string similar to Маркирай като прочетени.
         /// </summary>
-        public static string MessagesDropdownHeaderText {
+        public static string MarkAllAsReadText {
             get {
-                return ResourceManager.GetString("MessagesDropdownHeaderText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} нови съобщения.
-        /// </summary>
-        public static string MessagesDropdownNewMessagesText {
-            get {
-                return ResourceManager.GetString("MessagesDropdownNewMessagesText", resourceCulture);
+                return ResourceManager.GetString("MarkAllAsReadText", resourceCulture);
             }
         }
         
@@ -87,11 +78,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Виж всички известия.
+        ///   Looks up a localized string similar to Известия.
         /// </summary>
-        public static string NotificationsDropdownSeeAllNotificationText {
+        public static string NotificationsHeaderText {
             get {
-                return ResourceManager.GetString("NotificationsDropdownSeeAllNotificationText", resourceCulture);
+                return ResourceManager.GetString("NotificationsHeaderText", resourceCulture);
             }
         }
         

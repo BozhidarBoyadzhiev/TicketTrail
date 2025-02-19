@@ -42,52 +42,26 @@
                 </div>
             </li>
             <li class="nav-item dropdown">
-                <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#" data-bs-toggle="dropdown">
-                    <i class="mdi mdi-bell-outline"></i>
-                    <span class="count-symbol bg-danger"></span>
+                <a class="nav-link count-indicator dropdown-toggle position-relative" id="notificationDropdown" href="#" data-bs-toggle="dropdown">
+                    <i class="mdi mdi-bell-outline fs-4"></i>
+                    <span id="notificationCount"
+                          class="position-absolute top-0 start-100 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center"
+                          style="transform: translate(-50%, 50%); width: 20px; height: 20px; font-size: 0.75rem; display: none;">
+                        0
+                    </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
-                    <h6 class="p-3 mb-0">@Navbar.NotificationDropdownHeaderText</h6>
+                    <h6 class="p-3 mb-0">@Navbar.NotificationsHeaderText</h6>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item preview-item">
-                        <div class="preview-thumbnail">
-                            <div class="preview-icon bg-success">
-                                <i class="mdi mdi-calendar"></i>
-                            </div>
-                        </div>
-                        <div class="preview-item-content d-flex align-items-start flex-column justify-content-center">
-                            <h6 class="preview-subject font-weight-normal mb-1">Event today</h6>
-                            <p class="text-gray ellipsis mb-0"> Just a reminder that you have an event today </p>
-                        </div>
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item preview-item">
-                        <div class="preview-thumbnail">
-                            <div class="preview-icon bg-warning">
-                                <i class="mdi mdi-cog"></i>
-                            </div>
-                        </div>
-                        <div class="preview-item-content d-flex align-items-start flex-column justify-content-center">
-                            <h6 class="preview-subject font-weight-normal mb-1">Settings</h6>
-                            <p class="text-gray ellipsis mb-0"> Update dashboard </p>
-                        </div>
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item preview-item">
-                        <div class="preview-thumbnail">
-                            <div class="preview-icon bg-info">
-                                <i class="mdi mdi-link-variant"></i>
-                            </div>
-                        </div>
-                        <div class="preview-item-content d-flex align-items-start flex-column justify-content-center">
-                            <h6 class="preview-subject font-weight-normal mb-1">Launch Admin</h6>
-                            <p class="text-gray ellipsis mb-0"> New admin wow! </p>
-                        </div>
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <h6 class="p-3 mb-0 text-center">@Navbar.NotificationsDropdownSeeAllNotificationText</h6>
+                    <div id="notificationsContainer">
+                        <!-- Notifications will be loaded dynamically -->
+                    </div>
+                    <h6 class="p-3 mb-0 text-center">
+                        <a href="#" onclick="markAllAsRead()" style="text-decoration: none;">@Navbar.MarkAllAsReadText</a>
+                    </h6>
                 </div>
             </li>
+
             <li class="nav-item nav-logout d-none d-lg-block">
                 <form id="logoutForm" asp-action="Logout" asp-controller="Authentication" method="post">
                     <a class="dropdown-item" href="#" onclick="document.getElementById('logoutForm').submit();">

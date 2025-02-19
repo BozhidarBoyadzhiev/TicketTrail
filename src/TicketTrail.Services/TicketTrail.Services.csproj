@@ -21,8 +21,4 @@
       <PackageReference Include="Essentials" Version="0.0.10" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="AuditLog\Contracts\Models\" />
-    </ItemGroup>
-
 </Project>

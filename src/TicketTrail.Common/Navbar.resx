@@ -21,16 +21,13 @@
     <data name="SearchBarText" xml:space="preserve">
         <value>Потърси проект</value>
     </data>
-    <data name="MessagesDropdownHeaderText" xml:space="preserve">
-        <value>Съобщения</value>
-    </data>
-    <data name="MessagesDropdownNewMessagesText" xml:space="preserve">
-        <value>{0} нови съобщения</value>
-    </data>
     <data name="NotificationDropdownHeaderText" xml:space="preserve">
         <value>Известия</value>
     </data>
-    <data name="NotificationsDropdownSeeAllNotificationText" xml:space="preserve">
-        <value>Виж всички известия</value>
+    <data name="MarkAllAsReadText" xml:space="preserve">
+        <value>Маркирай като прочетени</value>
+    </data>
+    <data name="NotificationsHeaderText" xml:space="preserve">
+        <value>Известия</value>
     </data>
 </root>

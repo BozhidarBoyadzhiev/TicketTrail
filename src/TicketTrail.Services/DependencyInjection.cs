@@ -6,6 +6,8 @@ using TicketTrail.Services.Common;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Internals;
 using TicketTrail.Services.Identity;
+using TicketTrail.Services.Notification.Contracts;
+using TicketTrail.Services.Notification.Internals;
 using TicketTrail.Services.Profile;
 using TicketTrail.Services.Profile.Contracts;
 using TicketTrail.Services.Project.Contracts;
@@ -27,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped(typeof(IPaginationService<>), typeof(PaginationService<>));
         return services;
     }
