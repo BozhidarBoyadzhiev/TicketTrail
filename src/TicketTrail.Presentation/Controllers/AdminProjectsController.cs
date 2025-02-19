@@ -45,13 +45,13 @@ public class AdminProjectsController : Controller
 
         this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
         this.ViewBag.TotalPages = pagedProjects.TotalPages;
-        this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString();
+        this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!;
 
         return this.View(pagedProjects.Items);
     }
 
     [HttpGet("/projects/view")]
-    public async Task<IActionResult> Read(int projectId, [FromQuery] PaginationModel paginationParams)
+    public async Task<IActionResult> Read(long projectId, [FromQuery] PaginationModel paginationParams)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
         if (projectDb == null)
@@ -66,13 +66,11 @@ public class AdminProjectsController : Controller
             Text = u.Email,
         }).ToList();
 
-        var pagedAuditLogs = await this.auditLogService.GetPagedLogsAsync(paginationParams);
+        var pagedAuditLogs = await this.auditLogService.GetPagedLogsAsync(paginationParams, projectId);
 
         var updates = pagedAuditLogs.Items!.ToProjectUpdateInfo();
 
-        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets);
-
-        var paginationViewModel = new PaginationViewModel
+        var pagination = new PaginationViewModel
         {
             CurrentPage = pagedAuditLogs.CurrentPage,
             TotalPages = pagedAuditLogs.TotalPages,
@@ -83,13 +81,13 @@ public class AdminProjectsController : Controller
             },
         };
 
+        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets, pagination);
+
         projectViewModel.Updates = updates;
         projectViewModel.AssignedUserEmails = (projectDb.AssignedProjMaster?
             .Select(u => u.Email)
             .ToList() ?? new List<string>()!)!;
         projectViewModel.AvailableUsers = availableUsers;
-
-        this.ViewBag.Pagination = paginationViewModel;
 
         return this.View(projectViewModel);
     }

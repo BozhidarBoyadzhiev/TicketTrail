@@ -1,16 +1,12 @@
 ﻿@model ProjectsViewModel
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using TicketTrail.Presentation.Helpers
+@using TicketTrail.Services.Common.Models.Pagination
 @{
-Layout = "_Layout";
-var statusColors = TicketHelper.StatusColors;
-var priorityColors = TicketHelper.PriorityColors;
-    var paginationModel = new PaginationViewModel
-    {
-        CurrentPage = Model.CurrentPage,
-        TotalPages = Model.TotalPages,
-        ActionName = Model.ActionName,
-        RouteValues = Model.RouteValues,
-    };
+    Layout = "_Layout";
+    var statusColors = TicketHelper.StatusColors;
+    var priorityColors = TicketHelper.PriorityColors;
+    var paginationModel = Model.Pagination;
 }
 
 <div class="container mt-4">
@@ -64,9 +60,8 @@ var priorityColors = TicketHelper.PriorityColors;
                             </ul>
                         </div>
 
-                        <div class="card-footer bg-light">
-                            <partial name="_Pagination" model="paginationModel"/>
-                        </div>
+                        
+                        <partial name="_Pagination" model="paginationModel"/>
                     </div>
                 </div>
 

@@ -8,7 +8,7 @@ namespace TicketTrail.Presentation.Extensions;
 
 public static class ProjectExtensions
 {
-    public static ProjectsViewModel ToViewModel(this Project project, IEnumerable<Ticket> tickets)
+    public static ProjectsViewModel ToViewModel(this Project project, IEnumerable<Ticket> tickets, PaginationViewModel pagination = null!)
     {
         if (project == null)
         {
@@ -38,6 +38,7 @@ public static class ProjectExtensions
                 UpdatedOn = t.UpdatedOn,
                 UpdatedBy = t.UpdatedBy,
             }).ToList() ?? new List<TicketViewModel>(),
+            Pagination = pagination,
         };
     }
 }

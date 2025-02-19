@@ -59,28 +59,29 @@ namespace TicketTrail.Presentation.Middleware
             {
                 currentPath += "/" + segments[i];
 
-                var displayText = this.pathDisplayNames.TryGetValue(segments[i].ToLower(), out var name)
-                    ? name
-                    : this.FormatDisplayText(segments[i]);
-
-                var oldBreadcrumb = breadcrumbs
-                    .FirstOrDefault(b => b.Url.StartsWith(currentPath) &&
-                                         (b.Url == currentPath || b.Url.StartsWith(currentPath + "?")));
-
+                string displayText;
                 string url;
-                if (i == segments.Length - 1)
+
+                if (i + 1 < segments.Length && segments[i + 1].ToLower() == "tickets")
                 {
-                    url = !string.IsNullOrEmpty(queryString)
-                        ? currentPath + queryString
-                        : (oldBreadcrumb != null && oldBreadcrumb.Url.Contains("?")
-                            ? oldBreadcrumb.Url
-                            : currentPath);
+                    url = "/projects";
+                    displayText = segments[i];
                 }
                 else
                 {
-                    url = (oldBreadcrumb != null && oldBreadcrumb.Url.Contains("?"))
-                        ? oldBreadcrumb.Url
-                        : currentPath;
+                    displayText = this.pathDisplayNames.TryGetValue(segments[i].ToLower(), out var name)
+                        ? name
+                        : this.FormatDisplayText(segments[i]);
+
+                    var oldBreadcrumb = breadcrumbs
+                        .FirstOrDefault(b => b.Url.StartsWith(currentPath) &&
+                                             (b.Url == currentPath || b.Url.StartsWith(currentPath + "?")));
+
+                    url = (i == segments.Length - 1 && !string.IsNullOrEmpty(queryString))
+                        ? currentPath + queryString
+                        : (oldBreadcrumb != null && oldBreadcrumb.Url.Contains("?"))
+                            ? oldBreadcrumb.Url
+                            : currentPath;
                 }
 
                 newBreadcrumbs.Add(new BreadcrumbItem

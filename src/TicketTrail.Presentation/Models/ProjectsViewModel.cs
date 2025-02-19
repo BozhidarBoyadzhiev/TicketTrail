@@ -34,6 +34,7 @@ public class ProjectsViewModel : PaginationViewModel
     public DateTime? UpdatedOn { get; set; }
     public string? UpdatedBy { get; set; }
     public int TicketCount { get; set; }
+    public PaginationViewModel? Pagination { get; set; }
     public List<string>? AssignedUserEmails { get; set; }
     public List<SelectListItem> AvailableUsers { get; set; } = new();
     public ICollection<TicketViewModel> Tickets { get; set; } = new HashSet<TicketViewModel>();

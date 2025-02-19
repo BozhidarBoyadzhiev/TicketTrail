@@ -182,10 +182,16 @@ public class AuditLogService : IAuditLogService
             .ToListAsync();
     }
 
-    public async Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(PaginationModel paginationParams)
+    public async Task<PageResult<Data.AuditLog>> GetPagedLogsAsync(PaginationModel paginationParams, long? projectId = null)
     {
-        var query = this.dbContext.AuditLogs
-            .OrderByDescending(l => l.Timestamp);
+        var query = this.dbContext.AuditLogs.AsQueryable();
+
+        if (projectId.HasValue)
+        {
+            query = query.Where(l => l.TargetedId == projectId.Value.ToString());
+        }
+
+        query = query.OrderByDescending(l => l.Timestamp);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
