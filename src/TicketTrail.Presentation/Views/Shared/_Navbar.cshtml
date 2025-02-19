@@ -57,14 +57,14 @@
                         <!-- Latest 5 notifications will be loaded here -->
                     </div>
                     <div class="dropdown-divider"></div>
-                    <h6 class="p-3 mb-0 text-center" style="text-decoration: none;">
-                        <div class="col">
-                            <a onclick="markAllAsRead()" class="me-3 mb-2" style="text-decoration: none;">@Navbar.MarkAllAsReadText</a>
-                        </div>
-                        <div class="col">
-                            <button type="button" id="viewAllButton" data-bs-toggle="modal" data-bs-target="#allNotificationsModal">@Navbar.SeeAllNotificationsText</button>
-                        </div>
-                    </h6>
+                    <div class="p-3 d-flex justify-content-center gap-3">
+                        <button onclick="markAllAsRead()" class="btn btn-link text-decoration-none">
+                            @Navbar.MarkAllAsReadText
+                        </button>
+                        <button type="button" id="viewAllButton" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#allNotificationsModal">
+                            @Navbar.SeeAllNotificationsText
+                        </button>
+                    </div>
                 </div>
             </li>
 

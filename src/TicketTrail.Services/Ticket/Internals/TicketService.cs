@@ -11,7 +11,7 @@ using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Notification.Contracts;
-using TicketTrail.Services.TIcket.Contracts;
+using TicketTrail.Services.Ticket.Contracts;
 
 namespace TicketTrail.Services.TIcket.Internals;
 
@@ -44,7 +44,7 @@ internal class TicketService : ITicketService
         this.notificationService = notificationService;
     }
 
-    public async Task<Ticket> CreateTicketAsync(Ticket ticket, List<IFormFile>? attachments)
+    public async Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments)
     {
         this.dbContext.Tickets.Add(ticket);
         await this.dbContext.SaveChangesAsync();
@@ -55,6 +55,7 @@ internal class TicketService : ITicketService
             {
                 await this.notificationService.CreateTicketNotificationAsync(
                     ticket.Id,
+                    ticket.ProjectId,
                     NotificationType.NewTicketCreated,
                     user.Id,
                     ticket.CreatedBy!);
@@ -80,7 +81,7 @@ internal class TicketService : ITicketService
         return ticket;
     }
 
-    public async Task<Ticket> UpdateTicketAsync(Ticket ticket, List<IFormFile>? attachments, List<string>? attachmentsToDelete)
+    public async Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments, List<string>? attachmentsToDelete)
     {
         var existingTicket = await this.dbContext.Tickets
             .Include(t => t.AssignedUsers)
@@ -112,6 +113,7 @@ internal class TicketService : ITicketService
             {
                 await this.notificationService.CreateTicketNotificationAsync(
                     existingTicket.Id,
+                    existingTicket.ProjectId,
                     NotificationType.TicketStatusChanged,
                     user.Id,
                     ticket.UpdatedBy!);
@@ -124,6 +126,7 @@ internal class TicketService : ITicketService
             {
                 await this.notificationService.CreateTicketNotificationAsync(
                     existingTicket.Id,
+                    existingTicket.ProjectId,
                     NotificationType.TicketPriorityUpdated,
                     user.Id,
                     ticket.UpdatedBy!);
@@ -134,6 +137,7 @@ internal class TicketService : ITicketService
         {
             await this.notificationService.CreateTicketAssignmentNotificationAsync(
                 existingTicket.Id,
+                existingTicket.ProjectId,
                 userId,
                 ticket.UpdatedBy!);
         }
@@ -190,6 +194,7 @@ internal class TicketService : ITicketService
             {
                 await this.notificationService.CreateTicketNotificationAsync(
                     ticketId,
+                    ticket.ProjectId,
                     NotificationType.TicketStatusChanged,
                     user.Id,
                     ticket.UpdatedBy ?? ticket.CreatedBy!,
@@ -240,7 +245,14 @@ internal class TicketService : ITicketService
             comment.Id,
             comment.CreatedBy!);
 
-        await this.ProcessMentionsInComment(comment);
+        var ticket = await this.dbContext.Tickets
+            .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
+
+        if (ticket != null)
+        {
+            await this.ProcessMentionsInComment(comment, ticket.ProjectId);
+        }
+
         return comment;
     }
 
@@ -338,7 +350,7 @@ internal class TicketService : ITicketService
         return attachment;
     }
 
-    private async Task ProcessMentionsInComment(Data.Comment comment)
+    private async Task ProcessMentionsInComment(Data.Comment comment, long projectId)
     {
         if (string.IsNullOrEmpty(comment.Content))
         {
@@ -364,6 +376,7 @@ internal class TicketService : ITicketService
                         if (ticket.AssignedUsers != null && ticket.AssignedUsers.Any(u => u.Id == user.Id))
                         {
                             await this.notificationService.CreateMentionNotificationAsync(
+                                projectId,
                                 comment.TicketId,
                                 comment.Id,
                                 user.Id,

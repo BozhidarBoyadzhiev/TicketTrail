@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Data;
 using TicketTrail.Services.Notification.Contracts;
+using TicketTrail.Services.Project.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 
@@ -13,13 +14,16 @@ namespace TicketTrail.Presentation.Controllers;
 public class NotificationsController : Controller
 {
     private readonly INotificationService notificationService;
+    private readonly IProjectService projectService;
     private readonly UserManager<ApplicationUser> userManager;
 
     public NotificationsController(
         INotificationService notificationService,
+        IProjectService projectService,
         UserManager<ApplicationUser> userManager)
     {
         this.notificationService = notificationService;
+        this.projectService = projectService;
         this.userManager = userManager;
     }
 
@@ -32,8 +36,16 @@ public class NotificationsController : Controller
             return this.Unauthorized();
         }
 
-        // Fetch the latest 5 notifications
         var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id, 5);
+
+        foreach (var notification in notifications)
+        {
+            if (notification.ProjectId.HasValue)
+            {
+                notification.Project = await this.projectService.GetProjectByIdAsync(notification.ProjectId.Value);
+            }
+        }
+
         var unreadCount = await this.notificationService.GetUnreadCountAsync(user.Id);
 
         var notificationViewModels = notifications.Select(n => new
@@ -76,7 +88,7 @@ public class NotificationsController : Controller
     }
 
     [HttpPost("mark-as-read")]
-    public async Task<IActionResult> MarkAsRead(long notificationId)
+    public async Task<IActionResult> MarkAsRead([FromBody] long notificationId)
     {
         await this.notificationService.MarkAsReadAsync(notificationId);
         return this.Ok();
@@ -99,14 +111,16 @@ public class NotificationsController : Controller
     {
         return notification.Type switch
         {
-            NotificationType.TicketAssigned or
-            NotificationType.TicketStatusChanged or
-            NotificationType.NewCommentAdded =>
-                notification.TicketId.HasValue ? $"/Tickets/Details/{notification.TicketId}" : "#",
+            NotificationType.NewTicketCreated or
+                NotificationType.TicketAssigned or
+                NotificationType.TicketStatusChanged or
+                NotificationType.TicketCommentMentioned or
+                NotificationType.NewCommentAdded =>
+                notification.TicketId.HasValue ? $"/{notification.Project?.Name}/tickets/view?ticketId={notification.TicketId}" : "#",
 
             NotificationType.NewProjectCreated or
             NotificationType.ProjectUpdated =>
-                notification.ProjectId.HasValue ? $"/Projects/Details/{notification.ProjectId}" : "#",
+                notification.ProjectId.HasValue ? $"/projects/view?projectId={notification.ProjectId}" : "#",
 
             _ => "#",
         };

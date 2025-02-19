@@ -17,7 +17,7 @@ using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
-using TicketTrail.Services.TIcket.Contracts;
+using TicketTrail.Services.Ticket.Contracts;
 using Ticket = TicketTrail.Data.Ticket;
 
 namespace TicketTrail.Presentation.Controllers;

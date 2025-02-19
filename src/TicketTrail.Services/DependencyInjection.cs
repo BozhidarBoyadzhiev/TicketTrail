@@ -12,7 +12,7 @@ using TicketTrail.Services.Profile;
 using TicketTrail.Services.Profile.Contracts;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.Project.Internals;
-using TicketTrail.Services.TIcket.Contracts;
+using TicketTrail.Services.Ticket.Contracts;
 using TicketTrail.Services.TIcket.Internals;
 
 namespace TicketTrail.Services;

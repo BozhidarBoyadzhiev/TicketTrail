@@ -11,7 +11,7 @@ using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
-using TicketTrail.Services.TIcket.Contracts;
+using TicketTrail.Services.Ticket.Contracts;
 
 namespace TicketTrail.Services.AuditLog.Internals;
 

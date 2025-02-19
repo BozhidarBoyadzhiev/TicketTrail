@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Http;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Models.Pagination;
 
-namespace TicketTrail.Services.TIcket.Contracts;
+namespace TicketTrail.Services.Ticket.Contracts;
 
 public interface ITicketService
 {
-    Task<Ticket> CreateTicketAsync(Ticket ticket, List<IFormFile>? attachments);
+    Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments);
     Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments,  List<string>? attachmentsToDelete);
     Task<Data.Ticket> DeleteTicketAsync(long ticketId);
     Task<PageResult<Data.Ticket>> GetPagedTicketsByAssignedUserAsync(PaginationModel paginationParams, string email);

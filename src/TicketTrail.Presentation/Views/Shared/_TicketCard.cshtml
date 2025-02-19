@@ -1,0 +1,34 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model TicketViewModel
+@{
+    var statusColors = TicketHelper.StatusColors;
+    var priorityColors = TicketHelper.PriorityColors;
+}
+
+<div class="card h-100 border-0 shadow-sm hover-scale">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column h-100 justify-content-between">
+            <div>
+                <h5 class="card-title fw-bold mb-3">@Model.TicketName</h5>
+                <div class="mb-3">
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
+                          class="badge rounded-pill bg-@(statusColors.ContainsKey(Model.Status!) ? statusColors[Model.Status!] : "secondary") me-2">
+                        @Model.Status
+                    </span>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
+                          class="badge rounded-pill bg-@(priorityColors.ContainsKey(Model.Priority!) ? priorityColors[Model.Priority!] : "secondary")">
+                        @Model.Priority
+                    </span>
+                    <i class="fas fa-clock me-1"></i>@Model.DueTo?.ToString(T.DateFormat)
+                </div>
+            </div>
+            <a asp-action="Read" asp-controller="Tickets" 
+               asp-route-projectName="@Model.ProjectName" 
+               asp-route-ticketId="@Model.TicketId"
+               class="btn btn-sm btn-edit">
+                <i class="mdi mdi-eye"></i> @T.ReadButtonText
+            </a>
+        </div>
+    </div>
+</div>

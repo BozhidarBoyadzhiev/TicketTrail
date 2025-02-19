@@ -10,6 +10,8 @@
         TotalPages = Model.TotalPages,
         ActionName = Model.ActionName
     };
+    
+    var ticketRows = InboxHelper.SplitIntoRows(Model.PrimaryTasks!);
 }
 
 <link rel="stylesheet" href="~/css/inbox.css">
@@ -17,76 +19,20 @@
     <div class="bg-gradient-primary rounded-4 p-4 mb-4 shadow-lg">
         <h2 class="text-white mb-4">@Inbox.PrimaryTasksHeaderText</h2>
 
-        @{
-            var firstRowTasks = Model.PrimaryTasks!.Take(3);
-            var secondRowTasks = Model.PrimaryTasks!.Skip(3).Take(2);
+        @foreach (var row in ticketRows)
+        {
+            <div class="row g-4 @(row == ticketRows.First() ? "mb-4" : "")">
+                @{
+                    var tickets = row.ToList();
+                }
+                @for (var i = 0; i < tickets.Count; i++)
+                {
+                    <div class="@InboxHelper.GetColumnClass(tickets.Count, i)">
+                        <partial name="_TicketCard" model="tickets[i]" />
+                    </div>
+                }
+            </div>
         }
-
-        <div class="row g-4 mb-4">
-            @foreach (var ticket in firstRowTasks)
-            {
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm hover-scale">
-                        <div class="card-body p-4">
-                            <div class="d-flex flex-column h-100 justify-content-between">
-                                <div>
-                                    <h5 class="card-title fw-bold mb-3">@ticket.TicketName</h5>
-                                    <div class="mb-3">
-                                        <span  data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText" 
-                                            class="badge rounded-pill bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary") me-2">
-                                            @ticket.Priority
-                                        </span>
-                                        <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText" 
-                                              class="badge rounded-pill bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
-                                            @ticket.Status
-                                        </span>
-                                        <i class="fas fa-clock me-1"></i>@ticket.DueTo?.ToString(T.DateFormat)
-                                    </div>
-                                </div>
-                                <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.TicketId"
-                                   class="btn btn-sm btn-edit">
-                                    <i class="mdi mdi-eye"></i> @T.ReadButtonText
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-2"></div>
-            @foreach (var ticket in secondRowTasks)
-            {
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm hover-scale">
-                        <div class="card-body p-4">
-                            <div class="d-flex flex-column h-100 justify-content-between">
-                                <div>
-                                    <h5 class="card-title fw-bold mb-3">@ticket.TicketName</h5>
-                                    <div class="mb-3">
-                                        <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
-                                              class="badge rounded-pill bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary") me-2">
-                                            @ticket.Priority
-                                        </span>
-                                        <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
-                                              class="badge rounded-pill bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
-                                            @ticket.Status
-                                        </span>
-                                        <i class="fas fa-clock me-1"></i>@ticket.DueTo?.ToString(T.DateFormat)
-                                    </div>
-                                </div>
-                                <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.TicketId"
-                                   class="btn btn-sm btn-edit">
-                                    <i class="mdi mdi-eye"></i> @T.ReadButtonText
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-            <div class="col-md-2"></div>
-        </div>
     </div>
 
     <div class="card border-0 glassmorphism-effect mb-4">
@@ -95,48 +41,54 @@
                 <i class="fas fa-ticket-alt me-2"></i>@Inbox.TicketsHeaderTableText
             </h3>
             <div class="table-responsive">
+                <partial name="_Pagination" model="paginationModel"/>
                 <table class="table mb-0 text-center">
                     <thead>
-                    <tr>
-                        <th>@Inbox.TicketNameColumnHeaderText</th>
-                        <th>@Inbox.StatusColumnHeaderText</th>
-                        <th>@Inbox.PriorityColumnHeaderText</th>
-                        <th>@Inbox.DueToColumnHeaderText</th>
-                        <th>@Inbox.LastUpdatedColumnHeaderText</th>
-                        <th>@Project.ActionsHeaderTableText</th>
-                    </tr>
+                        <tr>
+                            <th>@Inbox.TicketNameColumnHeaderText</th>
+                            <th>@Inbox.StatusColumnHeaderText</th>
+                            <th>@Inbox.PriorityColumnHeaderText</th>
+                            <th>@Inbox.DueToColumnHeaderText</th>
+                            <th>@Inbox.LastUpdatedColumnHeaderText</th>
+                            <th>@Project.ActionsHeaderTableText</th>
+                        </tr>
                     </thead>
                     <tbody class="text-center">
-                    @foreach (var ticket in Model.AllTickets!)
-                    {
-                        <tr>
-                            <td>@ticket.TicketName</td>
-                            <td>
-                                <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText" 
-                                      class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
-                                    @ticket.Status
-                                </span>
-                            </td>
-                            <td>
-                                <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText" 
-                                      class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
-                                    @ticket.Priority
-                                </span>
-                            </td>
-                            <td>
-                                <i class="fas fa-clock me-1"></i>@ticket.DueTo?.ToString(T.DateFormat)
-                            </td>
-                            <td>
-                                <i class="fas fa-clock me-1"></i>@ticket.UpdatedOn?.ToString(T.DateFormat)
-                            </td>
-                            <td>
-                                <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.TicketId"
-                                   class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
-                                    <i class="mdi mdi-eye"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    }
+                        @foreach (var ticket in Model.AllTickets!)
+                        {
+                            <tr>
+                                <td>@ticket.TicketName</td>
+                                <td>
+                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText" 
+                                          class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
+                                        @ticket.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText" 
+                                          class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
+                                        @ticket.Priority
+                                    </span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-clock me-1"></i>@ticket.DueTo?.ToString(T.DateFormat)
+                                </td>
+                                <td>
+                                    <i class="fas fa-clock me-1"></i>@ticket.UpdatedOn?.ToString(T.DateFormat)
+                                </td>
+                                <td>
+                                    <a asp-action="Read" asp-controller="Tickets" 
+                                       asp-route-projectName="@ticket.ProjectName" 
+                                       asp-route-ticketId="@ticket.TicketId"
+                                       class="btn btn-sm btn-edit" 
+                                       data-bs-toggle="tooltip" 
+                                       data-bs-placement="top" 
+                                       title="@T.ReadButtonText">
+                                        <i class="mdi mdi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>

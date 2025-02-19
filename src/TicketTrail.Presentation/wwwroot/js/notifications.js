@@ -1,4 +1,5 @@
-﻿let notificationInterval;
+﻿
+let notificationInterval;
 
 function loadNotifications() {
     fetch('/get-notifications')
@@ -23,7 +24,7 @@ function updateNotificationDropdown(notifications) {
     notifications.forEach(notification => {
         notificationsList += `
             <a class="dropdown-item preview-item ${notification.isRead ? 'read' : ''}" 
-               href="${notification.link}" 
+               href="${notification.link}"
                onclick="markAsRead(event, '${notification.id}')">
                 <div class="preview-thumbnail">
                     <div class="preview-icon ${getNotificationColor(notification.type)}">
@@ -31,7 +32,10 @@ function updateNotificationDropdown(notifications) {
                     </div>
                 </div>
                 <div class="preview-item-content d-flex align-items-start flex-column justify-content-center">
-                    <h6 class="preview-subject font-weight-normal mb-1">${notification.title}</h6>
+                    <h6 class="preview-subject font-weight-normal mb-1">
+                        ${notification.title} 
+                        ${notification.isRead ? '' : '<span class="unread-badge">Ново</span>'}
+                    </h6>
                     <p class="text-gray ellipsis mb-0">${notification.message}</p>
                 </div>
             </a>
@@ -41,6 +45,7 @@ function updateNotificationDropdown(notifications) {
 
     container.innerHTML = notificationsList;
 }
+
 
 function loadAllNotifications() {
     const modalBody = document.getElementById("allNotificationsModalBody");
@@ -78,7 +83,7 @@ function updateAllNotificationsModal(notifications) {
                     <strong>${notification.title}</strong>
                     <p class="text-muted small mb-0">${notification.message}</p>
                 </div>
-                ${notification.isRead ? '' : '<span class="badge bg-danger">Unread</span>'}
+                ${notification.isRead ? '' : '<span class="badge bg-danger">Не прочетено</span>'}
             </div>
         </a>
     `).join('');
@@ -99,13 +104,21 @@ function updateUnreadCount(count) {
 function markAsRead(event, notificationId) {
     event.preventDefault();
 
+    const notificationElement = event.target.closest('.dropdown-item, .list-group-item');
+    const notificationLink = notificationElement.getAttribute('href');
+
     fetch('/mark-as-read', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        body: JSON.stringify({ notificationId })
-    }).then(() => {
-        event.target.closest('.dropdown-item').classList.add('read');
-        loadNotifications();
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(notificationId)
+    }).then(response => {
+        if (response.ok) {
+            notificationElement.classList.add('read');
+            window.location.href = notificationLink;
+        }
     }).catch(error => console.error('Error marking notification as read:', error));
 }
 
@@ -115,6 +128,7 @@ function markAllAsRead() {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     }).then(() => {
         loadNotifications();
+        location.reload();
     }).catch(error => console.error('Error marking all notifications as read:', error));
 }
 

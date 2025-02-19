@@ -8,10 +8,10 @@ namespace TicketTrail.Services.Notification.Contracts;
 public interface INotificationService
 {
     // Ticket-related notifications
-    Task CreateTicketNotificationAsync(long ticketId, NotificationType type, Guid userId, string createdBy, string? customMessage = null);
-    Task CreateTicketAssignmentNotificationAsync(long ticketId, Guid userId, string createdBy);
+    Task CreateTicketNotificationAsync(long ticketId, long projectId, NotificationType type, Guid userId, string createdBy, string? customMessage = null);
+    Task CreateTicketAssignmentNotificationAsync(long ticketId, long projectId, Guid userId, string createdBy);
     Task CreateCommentNotificationAsync(long ticketId, long commentId, string createdBy);
-    Task CreateMentionNotificationAsync(long ticketId, long commentId, Guid mentionedUserId, string createdBy);
+    Task CreateMentionNotificationAsync(long projectId, long ticketId, long commentId, Guid mentionedUserId, string createdBy);
 
     // Project-related notifications
     Task CreateProjectNotificationAsync(long projectId, NotificationType type, Guid userId, string createdBy);

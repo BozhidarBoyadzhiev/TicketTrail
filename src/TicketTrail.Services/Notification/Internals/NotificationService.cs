@@ -17,7 +17,7 @@ public class NotificationService : INotificationService
         this.dbContext = context;
     }
 
-    public async Task CreateTicketNotificationAsync(long ticketId, NotificationType type, Guid userId, string createdBy, string? customMessage = null)
+    public async Task CreateTicketNotificationAsync(long ticketId, long projectId, NotificationType type, Guid userId, string createdBy, string? customMessage = null)
     {
         var ticket = await this.dbContext.Tickets.FindAsync(ticketId);
         if (ticket == null)
@@ -34,6 +34,7 @@ public class NotificationService : INotificationService
             Message = message,
             Type = type,
             TicketId = ticketId,
+            ProjectId = projectId,
             CreatedBy = createdBy,
             CreatedOn = DateTime.UtcNow,
         };
@@ -42,9 +43,9 @@ public class NotificationService : INotificationService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task CreateTicketAssignmentNotificationAsync(long ticketId, Guid userId, string createdBy)
+    public async Task CreateTicketAssignmentNotificationAsync(long ticketId, long projectId, Guid userId, string createdBy)
     {
-        await this.CreateTicketNotificationAsync(ticketId, NotificationType.TicketAssigned, userId, createdBy);
+        await this.CreateTicketNotificationAsync(ticketId,  projectId, NotificationType.TicketAssigned, userId, createdBy);
     }
 
     public async Task CreateCommentNotificationAsync(long ticketId, long commentId, string createdBy)
@@ -78,7 +79,7 @@ public class NotificationService : INotificationService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task CreateMentionNotificationAsync(long ticketId, long commentId, Guid mentionedUserId, string createdBy)
+    public async Task CreateMentionNotificationAsync(long projectId, long ticketId, long commentId, Guid mentionedUserId, string createdBy)
     {
         var ticket = await this.dbContext.Tickets.FindAsync(ticketId);
         if (ticket == null)
@@ -93,6 +94,7 @@ public class NotificationService : INotificationService
             Message = string.Format(@TicketTrail.Common.Notification.MentionedCommentMessage, ticket.Title),
             Type = NotificationType.TicketCommentMentioned,
             TicketId = ticketId,
+            ProjectId = projectId,
             CommentId = commentId,
             CreatedBy = createdBy,
             CreatedOn = DateTime.UtcNow,
