@@ -1,0 +1,30 @@
+﻿<div class="modal fade" id="allNotificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notificationsModalLabel">
+                    <i class="mdi mdi-bell-ring-outline"></i> @Notification.AllNotificationsHeaderText
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="allNotificationsLoading" class="text-center my-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">@Notification.LoadingText</span>
+                    </div>
+                </div>
+
+                <div id="allNotificationsModalBody" class="list-group">
+                    <!-- Notifications will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-edit" onclick="markAllAsRead()">@Navbar.MarkAllAsReadText</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@AuditLog.CloseButtonText</button>
+            </div>
+
+        </div>
+    </div>
+</div>

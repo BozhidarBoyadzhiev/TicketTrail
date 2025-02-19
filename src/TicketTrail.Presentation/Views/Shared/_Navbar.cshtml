@@ -54,10 +54,16 @@
                     <h6 class="p-3 mb-0">@Navbar.NotificationsHeaderText</h6>
                     <div class="dropdown-divider"></div>
                     <div id="notificationsContainer">
-                        <!-- Notifications will be loaded dynamically -->
+                        <!-- Latest 5 notifications will be loaded here -->
                     </div>
-                    <h6 class="p-3 mb-0 text-center">
-                        <a href="#" onclick="markAllAsRead()" style="text-decoration: none;">@Navbar.MarkAllAsReadText</a>
+                    <div class="dropdown-divider"></div>
+                    <h6 class="p-3 mb-0 text-center" style="text-decoration: none;">
+                        <div class="col">
+                            <a onclick="markAllAsRead()" class="me-3 mb-2" style="text-decoration: none;">@Navbar.MarkAllAsReadText</a>
+                        </div>
+                        <div class="col">
+                            <button type="button" id="viewAllButton" data-bs-toggle="modal" data-bs-target="#allNotificationsModal">@Navbar.SeeAllNotificationsText</button>
+                        </div>
                     </h6>
                 </div>
             </li>

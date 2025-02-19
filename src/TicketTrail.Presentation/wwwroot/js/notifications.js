@@ -42,13 +42,56 @@ function updateNotificationDropdown(notifications) {
     container.innerHTML = notificationsList;
 }
 
+function loadAllNotifications() {
+    const modalBody = document.getElementById("allNotificationsModalBody");
+    const loadingIndicator = document.getElementById("allNotificationsLoading");
+
+    loadingIndicator.style.display = "block";
+    modalBody.innerHTML = "";
+
+    fetch('/get-all-notifications')
+        .then(response => response.json())
+        .then(data => {
+            loadingIndicator.style.display = "none";
+            updateAllNotificationsModal(data.notifications);
+        })
+        .catch(error => {
+            loadingIndicator.style.display = "none";
+            console.error('Error loading all notifications:', error);
+        });
+}
+
+
+function updateAllNotificationsModal(notifications) {
+    const modalBody = document.getElementById("allNotificationsModalBody");
+
+    if (notifications.length === 0) {
+        modalBody.innerHTML = '<p class="text-center text-muted p-2">No notifications found.</p>';
+        return;
+    }
+
+    modalBody.innerHTML = notifications.map(notification => `
+        <a href="${notification.link}" class="list-group-item list-group-item-action ${notification.isRead ? 'read' : ''}" 
+           onclick="markAsRead(event, '${notification.id}')">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <strong>${notification.title}</strong>
+                    <p class="text-muted small mb-0">${notification.message}</p>
+                </div>
+                ${notification.isRead ? '' : '<span class="badge bg-danger">Unread</span>'}
+            </div>
+        </a>
+    `).join('');
+}
+
+
 function updateUnreadCount(count) {
     const badge = document.getElementById('notificationCount');
     if (!badge) return console.error('Notification badge element not found!');
 
     if (count > 0) {
         badge.textContent = count;
-        badge.style.display = 'flex'; // Show when unread notifications exist
+        badge.style.display = 'flex';
     } else {
         badge.style.display = 'none';
     }
@@ -127,5 +170,12 @@ document.addEventListener('DOMContentLoaded', () => {
     loadNotifications();
     if (!notificationInterval) {
         notificationInterval = setInterval(loadNotifications, 30000);
+    }
+
+    const viewAllButton = document.getElementById('viewAllButton');
+    if (viewAllButton) {
+        viewAllButton.addEventListener('click', () => {
+            loadAllNotifications();
+        });
     }
 });

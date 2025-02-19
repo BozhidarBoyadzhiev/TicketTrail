@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="NewTicketCreatedTitle" xml:space="preserve">
+        <value>Създадена е нова задача</value>
+    </data>
+    <data name="TicketAssignedTitle" xml:space="preserve">
+        <value>Назначен на задача</value>
+    </data>
+    <data name="TicketStatusChangedTitle" xml:space="preserve">
+        <value>Актуализация на статуса</value>
+    </data>
+    <data name="TicketPriorityUpdatedTitle" xml:space="preserve">
+        <value>Актуализация на приоритета</value>
+    </data>
+    <data name="TicketDeadlineApproachingTitle" xml:space="preserve">
+        <value>Крайния срок наближава</value>
+    </data>
+    <data name="TicketCompletedTitle" xml:space="preserve">
+        <value>Задачата е завършена</value>
+    </data>
+    <data name="TicketReopenedTitle" xml:space="preserve">
+        <value>Задачата е отворена</value>
+    </data>
+    <data name="TicketReassignedTitle" xml:space="preserve">
+        <value>Презначена задача</value>
+    </data>
+    <data name="UpdatedTicketTitle" xml:space="preserve">
+        <value>Актуализация на задачата</value>
+    </data>
+    <data name="NewProjectCreatedTitle" xml:space="preserve">
+        <value>Създаден е нов проект</value>
+    </data>
+    <data name="RoleAssignmentChangedTitle" xml:space="preserve">
+        <value>Промяна на ролята</value>
+    </data>
+    <data name="UpdatedProjectTitle" xml:space="preserve">
+        <value>Актуализация на проекта</value>
+    </data>
+    <data name="NewTicketCreatedMessage" xml:space="preserve">
+        <value>Нова задача беше създадена: {0}</value>
+    </data>
+    <data name="TicketAssignedMessage" xml:space="preserve">
+        <value>Вие бяхте назначен на задача: {0}</value>
+    </data>
+    <data name="TicketStatusChangedMessage" xml:space="preserve">
+        <value>Актуализация на статуса на задача: {0}</value>
+    </data>
+    <data name="TicketPriorityUpdatedMessage" xml:space="preserve">
+        <value>Актулизация на приоритета на задачата: {0}</value>
+    </data>
+    <data name="TicketDeadlineApproachingMessage" xml:space="preserve">
+        <value>Крайният срок за изпъление на задачата наближава: {0}</value>
+    </data>
+    <data name="TicketCompletedMessage" xml:space="preserve">
+        <value>Задачата беше изпълнена</value>
+    </data>
+    <data name="TicketReopenedMessage" xml:space="preserve">
+        <value>Задачата е отворена отново: {0}</value>
+    </data>
+    <data name="TicketReassignedMessage" xml:space="preserve">
+        <value>Задачата ({0}) беше презначена някой друг</value>
+    </data>
+    <data name="UpdatedTicketMessage" xml:space="preserve">
+        <value>Актуализация на задача: {0}</value>
+    </data>
+    <data name="NewProjectCreatedMessage" xml:space="preserve">
+        <value>Нов проект беше създаден: {0}</value>
+    </data>
+    <data name="UpdatedProjectMessage" xml:space="preserve">
+        <value>Актуализация на проект: {0}</value>
+    </data>
+    <data name="RoleAssignmentChangedMessage" xml:space="preserve">
+        <value>Твоята роля беше актуализирана в проект: {0}</value>
+    </data>
+    <data name="NewCommentAddedTitle" xml:space="preserve">
+        <value>Нов коментар</value>
+    </data>
+    <data name="NewCommentAddedMessage" xml:space="preserve">
+        <value>Нов коментар на задача: {0}</value>
+    </data>
+    <data name="MentionedCommentTitle" xml:space="preserve">
+        <value>Споменат в дискусия</value>
+    </data>
+    <data name="MentionedCommentMessage" xml:space="preserve">
+        <value>Бяхте споменат в дискусията на задача: {0}</value>
+    </data>
+    <data name="LoadingText" xml:space="preserve">
+        <value>Зарежда...</value>
+    </data>
+    <data name="AllNotificationsHeaderText" xml:space="preserve">
+        <value>Всички известия</value>
+    </data>
+</root>

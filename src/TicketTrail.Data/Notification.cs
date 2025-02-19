@@ -17,12 +17,6 @@ public enum NotificationType
     NewProjectCreated,
     ProjectUpdated,
     RoleAssignmentChanged,
-    TicketBlocked,
-    TicketEscalated,
-    BugReported,
-    TestCaseAssigned,
-    TestCaseResultUpdated,
-    LateTicketNotification,
     TicketReassigned,
     TicketCommentMentioned,
 }

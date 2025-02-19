@@ -32,7 +32,8 @@ public class NotificationsController : Controller
             return this.Unauthorized();
         }
 
-        var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id);
+        // Fetch the latest 5 notifications
+        var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id, 5);
         var unreadCount = await this.notificationService.GetUnreadCountAsync(user.Id);
 
         var notificationViewModels = notifications.Select(n => new
@@ -47,6 +48,31 @@ public class NotificationsController : Controller
         });
 
         return this.Json(new { notifications = notificationViewModels, unreadCount });
+    }
+
+    [HttpGet("get-all-notifications")]
+    public async Task<IActionResult> GetAllNotifications()
+    {
+        var user = await this.userManager.GetUserAsync(this.User);
+        if (user == null)
+        {
+            return this.Unauthorized();
+        }
+
+        var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id);
+
+        var notificationViewModels = notifications.Select(n => new
+        {
+            id = n.Id,
+            title = n.Title,
+            message = n.Message,
+            type = n.Type.ToString(),
+            isRead = n.IsRead,
+            createdAt = n.CreatedOn,
+            link = this.GetNotificationLink(n),
+        });
+
+        return this.Json(new { notifications = notificationViewModels });
     }
 
     [HttpPost("mark-as-read")]

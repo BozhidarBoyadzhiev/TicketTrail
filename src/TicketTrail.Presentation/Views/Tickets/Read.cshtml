@@ -91,8 +91,9 @@
                                   asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
                                 <input type="hidden" asp-for="TicketId" value="@Model.Id" />
                                 <div class="mb-3">
-                                    <textarea class="form-control" rows="3" placeholder="@Ticket.TypeCommentPlaceholderText"
-                                              asp-for="Content"></textarea>
+                                    <div class="form-control comment-box" contenteditable="true" id="commentBox"
+                                         data-placeholder="@Ticket.TypeCommentPlaceholderText"></div>
+                                    <input asp-for="Content" type="hidden" name="Content" id="hiddenContent">
                                 </div>
                                 <div class="text-end">
                                     <button type="submit" class="btn btn-primary">

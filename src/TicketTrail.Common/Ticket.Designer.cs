@@ -591,7 +591,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Напиши коментар....
+        ///   Looks up a localized string similar to Напиши коментар... Можете да споменете потребител с @ и имейл, за да го уведомите..
         /// </summary>
         public static string TypeCommentPlaceholderText {
             get {

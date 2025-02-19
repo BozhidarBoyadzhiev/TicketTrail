@@ -169,7 +169,7 @@
         <value>Активност</value>
     </data>
     <data name="TypeCommentPlaceholderText" xml:space="preserve">
-        <value>Напиши коментар...</value>
+        <value>Напиши коментар... Можете да споменете потребител с @ и имейл, за да го уведомите.</value>
     </data>
     <data name="QuickActionsDeleteTicketButtonText" xml:space="preserve">
         <value>Изтрий задачата</value>

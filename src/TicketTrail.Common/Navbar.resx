@@ -30,4 +30,7 @@
     <data name="NotificationsHeaderText" xml:space="preserve">
         <value>Известия</value>
     </data>
+    <data name="SeeAllNotificationsText" xml:space="preserve">
+        <value>Виж всички</value>
+    </data>
 </root>

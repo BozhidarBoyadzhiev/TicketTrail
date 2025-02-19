@@ -94,5 +94,14 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("SearchBarText", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Виж всички.
+        /// </summary>
+        public static string SeeAllNotificationsText {
+            get {
+                return ResourceManager.GetString("SeeAllNotificationsText", resourceCulture);
+            }
+        }
     }
 }

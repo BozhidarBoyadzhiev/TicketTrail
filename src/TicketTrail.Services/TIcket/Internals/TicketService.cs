@@ -355,11 +355,21 @@ internal class TicketService : ITicketService
                 var user = await this.dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
                 if (user != null)
                 {
-                    await this.notificationService.CreateMentionNotificationAsync(
-                        comment.TicketId,
-                        comment.Id,
-                        user.Id,
-                        comment.CreatedBy!);
+                    var ticket = await this.dbContext.Tickets
+                        .Include(t => t.AssignedUsers)
+                        .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
+
+                    if (ticket != null)
+                    {
+                        if (ticket.AssignedUsers != null && ticket.AssignedUsers.Any(u => u.Id == user.Id))
+                        {
+                            await this.notificationService.CreateMentionNotificationAsync(
+                                comment.TicketId,
+                                comment.Id,
+                                user.Id,
+                                comment.CreatedBy!);
+                        }
+                    }
                 }
             }
         }

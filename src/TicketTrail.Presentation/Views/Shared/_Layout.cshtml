@@ -32,18 +32,20 @@
 </head>
 <body>
     <div class="container-scroller">
-        
+
+        <partial name="_NotificationsModal"/>
         <partial name="_Navbar"/>
-        
+            
         <div class="container-fluid page-body-wrapper">
             <partial name="_Sidebar"/>
-        
+            
             <div class="main-panel">
                 <div class="content-wrapper">
 
                     <partial name="_Breadcrumb"/>
-                    
+                        
                     @RenderBody()
+
 
                 </div>
             </div>

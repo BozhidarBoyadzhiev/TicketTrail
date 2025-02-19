@@ -1,4 +1,57 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
+    const commentBox = document.getElementById("commentBox");
+    const hiddenContent = document.getElementById("hiddenContent");
+
+    function updatePlaceholder() {
+        if (commentBox.innerText.trim() === "") {
+            commentBox.classList.add("empty");
+        } else {
+            commentBox.classList.remove("empty");
+        }
+    }
+
+    commentBox.addEventListener("input", function () {
+        let content = commentBox.innerHTML;
+
+        const emailPattern = /(@)([\w.-]+@[\w.-]+\.\w+)/g;
+        content = content.replace(emailPattern, (_, atSymbol, email) => {
+            return `<span class="mention"><span class="at-symbol">${atSymbol}</span><span class="email-text">${email}</span></span>`;
+        });
+
+        commentBox.innerHTML = content;
+        placeCaretAtEnd(commentBox);
+
+        // Replace &nbsp; with a regular space before saving
+        hiddenContent.value = commentBox.innerText.replace(/\u00A0/g, " ");
+
+        updatePlaceholder();
+    });
+
+
+    commentBox.addEventListener("keydown", function (e) {
+        if (e.key === " ") {
+            commentBox.innerHTML = commentBox.innerText;
+            placeCaretAtEnd(commentBox);
+        }
+    });
+
+    commentBox.addEventListener("focus", updatePlaceholder);
+    commentBox.addEventListener("blur", updatePlaceholder);
+
+    function placeCaretAtEnd(el) {
+        el.focus();
+        const range = document.createRange();
+        const selection = window.getSelection();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    updatePlaceholder();
+});
+
+document.addEventListener("DOMContentLoaded", function () {
     const toggleEditMode = document.getElementById('toggleEditMode');
     const saveChangesBtn = document.getElementById('saveChanges');
     const cancelEditBtn = document.getElementById('cancelEdit');

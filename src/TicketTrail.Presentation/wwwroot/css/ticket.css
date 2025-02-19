@@ -61,10 +61,31 @@
     cursor: pointer;
 }
 
-.modal-dialog {
-    transform: translate(0, -50px) !important;
-}
-
 .modal-content {
     max-height: 90vh;
+}
+
+.mention {
+    font-weight: bold;
+    color: #007bff;
+}
+
+.at-symbol {
+    font-weight: normal;
+    color: black;
+}
+
+.email-text {
+    font-size: 0.85em;
+}
+.comment-box.empty::before {
+    content: attr(data-placeholder);
+    color: #aaa;
+    font-style: italic;
+    position: absolute;
+    pointer-events: none;
+}
+.comment-box {
+    min-height: 50px;
+    position: relative;
 }

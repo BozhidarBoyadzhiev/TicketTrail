@@ -63,8 +63,8 @@ public class NotificationService : INotificationService
             var notification = new Data.Notification
             {
                 UserId = user.Id,
-                Title = "New Comment Added",
-                Message = $"New comment on ticket: {ticket.Title}",
+                Title = @TicketTrail.Common.Notification.NewCommentAddedTitle,
+                Message = string.Format(@TicketTrail.Common.Notification.NewCommentAddedMessage, ticket.Title),
                 Type = NotificationType.NewCommentAdded,
                 TicketId = ticketId,
                 CommentId = commentId,
@@ -89,8 +89,8 @@ public class NotificationService : INotificationService
         var notification = new Data.Notification
         {
             UserId = mentionedUserId,
-            Title = "Mentioned in Comment",
-            Message = $"You were mentioned in a comment on ticket: {ticket.Title}",
+            Title = @TicketTrail.Common.Notification.MentionedCommentTitle,
+            Message = string.Format(@TicketTrail.Common.Notification.MentionedCommentMessage, ticket.Title),
             Type = NotificationType.TicketCommentMentioned,
             TicketId = ticketId,
             CommentId = commentId,
@@ -209,19 +209,15 @@ public class NotificationService : INotificationService
     {
         return type switch
         {
-            NotificationType.NewTicketCreated => ("New Ticket Created", $"A new ticket has been created: {ticketTitle}"),
-            NotificationType.TicketAssigned => ("Ticket Assigned", $"You have been assigned to ticket: {ticketTitle}"),
-            NotificationType.TicketStatusChanged => ("Ticket Status Updated", $"Status changed for ticket: {ticketTitle}"),
-            NotificationType.TicketPriorityUpdated => ("Ticket Priority Updated", $"Priority updated for ticket: {ticketTitle}"),
-            NotificationType.TicketDeadlineApproaching => ("Deadline Approaching", $"Ticket deadline approaching: {ticketTitle}"),
-            NotificationType.TicketCompleted => ("Ticket Completed", $"Ticket has been completed: {ticketTitle}"),
-            NotificationType.TicketReopened => ("Ticket Reopened", $"Ticket has been reopened: {ticketTitle}"),
-            NotificationType.TicketBlocked => ("Ticket Blocked", $"Ticket has been blocked: {ticketTitle}"),
-            NotificationType.TicketEscalated => ("Ticket Escalated", $"Ticket has been escalated: {ticketTitle}"),
-            NotificationType.BugReported => ("Bug Reported", $"A bug has been reported for ticket: {ticketTitle}"),
-            NotificationType.LateTicketNotification => ("Late Ticket Alert", $"Ticket is overdue: {ticketTitle}"),
-            NotificationType.TicketReassigned => ("Ticket Reassigned", $"Ticket has been reassigned: {ticketTitle}"),
-            _ => (customMessage ?? "Ticket Update", $"Update for ticket: {ticketTitle}"),
+            NotificationType.NewTicketCreated => (TicketTrail.Common.Notification.NewTicketCreatedTitle, string.Format(TicketTrail.Common.Notification.NewTicketCreatedMessage, ticketTitle)),
+            NotificationType.TicketAssigned => (TicketTrail.Common.Notification.TicketAssignedTitle, string.Format(TicketTrail.Common.Notification.TicketAssignedMessage, ticketTitle)),
+            NotificationType.TicketStatusChanged => (TicketTrail.Common.Notification.TicketStatusChangedTitle, string.Format(TicketTrail.Common.Notification.TicketStatusChangedMessage, ticketTitle)),
+            NotificationType.TicketPriorityUpdated => (TicketTrail.Common.Notification.TicketPriorityUpdatedTitle, string.Format(TicketTrail.Common.Notification.TicketPriorityUpdatedMessage, ticketTitle)),
+            NotificationType.TicketDeadlineApproaching => (TicketTrail.Common.Notification.TicketDeadlineApproachingTitle, string.Format(TicketTrail.Common.Notification.TicketDeadlineApproachingMessage, ticketTitle)),
+            NotificationType.TicketCompleted => (TicketTrail.Common.Notification.TicketCompletedTitle, string.Format(TicketTrail.Common.Notification.TicketCompletedMessage, ticketTitle)),
+            NotificationType.TicketReopened => (TicketTrail.Common.Notification.TicketReopenedTitle, string.Format(TicketTrail.Common.Notification.TicketReopenedMessage, ticketTitle)),
+            NotificationType.TicketReassigned => (TicketTrail.Common.Notification.TicketReassignedTitle, string.Format(TicketTrail.Common.Notification.TicketReassignedMessage, ticketTitle)),
+            _ => (customMessage ?? TicketTrail.Common.Notification.UpdatedTicketTitle, string.Format(TicketTrail.Common.Notification.UpdatedTicketMessage, ticketTitle)),
         };
     }
 
@@ -229,9 +225,9 @@ public class NotificationService : INotificationService
     {
         return type switch
         {
-            NotificationType.NewProjectCreated => ("New Project Created", $"A new project has been created: {projectTitle}"),
-            NotificationType.RoleAssignmentChanged => ("Role Assignment Changed", $"Your role has been updated in project: {projectTitle}"),
-            _ => ("Project Update", $"Update for project: {projectTitle}"),
+            NotificationType.NewProjectCreated => (TicketTrail.Common.Notification.NewProjectCreatedTitle, string.Format(TicketTrail.Common.Notification.NewProjectCreatedMessage, projectTitle)),
+            NotificationType.RoleAssignmentChanged => (TicketTrail.Common.Notification.RoleAssignmentChangedTitle, string.Format(TicketTrail.Common.Notification.RoleAssignmentChangedMessage, projectTitle)),
+            _ => (TicketTrail.Common.Notification.UpdatedProjectTitle, string.Format(TicketTrail.Common.Notification.UpdatedProjectMessage, projectTitle)),
         };
     }
 }
