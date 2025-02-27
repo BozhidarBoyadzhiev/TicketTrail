@@ -19,6 +19,9 @@ public enum NotificationType
     RoleAssignmentChanged,
     TicketReassigned,
     TicketCommentMentioned,
+    TicketDeleted,
+    NewIncidentCreated,
+    IncidentUpdated,
 }
 
 public class Notification : AuditableEntity
@@ -34,6 +37,8 @@ public class Notification : AuditableEntity
     public Ticket? Ticket { get; set; }
     public long? ProjectId { get; set; }
     public Project? Project { get; set; }
+    public long? IncidentId { get; set; }
+    public Incident? Incident { get; set; }
     public long? CommentId { get; set; }
     public Comment? Comment { get; set; }
 
@@ -69,6 +74,11 @@ public class Notification : AuditableEntity
             builder.HasOne(x => x.Ticket)
                 .WithMany()
                 .HasForeignKey(x => x.TicketId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.HasOne(x => x.Incident)
+                .WithMany()
+                .HasForeignKey(x => x.IncidentId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(x => x.Project)

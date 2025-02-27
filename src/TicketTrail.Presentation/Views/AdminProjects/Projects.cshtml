@@ -1,5 +1,4 @@
-﻿@using Microsoft.EntityFrameworkCore.Metadata.Internal
-@model IEnumerable<TicketTrail.Data.Project>
+﻿@model IEnumerable<TicketTrail.Data.Project>
 @{
     Layout = "_Layout";
     var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
@@ -74,9 +73,9 @@
                         <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
                         <td>
                             <div class="d-flex justify-content-center gap-2">
-                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name"
-                                   class="btn btn-sm btn-info" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageTicketsButtonText">
-                                    <i class="mdi mdi-ticket"></i>
+                                <a asp-action="Incidents" asp-controller="Incident" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name"
+                                   class="btn btn-sm btn-incidents" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageIncidentsButtonText">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
                                 </a>
 
                                 <a asp-action="Read" asp-route-projectId="@project.Id"

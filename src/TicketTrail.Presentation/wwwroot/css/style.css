@@ -26292,6 +26292,13 @@ dl li {
 }
 /*# sourceMappingURL=maps/style.css.map */
 
+.btn-incidents {
+  background-color: darkred !important;
+  color: white !important;
+  border: 1px solid #A0A0A0 !important;
+  transition: all 0.3s ease;
+}
+
 .btn-read {
   background-color: #FFFFFF !important;
   color: black !important;

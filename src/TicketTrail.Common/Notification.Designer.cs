@@ -69,6 +69,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Нов проблем беше създаден.
+        /// </summary>
+        public static string IncidentCreateMessage {
+            get {
+                return ResourceManager.GetString("IncidentCreateMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Нов проблем.
+        /// </summary>
+        public static string IncidentCreateTitle {
+            get {
+                return ResourceManager.GetString("IncidentCreateTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Зарежда....
         /// </summary>
         public static string LoadingText {
@@ -222,6 +240,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Задачата ({0}) беше изтрита.
+        /// </summary>
+        public static string TicketDeletedMessage {
+            get {
+                return ResourceManager.GetString("TicketDeletedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Изтрита задача.
+        /// </summary>
+        public static string TicketDeletedTitle {
+            get {
+                return ResourceManager.GetString("TicketDeletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Актулизация на приоритета на задачата: {0}.
         /// </summary>
         public static string TicketPriorityUpdatedMessage {
@@ -294,6 +330,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Актуализация на коментар: {0}.
+        /// </summary>
+        public static string UpdatedCommentMessage {
+            get {
+                return ResourceManager.GetString("UpdatedCommentMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Актуализация на коментар.
+        /// </summary>
+        public static string UpdatedCommentTitle {
+            get {
+                return ResourceManager.GetString("UpdatedCommentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Актуализация на проект: {0}.
         /// </summary>
         public static string UpdatedProjectMessage {
@@ -303,7 +357,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Актуализация на проекта.
+        ///   Looks up a localized string similar to Актуализация на проект.
         /// </summary>
         public static string UpdatedProjectTitle {
             get {
@@ -321,7 +375,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Актуализация на задачата.
+        ///   Looks up a localized string similar to Актуализация на задача.
         /// </summary>
         public static string UpdatedTicketTitle {
             get {

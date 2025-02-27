@@ -97,7 +97,7 @@
                                     </a>
 
                                     <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id" asp-route-projectId="@ticket.ProjectId" method="post"
-                                          onsubmit="return confirmDelete(
+                                          onsubmit="return confirmDelete(event,
                                               '@Html.Raw(Admin.DeleteConfirmationMessage)'
                                           ,'@Html.Raw(Admin.TitleConfirmationMessage)'
                                           ,'@Html.Raw(Admin.ButtonConfirmationMessage)'

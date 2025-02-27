@@ -80,7 +80,12 @@ function updateAllNotificationsModal(notifications) {
            onclick="markAsRead(event, '${notification.id}')">
             <div class="d-flex justify-content-between">
                 <div>
-                    <strong>${notification.title}</strong>
+                    <strong>
+                        ${notification.title} на 
+                        ${new Date(notification.createdAt).toLocaleDateString('bg-BG', { day: '2-digit', month: '2-digit', year: 'numeric' })} 
+                        в 
+                        ${new Date(notification.createdAt).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}
+                    </strong>
                     <p class="text-muted small mb-0">${notification.message}</p>
                 </div>
                 ${notification.isRead ? '' : '<span class="badge bg-danger">Не прочетено</span>'}

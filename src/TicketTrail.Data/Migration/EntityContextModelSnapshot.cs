@@ -348,6 +348,9 @@ namespace TicketTrail.Data.Migration
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -408,6 +411,9 @@ namespace TicketTrail.Data.Migration
                     b.Property<DateTime?>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<long?>("IncidentId")
+                        .HasColumnType("bigint");
+
                     b.Property<bool>("IsRead")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -449,6 +455,8 @@ namespace TicketTrail.Data.Migration
                     b.HasKey("Id");
 
                     b.HasIndex("CommentId");
+
+                    b.HasIndex("IncidentId");
 
                     b.HasIndex("ProjectId");
 
@@ -723,6 +731,11 @@ namespace TicketTrail.Data.Migration
                         .HasForeignKey("CommentId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("TicketTrail.Data.Incident", "Incident")
+                        .WithMany()
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("TicketTrail.Data.Project", "Project")
                         .WithMany()
                         .HasForeignKey("ProjectId")
@@ -740,6 +753,8 @@ namespace TicketTrail.Data.Migration
                         .IsRequired();
 
                     b.Navigation("Comment");
+
+                    b.Navigation("Incident");
 
                     b.Navigation("Project");
 

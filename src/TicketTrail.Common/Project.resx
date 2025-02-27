@@ -42,9 +42,6 @@
     <data name="ProjectCreateButtonText" xml:space="preserve">
         <value>Създай</value>
     </data>
-    <data name="ProjectCancelButtonText" xml:space="preserve">
-        <value>Върни се назад</value>
-    </data>
     <data name="ProjectNamePlaceholderText" xml:space="preserve">
         <value>Име</value>
     </data>
@@ -90,9 +87,6 @@
     <data name="DaysText" xml:space="preserve">
         <value>дни</value>
     </data>
-    <data name="ReturnToProjectsPageButtonText" xml:space="preserve">
-        <value>Върни се назад</value>
-    </data>
     <data name="ManageTicketsButtonText" xml:space="preserve">
         <value>Управлявай задачите</value>
     </data>
@@ -128,5 +122,8 @@
     </data>
     <data name="CannotPreviewText" xml:space="preserve">
         <value>Не може да се прегледа описанието</value>
+    </data>
+    <data name="ManageIncidentsButtonText" xml:space="preserve">
+        <value>Управлявай проблемите</value>
     </data>
 </root>

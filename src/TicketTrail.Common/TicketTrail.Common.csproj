@@ -67,6 +67,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Notification.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Incident.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Incident.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -129,6 +133,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Notification.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Incident.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Incident.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

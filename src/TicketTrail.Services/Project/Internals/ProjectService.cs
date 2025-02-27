@@ -27,15 +27,6 @@ internal class ProjectService : IProjectService
         this.notificationService = notificationService;
     }
 
-    public async Task<IEnumerable<Data.Project>> GetAllProjectsAsync()
-    {
-        return await this.dbContext.Projects
-            .Include(p => p.AssignedProjMaster)
-            .Include(p => p.Tickets)
-            .ThenInclude(t => t.Comments)
-            .ToListAsync();
-    }
-
     public async Task<Data.Project> CreateProjectAsync(Data.Project project)
     {
         project.CreatedOn = DateTime.UtcNow;
@@ -43,11 +34,11 @@ internal class ProjectService : IProjectService
         this.dbContext.Projects.Add(project);
         await this.dbContext.SaveChangesAsync();
 
-        await this.notificationService.CreateProjectNotificationAsync(
-                project.Id,
+        await this.notificationService.CreateNotificationAsync(
                 NotificationType.NewProjectCreated,
                 (Guid)project.AssignedProjMaster.FirstOrDefault()?.Id!,
-                project.CreatedBy!);
+                project.CreatedBy!,
+                project.Id);
 
         return project;
     }
@@ -56,6 +47,7 @@ internal class ProjectService : IProjectService
     {
         var existingProject = await this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Incidents)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == project.Id);
@@ -72,7 +64,7 @@ internal class ProjectService : IProjectService
 
         if (projectMasterChanged && newProjMaster.HasValue)
         {
-            await this.notificationService.CreateProjectNotificationAsync(
+            await this.notificationService.CreateNotificationAsync(
                 projectId: project.Id,
                 type: NotificationType.RoleAssignmentChanged,
                 userId: newProjMaster.Value,
@@ -90,7 +82,7 @@ internal class ProjectService : IProjectService
 
             foreach (var user in assignedUsers)
             {
-                await this.notificationService.CreateProjectNotificationAsync(
+                await this.notificationService.CreateNotificationAsync(
                     projectId: project.Id,
                     type: NotificationType.ProjectUpdated,
                     userId: user.Id,
@@ -113,7 +105,9 @@ internal class ProjectService : IProjectService
         var project = await this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
-            .ThenInclude(t => t.AssignedUsers).Include(project => project.Tickets)
+            .ThenInclude(t => t.AssignedUsers)
+            .Include(project => project.Incidents)
+            .Include(project => project.Tickets)
             .ThenInclude(ticket => ticket.Comments)
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
@@ -139,11 +133,11 @@ internal class ProjectService : IProjectService
 
             foreach (var user in allUsers)
             {
-                await this.notificationService.CreateProjectNotificationAsync(
-                    projectId,
+                await this.notificationService.CreateNotificationAsync(
                     NotificationType.ProjectUpdated,
                     user.Id,
-                    project.UpdatedBy ?? project.CreatedBy!);
+                    project.UpdatedBy ?? project.CreatedBy!,
+                    projectId);
             }
         }
 
@@ -170,6 +164,7 @@ internal class ProjectService : IProjectService
     {
         return await this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Incidents)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
@@ -179,6 +174,7 @@ internal class ProjectService : IProjectService
     {
         var query = this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Incidents)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
             .OrderByDescending(p => p.CreatedOn);

@@ -43,7 +43,7 @@
         <value>Презначена задача</value>
     </data>
     <data name="UpdatedTicketTitle" xml:space="preserve">
-        <value>Актуализация на задачата</value>
+        <value>Актуализация на задача</value>
     </data>
     <data name="NewProjectCreatedTitle" xml:space="preserve">
         <value>Създаден е нов проект</value>
@@ -52,7 +52,7 @@
         <value>Промяна на ролята</value>
     </data>
     <data name="UpdatedProjectTitle" xml:space="preserve">
-        <value>Актуализация на проекта</value>
+        <value>Актуализация на проект</value>
     </data>
     <data name="NewTicketCreatedMessage" xml:space="preserve">
         <value>Нова задача беше създадена: {0}</value>
@@ -107,5 +107,23 @@
     </data>
     <data name="AllNotificationsHeaderText" xml:space="preserve">
         <value>Всички известия</value>
+    </data>
+    <data name="IncidentCreateTitle" xml:space="preserve">
+        <value>Нов проблем</value>
+    </data>
+    <data name="IncidentCreateMessage" xml:space="preserve">
+        <value>Нов проблем беше създаден</value>
+    </data>
+    <data name="UpdatedCommentTitle" xml:space="preserve">
+        <value>Актуализация на коментар</value>
+    </data>
+    <data name="UpdatedCommentMessage" xml:space="preserve">
+        <value>Актуализация на коментар: {0}</value>
+    </data>
+    <data name="TicketDeletedTitle" xml:space="preserve">
+        <value>Изтрита задача</value>
+    </data>
+    <data name="TicketDeletedMessage" xml:space="preserve">
+        <value>Задачата ({0}) беше изтрита</value>
     </data>
 </root>

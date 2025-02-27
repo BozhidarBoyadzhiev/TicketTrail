@@ -1,0 +1,120 @@
+﻿@model IEnumerable<TicketTrail.Data.Incident>
+@{
+    Layout = "_Layout";
+    var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+    var paginationModel = new PaginationViewModel
+    {
+        CurrentPage = ViewBag.CurrentPage,
+        TotalPages = ViewBag.TotalPages,
+        ActionName = ViewBag.ActionName,
+    };
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        @if (TempData.ContainsKey("MessageText"))
+        {
+            <span class="profile-alert d-block alert alert-@TempData["MessageVariant"]">
+                @TempData["MessageText"]
+            </span>
+        }
+
+        <div class="d-flex justify-content-end align-items-center mb-4">
+            <a class="btn btn-primary" asp-action="Create" >
+                <i class="fas fa-plus me-2"></i>@Incident.IncidentCreateButtonText
+            </a>
+        </div>
+
+        <h2 class="text-center mb-4">@Incident.IncidentHeaderText</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr class="text-center">
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                    <th>@Incident.IncidentHeaderText</th>
+                </tr>
+                </thead>
+                <tbody class="text-center">
+                @foreach (var incident in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@incident.Title</td>
+                        <td class="fw-bold">@incident.Description</td>
+                        <td class="text-center">@incident.Tickets?.Count</td>
+                        <td class="text-muted font-weight-bold">
+                            @if (incident.OccurredOn.HasValue)
+                            {
+                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(incident.OccurredOn.Value, bulgarianTimeZone);
+                                @localTimeCreatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
+                        </td>
+                        <td class="text-muted font-weight-bold">@incident.CreatedBy</td>
+                        <td class="text-muted font-weight-bold">
+                            @if (incident.ResolvedOn.HasValue)
+                            {
+                                var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(incident.ResolvedOn.Value, bulgarianTimeZone);
+                                @localTimeUpdatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
+                        </td>
+                        <td class="text-muted font-weight-bold">@incident.Status</td>
+                        <td class="text-muted font-weight-bold">@incident.Severity</td>
+                        <td class="text-muted font-weight-bold">@incident.RootCause</td>
+                        <td class="text-muted font-weight-bold">@incident.Resolution</td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-incidentId="@incident.Id" asp-route-incidentName="@incident.Title"
+                                   class="btn btn-sm btn-info" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageTicketsButtonText">
+                                    <i class="mdi mdi-ticket"></i>
+                                </a>
+
+                                <a asp-action="Read" asp-route-incidentId="@incident.Id"
+                                   class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
+                                    <i class="mdi mdi-eye"></i>
+                                </a>
+
+                                <a asp-action="Update" asp-route-incidentId="@incident.Id"
+                                   class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+
+                                <form asp-action="Delete" asp-route-incidentId="@incident.Id" method="post"
+                                      onsubmit="return confirmDelete(event,
+                                          '@Html.Raw(Admin.DeleteConfirmationMessage)',
+                                      '@Html.Raw(Admin.TitleConfirmationMessage)',
+                                      '@Html.Raw(Admin.ButtonConfirmationMessage)',
+                                      '@Html.Raw(Admin.ButtonCancelMessage)')"
+                                      style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
+                                        <i class="mdi mdi-delete"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="paginationModel"/>
+    </div>
+</div>
+
+<script src="~/js/tooltip.js" defer></script>
+<script src="~/js/confirm-delete.js" defer></script>

@@ -53,12 +53,12 @@ internal class TicketService : ITicketService
         {
             foreach (var user in ticket.AssignedUsers)
             {
-                await this.notificationService.CreateTicketNotificationAsync(
-                    ticket.Id,
-                    ticket.ProjectId,
+                await this.notificationService.CreateNotificationAsync(
                     NotificationType.NewTicketCreated,
                     user.Id,
-                    ticket.CreatedBy!);
+                    ticket.CreatedBy!,
+                    ticketId: ticket.Id,
+                    projectId: ticket.ProjectId);
             }
         }
 
@@ -96,7 +96,6 @@ internal class TicketService : ITicketService
         bool priorityChanged = existingTicket.Priority != ticket.Priority;
         var existingUserIds = existingTicket.AssignedUsers.Select(u => u.Id).ToHashSet();
         var newUserIds = ticket.AssignedUsers.Select(u => u.Id).ToHashSet();
-        var newlyAssignedUsers = newUserIds.Except(existingUserIds).ToList();
 
         existingTicket.Title = ticket.Title;
         existingTicket.Description = ticket.Description;
@@ -111,12 +110,12 @@ internal class TicketService : ITicketService
         {
             foreach (var user in existingTicket.AssignedUsers)
             {
-                await this.notificationService.CreateTicketNotificationAsync(
-                    existingTicket.Id,
-                    existingTicket.ProjectId,
+                await this.notificationService.CreateNotificationAsync(
                     NotificationType.TicketStatusChanged,
                     user.Id,
-                    ticket.UpdatedBy!);
+                    ticket.UpdatedBy!,
+                    ticketId: existingTicket.Id,
+                    projectId: existingTicket.ProjectId);
             }
         }
 
@@ -124,22 +123,23 @@ internal class TicketService : ITicketService
         {
             foreach (var user in existingTicket.AssignedUsers)
             {
-                await this.notificationService.CreateTicketNotificationAsync(
-                    existingTicket.Id,
-                    existingTicket.ProjectId,
+                await this.notificationService.CreateNotificationAsync(
                     NotificationType.TicketPriorityUpdated,
                     user.Id,
-                    ticket.UpdatedBy!);
+                    ticket.UpdatedBy!,
+                    ticketId: existingTicket.Id,
+                    projectId: existingTicket.ProjectId);
             }
         }
 
-        foreach (var userId in newlyAssignedUsers)
+        foreach (var userId in newUserIds)
         {
-            await this.notificationService.CreateTicketAssignmentNotificationAsync(
-                existingTicket.Id,
-                existingTicket.ProjectId,
+            await this.notificationService.CreateNotificationAsync(
+                NotificationType.TicketAssigned,
                 userId,
-                ticket.UpdatedBy!);
+                ticket.UpdatedBy!,
+                ticketId: existingTicket.Id,
+                projectId: existingTicket.ProjectId);
         }
 
         if (attachmentsToDelete?.Any() == true)
@@ -192,13 +192,12 @@ internal class TicketService : ITicketService
         {
             foreach (var user in ticket.AssignedUsers)
             {
-                await this.notificationService.CreateTicketNotificationAsync(
-                    ticketId,
-                    ticket.ProjectId,
-                    NotificationType.TicketStatusChanged,
+                await this.notificationService.CreateNotificationAsync(
+                    NotificationType.TicketDeleted,
                     user.Id,
                     ticket.UpdatedBy ?? ticket.CreatedBy!,
-                    customMessage: "Ticket Deleted");
+                    ticketId: ticketId,
+                    projectId: ticket.ProjectId);
             }
         }
 
@@ -240,13 +239,14 @@ internal class TicketService : ITicketService
         this.dbContext.Comments.Add(comment);
         await this.dbContext.SaveChangesAsync();
 
-        await this.notificationService.CreateCommentNotificationAsync(
-            comment.TicketId,
-            comment.Id,
-            comment.CreatedBy!);
-
         var ticket = await this.dbContext.Tickets
+            .Include(t => t.AssignedUsers)
             .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
+
+        foreach (var user in ticket!.AssignedUsers)
+        {
+            await this.notificationService.CreateNotificationAsync(NotificationType.NewCommentAdded, user.Id, comment.CreatedBy!, comment.TicketId, comment.Id);
+        }
 
         if (ticket != null)
         {
@@ -375,12 +375,13 @@ internal class TicketService : ITicketService
                     {
                         if (ticket.AssignedUsers != null && ticket.AssignedUsers.Any(u => u.Id == user.Id))
                         {
-                            await this.notificationService.CreateMentionNotificationAsync(
+                            await this.notificationService.CreateNotificationAsync(
+                                NotificationType.TicketCommentMentioned,
+                                user.Id,
+                                comment.CreatedBy!,
                                 projectId,
                                 comment.TicketId,
-                                comment.Id,
-                                user.Id,
-                                comment.CreatedBy!);
+                                comment.Id);
                         }
                     }
                 }
