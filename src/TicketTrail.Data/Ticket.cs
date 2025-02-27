@@ -16,6 +16,8 @@ public class Ticket : AuditableEntity
     public DateTime DueTo { get; set; }
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
+    public long? IncidentId { get; set; }
+    public Incident? Incident { get; set; }
     public ICollection<Comment> Comments { get; set; } = new HashSet<Comment>();
     internal class Configuration : IEntityTypeConfiguration<Ticket>
     {
@@ -40,6 +42,11 @@ public class Ticket : AuditableEntity
                 .WithMany(x => x.Tickets)
                 .HasForeignKey(x => x.ProjectId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(x => x.Incident)
+                .WithMany(x => x.Tickets)
+                .HasForeignKey(x => x.IncidentId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasMany(x => x.AssignedUsers)
                 .WithMany(x => x.Tickets)

@@ -12,6 +12,7 @@ namespace TicketTrail.Data
         }
 
         public DbSet<Project> Projects { get; set; }
+        public DbSet<Incident> Incidents { get; set; }
         public DbSet<Ticket> Tickets { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }

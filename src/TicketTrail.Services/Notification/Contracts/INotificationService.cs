@@ -17,7 +17,7 @@ public interface INotificationService
     Task CreateProjectNotificationAsync(long projectId, NotificationType type, Guid userId, string createdBy);
 
     // General notification management
-    Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int take = 10);
+    Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int take = int.MaxValue);
     Task<int> GetUnreadCountAsync(Guid userId);
     Task MarkAsReadAsync(long notificationId);
     Task MarkAllAsReadAsync(Guid userId);

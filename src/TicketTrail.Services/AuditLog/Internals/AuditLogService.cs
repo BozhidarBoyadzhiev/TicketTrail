@@ -15,7 +15,7 @@ using TicketTrail.Services.Ticket.Contracts;
 
 namespace TicketTrail.Services.AuditLog.Internals;
 
-public class AuditLogService : IAuditLogService
+internal class AuditLogService : IAuditLogService
 {
     private readonly EntityContext dbContext;
     private readonly IProjectService projectService;

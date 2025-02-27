@@ -5,7 +5,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
@@ -13,9 +12,9 @@ using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Profile.Contracts;
 using TicketTrail.Services.Profile.Contracts.Models;
 
-namespace TicketTrail.Services.Profile;
+namespace TicketTrail.Services.Profile.Internals;
 
-public class ProfileService : IProfileService
+internal class ProfileService : IProfileService
 {
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuditLogService auditLogService;

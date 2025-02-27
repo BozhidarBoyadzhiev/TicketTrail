@@ -8,7 +8,7 @@ using TicketTrail.Services.Common.Models.Pagination;
 
 namespace TicketTrail.Services.Common.Internals;
 
-public class PaginationService<T> : IPaginationService<T>
+internal class PaginationService<T> : IPaginationService<T>
     where T : class
 {
     public async Task<PageResult<T>> GetPagedAsync(

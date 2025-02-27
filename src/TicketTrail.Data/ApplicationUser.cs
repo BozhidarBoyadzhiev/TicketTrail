@@ -8,4 +8,6 @@ public class ApplicationUser : IdentityUser<Guid>
 {
     public ICollection<Ticket> Tickets { get; set; } = new HashSet<Ticket>();
     public ICollection<Project> Projects { get; set; } = new HashSet<Project>();
+
+    public ICollection<Incident> Incidents { get; set; } = new HashSet<Incident>();
 }

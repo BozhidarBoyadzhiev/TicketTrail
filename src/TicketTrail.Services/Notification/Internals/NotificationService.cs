@@ -8,7 +8,7 @@ using TicketTrail.Services.Notification.Contracts;
 
 namespace TicketTrail.Services.Notification.Internals;
 
-public class NotificationService : INotificationService
+internal class NotificationService : INotificationService
 {
     private readonly EntityContext dbContext;
 
@@ -129,7 +129,7 @@ public class NotificationService : INotificationService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int take = 10)
+    public async Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int take)
     {
         return await this.dbContext.Notifications
             .Where(n => n.UserId == userId)

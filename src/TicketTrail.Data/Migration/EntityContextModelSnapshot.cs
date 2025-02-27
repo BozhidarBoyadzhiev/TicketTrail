@@ -22,6 +22,21 @@ namespace TicketTrail.Data.Migration
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ApplicationUserIncident", b =>
+                {
+                    b.Property<Guid>("AssignedUsersId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("IncidentsId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AssignedUsersId", "IncidentsId");
+
+                    b.HasIndex("IncidentsId");
+
+                    b.ToTable("IncidentUsers", (string)null);
+                });
+
             modelBuilder.Entity("ApplicationUserProject", b =>
                 {
                     b.Property<Guid>("AssignedProjMasterId")
@@ -325,6 +340,57 @@ namespace TicketTrail.Data.Migration
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("TicketTrail.Data.Incident", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("OccurredOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("ProjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ResolvedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RootCause")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("Incidents");
+                });
+
             modelBuilder.Entity("TicketTrail.Data.Notification", b =>
                 {
                     b.Property<long>("Id")
@@ -448,6 +514,9 @@ namespace TicketTrail.Data.Migration
                     b.Property<DateTime>("DueTo")
                         .HasColumnType("datetime2");
 
+                    b.Property<long?>("IncidentId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -473,6 +542,8 @@ namespace TicketTrail.Data.Migration
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IncidentId");
 
                     b.HasIndex("ProjectId");
 
@@ -525,6 +596,21 @@ namespace TicketTrail.Data.Migration
                     b.HasIndex("TicketId");
 
                     b.ToTable("TicketAttachments");
+                });
+
+            modelBuilder.Entity("ApplicationUserIncident", b =>
+                {
+                    b.HasOne("TicketTrail.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedUsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TicketTrail.Data.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("IncidentsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ApplicationUserProject", b =>
@@ -619,6 +705,17 @@ namespace TicketTrail.Data.Migration
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("TicketTrail.Data.Incident", b =>
+                {
+                    b.HasOne("TicketTrail.Data.Project", "Project")
+                        .WithMany("Incidents")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("TicketTrail.Data.Notification", b =>
                 {
                     b.HasOne("TicketTrail.Data.Comment", "Comment")
@@ -653,11 +750,18 @@ namespace TicketTrail.Data.Migration
 
             modelBuilder.Entity("TicketTrail.Data.Ticket", b =>
                 {
+                    b.HasOne("TicketTrail.Data.Incident", "Incident")
+                        .WithMany("Tickets")
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TicketTrail.Data.Project", "Project")
                         .WithMany("Tickets")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Incident");
 
                     b.Navigation("Project");
                 });
@@ -673,8 +777,15 @@ namespace TicketTrail.Data.Migration
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("TicketTrail.Data.Incident", b =>
+                {
+                    b.Navigation("Tickets");
+                });
+
             modelBuilder.Entity("TicketTrail.Data.Project", b =>
                 {
+                    b.Navigation("Incidents");
+
                     b.Navigation("Tickets");
                 });
 
