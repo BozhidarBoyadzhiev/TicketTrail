@@ -60,7 +60,43 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Затворен.
+        /// </summary>
+        public static string ClosedText {
+            get {
+                return ResourceManager.GetString("ClosedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно създадохте проблем.
+        /// </summary>
+        public static string CreationOfIncidentSuccessMessage {
+            get {
+                return ResourceManager.GetString("CreationOfIncidentSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Критична.
+        /// </summary>
+        public static string CriticalText {
+            get {
+                return ResourceManager.GetString("CriticalText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Описание.
+        /// </summary>
+        public static string DescriptionHeaderText {
+            get {
+                return ResourceManager.GetString("DescriptionHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създай проблем.
         /// </summary>
         public static string IncidentCreateButtonText {
             get {
@@ -69,11 +105,200 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Описание.
+        /// </summary>
+        public static string IncidentDescriptionFormText {
+            get {
+                return ResourceManager.GetString("IncidentDescriptionFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Описание на проблема.
+        /// </summary>
+        public static string IncidentDescriptionPlaceHolderText {
+            get {
+                return ResourceManager.GetString("IncidentDescriptionPlaceHolderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Създай нов проблем.
+        /// </summary>
+        public static string IncidentHeaderCreateFormText {
+            get {
+                return ResourceManager.GetString("IncidentHeaderCreateFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Проблеми.
         /// </summary>
         public static string IncidentHeaderText {
             get {
                 return ResourceManager.GetString("IncidentHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сериозност.
+        /// </summary>
+        public static string IncidentSeverityFormText {
+            get {
+                return ResourceManager.GetString("IncidentSeverityFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string IncidentTitleFormText {
+            get {
+                return ResourceManager.GetString("IncidentTitleFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие на проблема.
+        /// </summary>
+        public static string IncidentTitlePlaceholderText {
+            get {
+                return ResourceManager.GetString("IncidentTitlePlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to В процес.
+        /// </summary>
+        public static string InProgressText {
+            get {
+                return ResourceManager.GetString("InProgressText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ниска.
+        /// </summary>
+        public static string LowText {
+            get {
+                return ResourceManager.GetString("LowText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Средна.
+        /// </summary>
+        public static string MediumText {
+            get {
+                return ResourceManager.GetString("MediumText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Отворен.
+        /// </summary>
+        public static string OpenText {
+            get {
+                return ResourceManager.GetString("OpenText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Решение.
+        /// </summary>
+        public static string ResolutionHeaderText {
+            get {
+                return ResourceManager.GetString("ResolutionHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Разрешено на.
+        /// </summary>
+        public static string ResolvedOnHeaderText {
+            get {
+                return ResourceManager.GetString("ResolvedOnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Причина.
+        /// </summary>
+        public static string RootCauseFormText {
+            get {
+                return ResourceManager.GetString("RootCauseFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Причина.
+        /// </summary>
+        public static string RootCauseHeaderText {
+            get {
+                return ResourceManager.GetString("RootCauseHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Причината за поява на проблема.
+        /// </summary>
+        public static string RootCausePlaceholderText {
+            get {
+                return ResourceManager.GetString("RootCausePlaceholderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сериозност.
+        /// </summary>
+        public static string SeverityHeaderText {
+            get {
+                return ResourceManager.GetString("SeverityHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Статус.
+        /// </summary>
+        public static string StatusHeaderText {
+            get {
+                return ResourceManager.GetString("StatusHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Брой на задачите.
+        /// </summary>
+        public static string TicketsHeaderText {
+            get {
+                return ResourceManager.GetString("TicketsHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string TitleHeaderText {
+            get {
+                return ResourceManager.GetString("TitleHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавието на проблема а е задължително поле.
+        /// </summary>
+        public static string TitleRequiredErrorMessage {
+            get {
+                return ResourceManager.GetString("TitleRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавието на проблема трябва да бъде с дължина между {2} и {1} символа..
+        /// </summary>
+        public static string TitleStringLengthErrorMessage {
+            get {
+                return ResourceManager.GetString("TitleStringLengthErrorMessage", resourceCulture);
             }
         }
     }

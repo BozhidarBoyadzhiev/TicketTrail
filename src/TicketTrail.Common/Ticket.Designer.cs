@@ -96,7 +96,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Затворен.
+        ///   Looks up a localized string similar to Затворена.
         /// </summary>
         public static string ClosedText {
             get {
@@ -294,7 +294,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Отворен.
+        ///   Looks up a localized string similar to Отворена.
         /// </summary>
         public static string OpenText {
             get {

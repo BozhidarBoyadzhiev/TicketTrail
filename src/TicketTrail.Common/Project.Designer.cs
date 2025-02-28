@@ -168,6 +168,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Брой на проблемите.
+        /// </summary>
+        public static string IncidentsHeaderTableText {
+            get {
+                return ResourceManager.GetString("IncidentsHeaderTableText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Управлявай проблемите.
         /// </summary>
         public static string ManageIncidentsButtonText {

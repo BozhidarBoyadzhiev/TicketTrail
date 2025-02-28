@@ -40,13 +40,13 @@
         <value>Статус на задачата</value>
     </data>
     <data name="OpenText" xml:space="preserve">
-        <value>Отворен</value>
+        <value>Отворена</value>
     </data>
     <data name="InProgressText" xml:space="preserve">
         <value>В процес</value>
     </data>
     <data name="ClosedText" xml:space="preserve">
-        <value>Затворен</value>
+        <value>Затворена</value>
     </data>
     <data name="TicketPriorityFormText" xml:space="preserve">
         <value>Приоритет</value>

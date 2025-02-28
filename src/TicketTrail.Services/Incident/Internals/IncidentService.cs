@@ -29,7 +29,7 @@ internal class IncidentService : IIncidentService
 
     public async Task<Data.Incident> CreateIncidentAsync(Data.Incident incident)
     {
-        incident.OccurredOn = DateTime.UtcNow;
+        incident.CreatedOn = DateTime.UtcNow;
 
         this.dbContext.Incidents.Add(incident);
         await this.dbContext.SaveChangesAsync();
@@ -41,7 +41,7 @@ internal class IncidentService : IIncidentService
         foreach (var user in ticket!.AssignedUsers)
         {
             await this.notificationService.CreateNotificationAsync(
-                NotificationType.NewProjectCreated,
+                NotificationType.NewIncidentCreated,
                 user.Id,
                 incident.CreatedBy!,
                 projectId: incident.ProjectId);
@@ -52,17 +52,133 @@ internal class IncidentService : IIncidentService
 
     public async Task<Data.Incident> UpdateIncidentAsync(Data.Incident incident)
     {
-        throw new System.NotImplementedException();
+        var existingIncident = await this.dbContext.Incidents
+            .Include(p => p.AssignedUsers)
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.AssignedUsers)
+            .FirstOrDefaultAsync(p => p.Id == incident.Id);
+
+        if (existingIncident == null)
+        {
+            throw new Exception();
+        }
+
+        var existingAssignedUsers = existingIncident.AssignedUsers?.FirstOrDefault()?.Id;
+        var newProjMaster = incident.AssignedUsers?.FirstOrDefault()?.Id;
+
+        bool projectMasterChanged = existingAssignedUsers != newProjMaster;
+
+        if (projectMasterChanged && newProjMaster.HasValue)
+        {
+            await this.notificationService.CreateNotificationAsync(
+                type: NotificationType.RoleAssignmentChanged,
+                userId: newProjMaster.Value,
+                createdBy: incident.CreatedBy!,
+                projectId: incident.ProjectId,
+                incidentId: incident.Id);
+        }
+
+        bool significantUpdate = existingIncident.Title != incident.Title ||
+                                 existingIncident.Description != incident.Description;
+
+        if (significantUpdate)
+        {
+            var assignedUsers = existingIncident.Tickets
+                .SelectMany(t => t.AssignedUsers)
+                .DistinctBy(u => u.Id);
+
+            foreach (var user in assignedUsers)
+            {
+                await this.notificationService.CreateNotificationAsync(
+                    type: NotificationType.ProjectUpdated,
+                    userId: user.Id,
+                    createdBy: incident.UpdatedBy!,
+                    projectId: incident.ProjectId,
+                    incidentId: incident.Id);
+            }
+        }
+
+        existingIncident.Title = incident.Title;
+        existingIncident.Description = incident.Description;
+        existingIncident.ResolvedOn = incident.ResolvedOn;
+        existingIncident.Status = incident.Status;
+        existingIncident.Severity = incident.Severity;
+        existingIncident.RootCause = incident.RootCause;
+        existingIncident.Resolution = incident.Resolution;
+        existingIncident.UpdatedBy = incident.UpdatedBy;
+        existingIncident.UpdatedOn = incident.UpdatedOn;
+        existingIncident.AssignedUsers = incident.AssignedUsers!;
+
+        await this.dbContext.SaveChangesAsync();
+        return existingIncident;
     }
 
     public async Task<Data.Incident> DeleteIncidentAsync(long incidentId)
     {
-        throw new System.NotImplementedException();
+        var incident = await this.dbContext.Incidents
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets)
+            .ThenInclude(t => t.AssignedUsers)
+            .Include(i => i.Tickets)
+            .ThenInclude(t => t.Comments)
+            .FirstOrDefaultAsync(p => p.Id == incidentId);
+
+        if (incident != null)
+        {
+            var allUsers = new HashSet<ApplicationUser>();
+
+            if (incident.AssignedUsers?.Any() == true)
+            {
+                foreach (var master in incident.AssignedUsers)
+                {
+                    allUsers.Add(master);
+                }
+            }
+
+            foreach (var ticket in incident.Tickets)
+            {
+                foreach (var user in ticket.AssignedUsers)
+                {
+                    allUsers.Add(user);
+                }
+            }
+
+            foreach (var user in allUsers)
+            {
+                await this.notificationService.CreateNotificationAsync(
+                    NotificationType.IncidentUpdated,
+                    user.Id,
+                    incident.CreatedBy!,
+                    incidentId: incidentId);
+            }
+
+            foreach (var ticket in incident!.Tickets.ToList())
+            {
+                await this.notificationService.DeleteNotificationsForEntityAsync(
+                    NotificationType.TicketAssigned, ticket.Id);
+
+                this.dbContext.Comments.RemoveRange(ticket.Comments);
+                this.dbContext.Tickets.Remove(ticket);
+            }
+        }
+
+        await this.notificationService.DeleteNotificationsForEntityAsync(
+                NotificationType.NewIncidentCreated, incidentId);
+        await this.notificationService.DeleteNotificationsForEntityAsync(
+            NotificationType.IncidentUpdated, incidentId);
+
+        this.dbContext.Incidents.Remove(incident!);
+        await this.dbContext.SaveChangesAsync();
+        return incident!;
     }
 
-    public async Task<Data.Incident?> GetIncidentByIdAsync(long ticketId)
+    public async Task<Data.Incident?> GetIncidentByIdAsync(long incidentId)
     {
-        throw new System.NotImplementedException();
+        return await this.dbContext.Incidents
+            .Include(p => p.AssignedUsers)
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.Comments)
+            .FirstOrDefaultAsync(p => p.Id == incidentId);
     }
 
     public async Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(PaginationModel paginationParams)
@@ -71,7 +187,7 @@ internal class IncidentService : IIncidentService
             .Include(p => p.AssignedUsers)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
-            .OrderByDescending(p => p.OccurredOn);
+            .OrderByDescending(p => p.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

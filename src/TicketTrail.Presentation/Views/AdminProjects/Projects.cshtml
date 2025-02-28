@@ -33,6 +33,7 @@
                 <thead class="table-light">
                 <tr class="text-center">
                     <th>@Project.NameHeaderTableText</th>
+                    <th>@Project.IncidentsHeaderTableText</th>
                     <th>@Project.TicketsHeaderTableText</th>
                     <th>@Project.CreatedAtHeaderTableText</th>
                     <th>@Project.CreatedByHeaderTableText</th>
@@ -46,12 +47,12 @@
                 {
                     <tr>
                         <td class="fw-bold">@project.Name</td>
+                        <td class="text-center">@project.Incidents?.Count</td>
                         <td class="text-center">@project.Tickets?.Count</td>
                         <td class="text-muted font-weight-bold">
                             @if (project.CreatedOn.HasValue)
                             {
-                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn.Value, bulgarianTimeZone);
-                                @localTimeCreatedOn.ToString(T.DateFormat)
+                                @TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn.Value, bulgarianTimeZone).ToString(T.DateFormat)
                             }
                             else
                             {
@@ -62,8 +63,7 @@
                         <td class="text-muted font-weight-bold">
                             @if (project.UpdatedOn.HasValue)
                             {
-                                var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(project.UpdatedOn.Value, bulgarianTimeZone);
-                                @localTimeUpdatedOn.ToString(T.DateFormat)
+                                @TimeZoneInfo.ConvertTimeFromUtc(project.UpdatedOn.Value, bulgarianTimeZone).ToString(T.DateFormat)
                             }
                             else
                             {

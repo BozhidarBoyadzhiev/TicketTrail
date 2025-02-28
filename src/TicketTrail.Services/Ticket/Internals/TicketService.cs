@@ -245,7 +245,12 @@ internal class TicketService : ITicketService
 
         foreach (var user in ticket!.AssignedUsers)
         {
-            await this.notificationService.CreateNotificationAsync(NotificationType.NewCommentAdded, user.Id, comment.CreatedBy!, comment.TicketId, comment.Id);
+            await this.notificationService.CreateNotificationAsync(
+                NotificationType.NewCommentAdded,
+                user.Id,
+                comment.CreatedBy!,
+                ticketId: comment.TicketId,
+                commentId: comment.Id);
         }
 
         if (ticket != null)
@@ -379,9 +384,9 @@ internal class TicketService : ITicketService
                                 NotificationType.TicketCommentMentioned,
                                 user.Id,
                                 comment.CreatedBy!,
-                                projectId,
-                                comment.TicketId,
-                                comment.Id);
+                                projectId: projectId,
+                                ticketId: comment.TicketId,
+                                commentId: comment.Id);
                         }
                     }
                 }

@@ -19,9 +19,84 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     <data name="IncidentCreateButtonText" xml:space="preserve">
-        <value />
+        <value>Създай проблем</value>
     </data>
     <data name="IncidentHeaderText" xml:space="preserve">
-        <value />
+        <value>Проблеми</value>
+    </data>
+    <data name="TitleRequiredErrorMessage" xml:space="preserve">
+        <value>Заглавието на проблема а е задължително поле</value>
+    </data>
+    <data name="TitleStringLengthErrorMessage" xml:space="preserve">
+        <value>Заглавието на проблема трябва да бъде с дължина между {2} и {1} символа.</value>
+    </data>
+    <data name="TitleHeaderText" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="DescriptionHeaderText" xml:space="preserve">
+        <value>Описание</value>
+    </data>
+    <data name="TicketsHeaderText" xml:space="preserve">
+        <value>Брой на задачите</value>
+    </data>
+    <data name="StatusHeaderText" xml:space="preserve">
+        <value>Статус</value>
+    </data>
+    <data name="RootCauseHeaderText" xml:space="preserve">
+        <value>Причина</value>
+    </data>
+    <data name="SeverityHeaderText" xml:space="preserve">
+        <value>Сериозност</value>
+    </data>
+    <data name="ResolutionHeaderText" xml:space="preserve">
+        <value>Решение</value>
+    </data>
+    <data name="ResolvedOnHeaderText" xml:space="preserve">
+        <value>Разрешено на</value>
+    </data>
+    <data name="IncidentTitleFormText" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="IncidentTitlePlaceholderText" xml:space="preserve">
+        <value>Заглавие на проблема</value>
+    </data>
+    <data name="IncidentDescriptionFormText" xml:space="preserve">
+        <value>Описание</value>
+    </data>
+    <data name="IncidentDescriptionPlaceHolderText" xml:space="preserve">
+        <value>Описание на проблема</value>
+    </data>
+    <data name="IncidentSeverityFormText" xml:space="preserve">
+        <value>Сериозност</value>
+    </data>
+    <data name="LowText" xml:space="preserve">
+        <value>Ниска</value>
+    </data>
+    <data name="MediumText" xml:space="preserve">
+        <value>Средна</value>
+    </data>
+    <data name="CriticalText" xml:space="preserve">
+        <value>Критична</value>
+    </data>
+    <data name="OpenText" xml:space="preserve">
+        <value>Отворен</value>
+    </data>
+    <data name="InProgressText" xml:space="preserve">
+        <value>В процес</value>
+    </data>
+    <data name="ClosedText" xml:space="preserve">
+        <value>Затворен</value>
+    </data>
+    <data name="RootCauseFormText" xml:space="preserve">
+        <value>Причина</value>
+    </data>
+    <data name="RootCausePlaceholderText" xml:space="preserve">
+        <value>Причината за поява на проблема</value>
+    </data>
+    <data name="IncidentHeaderCreateFormText" xml:space="preserve">
+        <value>Създай нов проблем</value>
+    </data>
+    <data name="CreationOfIncidentSuccessMessage" xml:space="preserve">
+        <value>Успешно създадохте проблем</value>
     </data>
 </root>

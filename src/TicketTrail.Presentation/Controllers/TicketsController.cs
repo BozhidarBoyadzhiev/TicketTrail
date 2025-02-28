@@ -43,9 +43,11 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles="Admin")]
-    [HttpGet("{projectName}/tickets")]
+    [HttpGet("{projectName}/{incidentName}/tickets")]
     public async Task<IActionResult> Tickets(
         string projectName,
+        string incidentName,
+        long incidentId,
         long projectId,
         [FromQuery] PaginationModel paginationParams)
     {
@@ -72,7 +74,7 @@ public class TicketsController : Controller
         return this.View(projectViewModel);
     }
 
-    [HttpGet("{projectName}/tickets/view")]
+    [HttpGet("{projectName}/{incidentName}/tickets/view")]
     public async Task<IActionResult> Read(string projectName, long ticketId)
     {
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
@@ -128,7 +130,7 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles="Admin")]
-    [HttpGet("{projectName}/tickets/create")]
+    [HttpGet("{projectName}/{incidentName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, long projectId)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
@@ -151,7 +153,7 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles="Admin")]
-    [HttpGet("{projectName}/tickets/update")]
+    [HttpGet("{projectName}/{incidentName}/tickets/update")]
     public async Task<IActionResult> Update(string projectName, long ticketId)
     {
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
@@ -209,7 +211,7 @@ public class TicketsController : Controller
         return this.File(fileStream, contentType);
     }
 
-    [HttpPost("{projectName}/tickets/create")]
+    [HttpPost("{projectName}/{incidentName}/tickets/create")]
     [Authorize(Roles="Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TicketViewModel viewModel, string projectName, int projectId)
@@ -281,7 +283,7 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles="Admin")]
-    [HttpPost("{projectName}/tickets/update")]
+    [HttpPost("{projectName}/{incidentName}/tickets/update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, long ticketId)
     {
@@ -347,7 +349,7 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles="Admin")]
-    [HttpPost("{projectName}/tickets/delete")]
+    [HttpPost("{projectName}/{incidentName}/tickets/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(string projectName, long ticketId)
     {
@@ -377,7 +379,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, ticket!.ProjectId });
     }
 
-    [HttpPost("{projectName}/tickets/post-comment")]
+    [HttpPost("{projectName}/{incidentName}/tickets/post-comment")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PostAComment(CommentViewModel viewModel, string projectName, long ticketId)
     {

@@ -126,4 +126,7 @@
     <data name="ManageIncidentsButtonText" xml:space="preserve">
         <value>Управлявай проблемите</value>
     </data>
+    <data name="IncidentsHeaderTableText" xml:space="preserve">
+        <value>Брой на проблемите</value>
+    </data>
 </root>

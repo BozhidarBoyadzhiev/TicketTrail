@@ -302,7 +302,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasKey("Id");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.Comment", b =>
@@ -337,7 +337,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.Incident", b =>
@@ -351,12 +351,12 @@ namespace TicketTrail.Data.Migration
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("CreatedOn")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
-
-                    b.Property<DateTime>("OccurredOn")
-                        .HasColumnType("datetime2");
 
                     b.Property<long>("ProjectId")
                         .HasColumnType("bigint");
@@ -387,11 +387,17 @@ namespace TicketTrail.Data.Migration
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("Incidents");
+                    b.ToTable("Incidents", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.Notification", b =>
@@ -464,7 +470,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasIndex("UserId", "IsRead", "CreatedOn");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.Project", b =>
@@ -498,7 +504,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasKey("Id");
 
-                    b.ToTable("Projects");
+                    b.ToTable("Projects", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.Ticket", b =>
@@ -555,7 +561,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("Tickets");
+                    b.ToTable("Tickets", (string)null);
                 });
 
             modelBuilder.Entity("TicketTrail.Data.TicketAttachment", b =>
@@ -603,7 +609,7 @@ namespace TicketTrail.Data.Migration
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("TicketAttachments");
+                    b.ToTable("TicketAttachments", (string)null);
                 });
 
             modelBuilder.Entity("ApplicationUserIncident", b =>

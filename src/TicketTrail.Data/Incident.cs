@@ -5,11 +5,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace TicketTrail.Data;
 
-public class Incident : Entity
+public class Incident : AuditableEntity
 {
     public required string Title { get; set; }
     public string? Description { get; set; }
-    public DateTime? OccurredOn { get; set; }
     public DateTime? ResolvedOn { get; set; }
     public string? Status { get; set; }
     public string? Severity { get; set; }
@@ -17,7 +16,6 @@ public class Incident : Entity
     public string? Resolution { get; set; }
     public long ProjectId { get; set; }
     public Project? Project { get; set; }
-    public string? CreatedBy { get; set; }
     public ICollection<Ticket> Tickets { get; set; } = new HashSet<Ticket>();
     public ICollection<ApplicationUser> AssignedUsers { get; set; } = new HashSet<ApplicationUser>();
 
@@ -50,6 +48,11 @@ public class Incident : Entity
                 .WithMany(x => x.Incidents)
                 .HasForeignKey(x => x.ProjectId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(x => x.Tickets)
+                .WithOne(x => x.Incident)
+                .HasForeignKey(x => x.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(x => x.AssignedUsers)
                 .WithMany(x => x.Incidents)

@@ -38,7 +38,7 @@ internal class ProjectService : IProjectService
                 NotificationType.NewProjectCreated,
                 (Guid)project.AssignedProjMaster.FirstOrDefault()?.Id!,
                 project.CreatedBy!,
-                project.Id);
+                projectId: project.Id);
 
         return project;
     }
@@ -47,7 +47,7 @@ internal class ProjectService : IProjectService
     {
         var existingProject = await this.dbContext.Projects
             .Include(p => p.AssignedProjMaster)
-            .Include(p => p.Incidents)
+            .Include(p => p.Incidents).ThenInclude(incident => incident.AssignedUsers)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == project.Id);
@@ -65,10 +65,10 @@ internal class ProjectService : IProjectService
         if (projectMasterChanged && newProjMaster.HasValue)
         {
             await this.notificationService.CreateNotificationAsync(
-                projectId: project.Id,
                 type: NotificationType.RoleAssignmentChanged,
                 userId: newProjMaster.Value,
-                createdBy: project.UpdatedBy!);
+                createdBy: project.UpdatedBy!,
+                projectId: project.Id);
         }
 
         bool significantUpdate = existingProject.Name != project.Name ||
@@ -76,17 +76,17 @@ internal class ProjectService : IProjectService
 
         if (significantUpdate)
         {
-            var assignedUsers = existingProject.Tickets
-                .SelectMany(t => t.AssignedUsers)
+            var assignedUsers = existingProject.Incidents
+                .SelectMany(i => i.AssignedUsers)
                 .DistinctBy(u => u.Id);
 
             foreach (var user in assignedUsers)
             {
                 await this.notificationService.CreateNotificationAsync(
-                    projectId: project.Id,
                     type: NotificationType.ProjectUpdated,
                     userId: user.Id,
-                    createdBy: project.UpdatedBy!);
+                    createdBy: project.UpdatedBy!,
+                    projectId: project.Id);
             }
         }
 
@@ -107,6 +107,7 @@ internal class ProjectService : IProjectService
             .Include(p => p.Tickets)
             .ThenInclude(t => t.AssignedUsers)
             .Include(project => project.Incidents)
+            .ThenInclude(incident => incident.AssignedUsers)
             .Include(project => project.Tickets)
             .ThenInclude(ticket => ticket.Comments)
             .FirstOrDefaultAsync(p => p.Id == projectId);
@@ -137,7 +138,7 @@ internal class ProjectService : IProjectService
                     NotificationType.ProjectUpdated,
                     user.Id,
                     project.UpdatedBy ?? project.CreatedBy!,
-                    projectId);
+                    projectId: projectId);
             }
         }
 
