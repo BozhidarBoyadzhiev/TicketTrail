@@ -1,0 +1,99 @@
+﻿@model IncidentViewModel
+
+@{
+    Layout = "_Layout";
+}
+
+<div class="project-form col-lg-8 mx-auto">
+    <div class="form-container">
+
+        <h2 class="form-header">@Incident.IncidentHeaderUpdateFormText</h2>
+        <hr />
+
+        <form asp-action="Update" asp-controller="Incident" method="post"
+              asp-route-projectName="@Model.ProjectName">
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+            <div class="form-group text-center row justify-content-center" style="font-weight: normal">
+                <div class="col-md-8">
+                    <label asp-for="Resolution" class="form-label fw-bold">@Incident.ResolutionHeaderText</label>
+                    <textarea asp-for="Resolution" id="resolution-editor" class="form-control form-textarea" rows="4" placeholder="@Incident.ResolutionPlaceholderText"></textarea>
+                    <span asp-validation-for="Resolution" class="form-error"></span>
+                </div>
+            </div>
+
+            <input type="hidden" asp-for="ProjectId" value="@Model.ProjectId"/>
+            <input type="hidden" asp-for="Id" value="@Model.Id"/>
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label fw-bold">@Incident.IncidentTitleFormText</label>
+                <input asp-for="Title" class="form-control form-input" placeholder="@Incident.IncidentTitlePlaceholderText" />
+                <span asp-validation-for="Title" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label fw-bold">@Incident.IncidentDescriptionFormText</label>
+                <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" placeholder="@Incident.IncidentDescriptionPlaceHolderText"></textarea>
+                <span asp-validation-for="Description" class="form-error"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
+                    <select asp-for="Status" class="form-control form-select">
+                        <option value="@Incident.OpenText">@Incident.OpenText</option>
+                        <option value="@Incident.InProgressText">@Incident.InProgressText</option>
+                        <option value="@Incident.ClosedText">@Incident.ClosedText</option>
+                    </select>
+                    <span asp-validation-for="Status" class="form-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Severity" class="form-label fw-bold">@Incident.IncidentSeverityFormText</label>
+                    <select asp-for="Severity" class="form-control form-select">
+                        <option value="@Incident.LowText">@Incident.LowText</option>
+                        <option value="@Incident.MediumText">@Incident.MediumText</option>
+                        <option value="@Incident.CriticalText">@Incident.CriticalText</option>
+                    </select>
+                    <span asp-validation-for="Severity" class="form-error"></span>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RootCause" class="form-label fw-bold">@Incident.RootCauseFormText</label>
+                    <textarea asp-for="RootCause" id="root-cause-editor" class="form-control form-textarea" rows="4" placeholder="@Incident.RootCausePlaceholderText"></textarea>
+                    <span asp-validation-for="RootCause" class="form-error"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
+                    <select asp-for="AssignedUserEmails"
+                            data-search-placeholder="@Ticket.SearchUsersInputText"
+                            data-search-notfound="@Ticket.NoUsersFoundSearchInputText"
+                            class="form-select users-select"
+                            multiple="multiple"
+                            asp-items="@(new SelectList(Model.AvailableUsers, "Value", "Text"))">
+                    </select>
+                    <span asp-validation-for="AssignedUserEmails" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="form-button">
+                    @T.ApplyChangesButtonText
+                </button>
+                <a onclick="window.history.back()" class="cancel-button" style="text-decoration: none">
+                    @T.GoBackButton
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/tickets/select2-setup.js"></script>
+}

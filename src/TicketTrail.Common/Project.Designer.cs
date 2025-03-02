@@ -177,6 +177,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Списък с проблемите.
+        /// </summary>
+        public static string IncidentsListTitleText {
+            get {
+                return ResourceManager.GetString("IncidentsListTitleText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Управлявай проблемите.
         /// </summary>
         public static string ManageIncidentsButtonText {
@@ -222,11 +231,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Няма създадени задачи.
+        ///   Looks up a localized string similar to Няма създадени проблеми.
         /// </summary>
-        public static string NoTicketsMessage {
+        public static string NoIncidentsMessage {
             get {
-                return ResourceManager.GetString("NoTicketsMessage", resourceCulture);
+                return ResourceManager.GetString("NoIncidentsMessage", resourceCulture);
             }
         }
         
@@ -344,15 +353,6 @@ namespace TicketTrail.Common {
         public static string TicketsHeaderTableText {
             get {
                 return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Списък със задачите.
-        /// </summary>
-        public static string TicketsListTitleText {
-            get {
-                return ResourceManager.GetString("TicketsListTitleText", resourceCulture);
             }
         }
         

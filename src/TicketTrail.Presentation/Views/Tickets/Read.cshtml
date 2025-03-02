@@ -88,7 +88,8 @@
 
                         <div class="card mb-4 shadow-sm">
                             <form asp-action="PostAComment" asp-controller="Tickets" method="post"
-                                  asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
+                                  asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
+                                  asp-route-incidentName="@Model.IncidentName">
                                 <input type="hidden" asp-for="TicketId" value="@Model.Id" />
                                 <div class="mb-3">
                                     <div class="form-control comment-box" contenteditable="true" id="commentBox"
@@ -170,6 +171,10 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-project-diagram me-2"></i>@Ticket.ProjectNameText</span>
                             <span class="badge bg-primary">@Model.ProjectName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-exclamation-triangle me-2"></i>@Ticket.IncidentTitleText</span>
+                            <span class="badge bg-primary">@Model.IncidentName</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-clock me-2"></i>@Ticket.TicketDetailsDueToText</span>

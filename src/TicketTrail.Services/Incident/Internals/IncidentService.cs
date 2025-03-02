@@ -73,8 +73,8 @@ internal class IncidentService : IIncidentService
             await this.notificationService.CreateNotificationAsync(
                 type: NotificationType.RoleAssignmentChanged,
                 userId: newProjMaster.Value,
-                createdBy: incident.CreatedBy!,
-                projectId: incident.ProjectId,
+                createdBy: existingIncident.CreatedBy!,
+                projectId: existingIncident.ProjectId,
                 incidentId: incident.Id);
         }
 
@@ -92,8 +92,8 @@ internal class IncidentService : IIncidentService
                 await this.notificationService.CreateNotificationAsync(
                     type: NotificationType.ProjectUpdated,
                     userId: user.Id,
-                    createdBy: incident.UpdatedBy!,
-                    projectId: incident.ProjectId,
+                    createdBy: existingIncident.UpdatedBy!,
+                    projectId: existingIncident.ProjectId,
                     incidentId: incident.Id);
             }
         }
@@ -181,12 +181,13 @@ internal class IncidentService : IIncidentService
             .FirstOrDefaultAsync(p => p.Id == incidentId);
     }
 
-    public async Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(PaginationModel paginationParams)
+    public async Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(long projectId, PaginationModel paginationParams)
     {
         var query = this.dbContext.Incidents
             .Include(p => p.AssignedUsers)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
+            .Where(i => i.ProjectId == projectId)
             .OrderByDescending(p => p.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);

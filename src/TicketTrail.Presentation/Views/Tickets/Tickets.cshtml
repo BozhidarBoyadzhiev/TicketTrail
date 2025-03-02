@@ -13,116 +13,119 @@
         RouteValues = Model.RouteValues,
     };
 }
-<div class="container mt-5">
-    <div class="card">
-        <div class="card-body">
 
-            @if (TempData.ContainsKey("TicketMessageText"))
-            {
-                <span class="profile-alert d-block alert alert-@TempData["TicketMessageVariant"]">
-                    @TempData["TicketMessageText"]
-                </span>
-            }
+<div class="card">
+    <div class="card-body">
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="card-title">@Ticket.TicketHeaderCardText - @Model.Name</h2>
-                <a class="btn btn-primary" asp-action="Create" asp-route-projectName="@Model.Name" asp-route-projectId="@Model.Id">
-                    <i class="fas fa-plus me-2"></i>@Ticket.AddTicketButtonText
-                </a>
-            </div>
+        @if (TempData.ContainsKey("TicketMessageText"))
+        {
+            <span class="profile-alert d-block alert alert-@TempData["TicketMessageVariant"]">
+                @TempData["TicketMessageText"]
+            </span>
+        }
 
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-light">
-                    <tr class="text-center">
-                        <th>@Ticket.TitleHeaderText</th>
-                        <th>@Ticket.StatusHeaderText</th>
-                        <th>@Ticket.PriorityHeaderText</th>
-                        <th>@Project.CreatedAtHeaderTableText</th>
-                        <th>@Project.CreatedByHeaderTableText</th>
-                        <th>@Project.UpdateOnByHeaderTableText</th>
-                        <th>@Project.UpdateByHeaderTableText</th>
-                        <th>@Project.ActionsHeaderTableText</th>
-                    </tr>
-                    </thead>
-                    <tbody class="text-center">
-                    @foreach (var ticket in Model.Tickets)
-                    {
-                        <tr>
-                            <td>@ticket.Title</td>
-                            <td>
-                                <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
-                                    @ticket.Status
-                                </span>
-                            </td>
-                            <td>
-                                <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
-                                    @ticket.Priority
-                                </span>
-                            </td>
-                            <td class="text-muted font-weight-bold">
-                                @if (ticket.CreatedOn.HasValue)
-                                {
-                                    var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.CreatedOn.Value, bulgarianTimeZone);
-                                    @localTimeCreatedOn.ToString(T.DateFormat)
-                                }
-                                else
-                                {
-                                    @:---
-                                }
-                            </td>
-                            <td>@ticket.CreatedBy</td>
-                            <td class="text-muted font-weight-bold">
-                                @if (ticket.UpdatedOn.HasValue)
-                                {
-                                    var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.UpdatedOn.Value, bulgarianTimeZone);
-                                    @localTimeUpdatedOn.ToString(T.DateFormat)
-                                }
-                                else
-                                {
-                                    @:---
-                                }
-                            </td>
-                            <td>@(ticket.UpdatedBy ?? "---")</td>
-                            <td>
-                                <div class="d-flex justify-content-center gap-2">
-                                    <a asp-action="Read" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
-                                       class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
-                                        <i class="mdi mdi-eye"></i>
-                                    </a>
-                                    
-                                    <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
-                                       class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
-                                        <i class="mdi mdi-pencil"></i>
-                                    </a>
-
-                                    <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id" asp-route-projectId="@ticket.ProjectId" method="post"
-                                          onsubmit="return confirmDelete(event,
-                                              '@Html.Raw(Admin.DeleteConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.TitleConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
-                                          ,'@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
-                                        <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
-                                            <i class="mdi mdi-delete"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-
-            <partial name="_Pagination" model="paginationModel"/>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="card-title">@Ticket.TicketHeaderCardText - @Model.Tickets.FirstOrDefault()!.IncidentName</h2>
+            <a class="btn btn-primary" asp-action="Create" 
+               asp-route-projectName="@Model.Name" asp-route-projectId="@Model.Id"
+               asp-route-incidentName="@Model.Tickets.FirstOrDefault()!.IncidentName" asp-route-incidentId="@Model.Tickets.FirstOrDefault()!.IncidentId">
+                <i class="fas fa-plus me-2"></i>@Ticket.AddTicketButtonText
+            </a>
         </div>
-    </div>
 
-    <a onclick="window.history.back()" class="btn btn-primary mt-4">
-        <i class="fas fa-arrow-left me-2"></i>
-        @T.GoBackButton
-    </a>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                <tr class="text-center">
+                    <th>@Ticket.TitleHeaderText</th>
+                    <th>@Ticket.StatusHeaderText</th>
+                    <th>@Ticket.PriorityHeaderText</th>
+                    <th>@Project.CreatedAtHeaderTableText</th>
+                    <th>@Project.CreatedByHeaderTableText</th>
+                    <th>@Project.UpdateOnByHeaderTableText</th>
+                    <th>@Project.UpdateByHeaderTableText</th>
+                    <th>@Project.ActionsHeaderTableText</th>
+                </tr>
+                </thead>
+                <tbody class="text-center">
+                @foreach (var ticket in Model.Tickets)
+                {
+                    <tr>
+                        <td>@ticket.Title</td>
+                        <td>
+                            <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
+                                @ticket.Status
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
+                                @ticket.Priority
+                            </span>
+                        </td>
+                        <td class="text-muted font-weight-bold">
+                            @if (ticket.CreatedOn.HasValue)
+                            {
+                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.CreatedOn.Value, bulgarianTimeZone);
+                                @localTimeCreatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
+                        </td>
+                        <td>@ticket.CreatedBy</td>
+                        <td class="text-muted font-weight-bold">
+                            @if (ticket.UpdatedOn.HasValue)
+                            {
+                                var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.UpdatedOn.Value, bulgarianTimeZone);
+                                @localTimeUpdatedOn.ToString(T.DateFormat)
+                            }
+                            else
+                            {
+                                @:---
+                            }
+                        </td>
+                        <td>@(ticket.UpdatedBy ?? "---")</td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-action="Read" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
+                                   asp-route-incidentName="@Model.Tickets.FirstOrDefault()!.IncidentName"
+                                   class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
+                                    <i class="mdi mdi-eye"></i>
+                                </a>
+                                
+                                <a asp-action="Update" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
+                                   asp-route-incidentName="@Model.Tickets.FirstOrDefault()!.IncidentName"
+                                   class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+
+                                <form asp-action="Delete" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id" asp-route-incidentName="@Model.Tickets.FirstOrDefault()!.IncidentName" method="post"
+                                      onsubmit="return confirmDelete(event,
+                                          '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-delete" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.DeleteButtonText">
+                                        <i class="mdi mdi-delete"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="paginationModel"/>
+    </div>
 </div>
+
+<a onclick="window.history.back()" class="btn btn-primary mt-4">
+    <i class="fas fa-arrow-left me-2"></i>
+    @T.GoBackButton
+</a>
 
 <script src="~/js/tooltip.js" defer></script>
 <script src="~/js/confirm-delete.js" defer></script>

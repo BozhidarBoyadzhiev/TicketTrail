@@ -42,9 +42,6 @@
     <data name="StatusHeaderText" xml:space="preserve">
         <value>Статус</value>
     </data>
-    <data name="RootCauseHeaderText" xml:space="preserve">
-        <value>Причина</value>
-    </data>
     <data name="SeverityHeaderText" xml:space="preserve">
         <value>Сериозност</value>
     </data>
@@ -98,5 +95,53 @@
     </data>
     <data name="CreationOfIncidentSuccessMessage" xml:space="preserve">
         <value>Успешно създадохте проблем</value>
+    </data>
+    <data name="UpdateOfIncidentSuccessMessage" xml:space="preserve">
+        <value>Успешно обновихте проблема</value>
+    </data>
+    <data name="DeletionOfIncidentSuccessMessage" xml:space="preserve">
+        <value>Успешно изтрихте проблема</value>
+    </data>
+    <data name="IncidentHeaderUpdateFormText" xml:space="preserve">
+        <value>Обнови проблем</value>
+    </data>
+    <data name="ResolutionPlaceholderText" xml:space="preserve">
+        <value>Решение на проблема</value>
+    </data>
+    <data name="CreatedIncidentText" xml:space="preserve">
+        <value>Създаден проблем: {0}</value>
+    </data>
+    <data name="UpdatedIncidentText" xml:space="preserve">
+        <value>Актуализиран проблем: {0}</value>
+    </data>
+    <data name="DeletedIncidentText" xml:space="preserve">
+        <value>Изтрит проблем: {0}</value>
+    </data>
+    <data name="IncidentsCountText" xml:space="preserve">
+        <value>Брой на проблемите</value>
+    </data>
+    <data name="TicketsListTitleText" xml:space="preserve">
+        <value>Списък със задачите</value>
+    </data>
+    <data name="NoTicketsMessage" xml:space="preserve">
+        <value>Няма създадени задачи</value>
+    </data>
+    <data name="IncidentTimelineHeader" xml:space="preserve">
+        <value>Хронология на проблема</value>
+    </data>
+    <data name="IncidentDetailsHeader" xml:space="preserve">
+        <value>Подробности за проблема</value>
+    </data>
+    <data name="RootCauseHeaderText" xml:space="preserve">
+        <value>Причина</value>
+    </data>
+    <data name="PendingResolutionText" xml:space="preserve">
+        <value>В очакване на решение</value>
+    </data>
+    <data name="ResolvedText" xml:space="preserve">
+        <value>Проблема е разрешен</value>
+    </data>
+    <data name="PendingResolutionMessage" xml:space="preserve">
+        <value>Няма решение на проблема все още</value>
     </data>
 </root>

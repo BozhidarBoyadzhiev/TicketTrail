@@ -9,7 +9,8 @@
         public class TicketViewModel
         {
             public long Id { get; set; }
-            public int ProjectId { get; set; }
+            public long ProjectId { get; set; }
+            public long IncidentId { get; set; }
 
             [Required(
                 ErrorMessageResourceType = typeof(Common.Ticket),
@@ -46,6 +47,7 @@
             public DateTime? UpdatedOn { get; set; }
             public string? UpdatedBy { get; set; }
             public string? ProjectName { get; set; }
+            public string? IncidentName { get; set; }
             public string? TicketName { get; set; }
             public List<string>? AssignedUserEmails { get; set; }
             public List<SelectListItem> AvailableUsers { get; set; } = new();

@@ -60,11 +60,12 @@ public class AdminProjectsController : Controller
         }
 
         var users = await this.userManager.Users.ToListAsync();
-        var availableUsers = users.Select(u => new SelectListItem
-        {
-            Value = u.Email,
-            Text = u.Email,
-        }).ToList();
+        var availableUsers = users
+            .Select(u => new SelectListItem
+            {
+                Value = u.Email,
+                Text = u.Email,
+            }).ToList();
 
         var pagedAuditLogs = await this.auditLogService.GetPagedLogsAsync(paginationParams, projectId);
 
@@ -81,7 +82,7 @@ public class AdminProjectsController : Controller
             },
         };
 
-        var projectViewModel = projectDb.ToViewModel(projectDb.Tickets, pagination);
+        var projectViewModel = projectDb.ToViewModel(incidents: projectDb.Incidents, pagination: pagination);
 
         projectViewModel.Updates = updates;
         projectViewModel.AssignedUserEmails = (projectDb.AssignedProjMaster?
@@ -141,21 +142,12 @@ public class AdminProjectsController : Controller
             }
         }
 
+        await this.projectService.CreateProjectAsync(project);
+
+        await this.auditLogService.RecordCreateAuditLogAsync<Project>(this, project);
+
         this.TempData["MessageText"] = Admin.CreationOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";
-
-        var user = await this.userManager.GetUserAsync(this.User);
-
-        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
-        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
-        await this.auditLogService.LogActionAsync(
-            user!.Email!,
-            actionName,
-            currentUrl,
-            null!,
-            new { project.Name, project.Description });
-
-        await this.projectService.CreateProjectAsync(project);
 
         return this.RedirectToAction(nameof(this.Projects));
     }
@@ -164,22 +156,24 @@ public class AdminProjectsController : Controller
     public async Task<IActionResult> Update(int projectId)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
-        var allUsers = await this.userManager.Users.ToListAsync();
+        var projectManagers = await this.userManager.GetUsersInRoleAsync("ProjectManager");
 
         var project = new ProjectsViewModel()
         {
-            Id = (int)projectDb!.Id,
-            Name = projectDb!.Name,
-            Description = projectDb!.Description,
+            Id = projectDb!.Id,
+            Name = projectDb.Name,
+            Description = projectDb.Description,
             AssignedUserEmails = (projectDb.AssignedProjMaster?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
 
-        project.AvailableUsers = allUsers.Select(u => new SelectListItem
-        {
-            Value = u.Email,
-            Text = u.Email,
-            Selected = project.AssignedUserEmails.Contains(u.Email!),
-        }).ToList();
+        project.AvailableUsers = projectManagers
+            .Select(u => new SelectListItem
+            {
+                Value = u.Email,
+                Text = u.Email,
+                Selected = project.AssignedUserEmails.Contains(u.Email!),
+            })
+            .ToList();
 
         return this.View(project);
     }
@@ -205,20 +199,7 @@ public class AdminProjectsController : Controller
             UpdatedOn = DateTime.UtcNow,
         };
 
-        var changes = await this.auditLogService.GetProjectAuditLog(
-            viewModel.Id,
-            viewModel.Name!,
-            viewModel.Description!,
-            viewModel.AssignedUserEmails!);
-
-        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
-        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
-        await this.auditLogService.LogActionAsync(
-            user!.Email!,
-            actionName,
-            currentUrl,
-            viewModel.Id.ToString(),
-            changes);
+        await this.auditLogService.RecordUpdateAuditLogAsync<Project, ProjectsViewModel>(this, viewModel);
 
         var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
         project.AssignedProjMaster.Clear();
@@ -248,18 +229,7 @@ public class AdminProjectsController : Controller
             return this.RedirectToAction(nameof(this.Projects));
         }
 
-        var project = await this.projectService.GetProjectByIdAsync(projectId);
-
-        var user = await this.userManager.GetUserAsync(this.User);
-
-        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
-        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
-        await this.auditLogService.LogActionAsync(
-            user!.Email!,
-            actionName,
-            currentUrl,
-            projectId.ToString(),
-            new { project!.Name, project.Description });
+        await this.auditLogService.RecordDeleteAuditLogAsync<Project>(this, projectId);
 
         this.TempData["MessageText"] = Admin.DeletionOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";

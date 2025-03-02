@@ -90,11 +90,11 @@
     <data name="ManageTicketsButtonText" xml:space="preserve">
         <value>Управлявай задачите</value>
     </data>
-    <data name="TicketsListTitleText" xml:space="preserve">
-        <value>Списък със задачите</value>
+    <data name="IncidentsListTitleText" xml:space="preserve">
+        <value>Списък с проблемите</value>
     </data>
-    <data name="NoTicketsMessage" xml:space="preserve">
-        <value>Няма създадени задачи</value>
+    <data name="NoIncidentsMessage" xml:space="preserve">
+        <value>Няма създадени проблеми</value>
     </data>
     <data name="ProjectDescriptionTitleText" xml:space="preserve">
         <value>Описание на проекта</value>

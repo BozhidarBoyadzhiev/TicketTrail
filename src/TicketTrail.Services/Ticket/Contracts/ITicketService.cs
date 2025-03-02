@@ -12,11 +12,7 @@ public interface ITicketService
     Task<Data.Ticket> UpdateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments,  List<string>? attachmentsToDelete);
     Task<Data.Ticket> DeleteTicketAsync(long ticketId);
     Task<PageResult<Data.Ticket>> GetPagedTicketsByAssignedUserAsync(PaginationModel paginationParams, string email);
-    Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId);
     Task<Data.Ticket?> GetTicketByIdAsync(long id);
     Task<Data.Comment?> PostACommentAsync(Data.Comment comment);
-    Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, PaginationModel paginationParams);
-    Task DeleteAttachmentsAsync(long ticketId);
-    Task DeleteAttachmentAsync(long attachmentId);
-    Task AddAttachmentsToTicketAsync(long ticketId, List<IFormFile> attachments);
+    Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, long incidentId, PaginationModel paginationParams);
 }

@@ -6,14 +6,15 @@
 
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
-        <h2 class="form-header">@Ticket.TicketHeaderUpdateFormText - "@Model.ProjectName"</h2>
+        <h2 class="form-header">@Ticket.TicketHeaderUpdateFormText - @Model.IncidentName</h2>
         <hr />
         <form asp-action="Update"
               asp-controller="Tickets"
               method="post"
               enctype="multipart/form-data"
               asp-route-projectName="@Model.ProjectName"
-              asp-route-ticketId="@Model.Id">
+              asp-route-ticketId="@Model.Id"
+              asp-route-incidentName="@Model.IncidentName">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
             <input type="hidden" asp-for="ProjectId" />
             <input type="hidden" asp-for="Page" value="Update"/>

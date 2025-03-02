@@ -217,14 +217,6 @@ internal class TicketService : ITicketService
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
-    public async Task<IEnumerable<Data.Ticket>> GetAllTicketsByProjectIdAsync(long projectId)
-    {
-        return await this.dbContext.Tickets
-            .Include(t => t.Comments)
-            .Where(t => t.ProjectId == projectId)
-            .ToListAsync();
-    }
-
     public async Task<Data.Ticket?> GetTicketByIdAsync(long ticketId)
     {
         return await this.dbContext.Tickets
@@ -261,10 +253,10 @@ internal class TicketService : ITicketService
         return comment;
     }
 
-    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, PaginationModel paginationParams)
+    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, long incidentId, PaginationModel paginationParams)
     {
         var query = this.dbContext.Tickets
-            .Where(t => t.ProjectId == projectId)
+            .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId)
             .OrderByDescending(t => t.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);

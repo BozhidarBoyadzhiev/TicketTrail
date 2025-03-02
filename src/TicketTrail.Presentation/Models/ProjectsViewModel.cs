@@ -35,9 +35,11 @@ public class ProjectsViewModel : PaginationViewModel
     public string? UpdatedBy { get; set; }
     public int TicketCount { get; set; }
     public int IncidentCount { get; set; }
+    public long IncidentId { get; set; }
     public PaginationViewModel? Pagination { get; set; }
     public List<string>? AssignedUserEmails { get; set; }
     public List<SelectListItem> AvailableUsers { get; set; } = new();
     public ICollection<TicketViewModel> Tickets { get; set; } = new HashSet<TicketViewModel>();
+    public ICollection<IncidentViewModel> Incidents { get; set; } = new HashSet<IncidentViewModel>();
     public ICollection<ProjectUpdateInfoViewModel> Updates { get; set; } = new HashSet<ProjectUpdateInfoViewModel>();
 }

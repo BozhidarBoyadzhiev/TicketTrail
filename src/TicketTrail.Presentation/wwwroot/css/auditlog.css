@@ -1,0 +1,11 @@
+﻿.modal-scrollable {
+    overflow-y: auto;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+.modal-body pre {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    overflow-x: auto;
+}

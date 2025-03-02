@@ -9,5 +9,5 @@ public interface IIncidentService
     public Task<Data.Incident> UpdateIncidentAsync(Data.Incident incident);
     Task<Data.Incident> DeleteIncidentAsync(long incidentId);
     Task<Data.Incident?> GetIncidentByIdAsync(long incidentId);
-    Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(PaginationModel paginationParams);
+    Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(long projectId, PaginationModel paginationParams);
 }

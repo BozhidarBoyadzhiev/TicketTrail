@@ -12,6 +12,8 @@ public static class TicketHelper
         { Ticket.OpenText, "success" },
         { Ticket.InProgressText, "warning" },
         { Ticket.ClosedText, "danger" },
+        { Incident.OpenText, "success" },
+        { Incident.ClosedText, "danger" },
     };
 
     public static Dictionary<string, string> PriorityColors => new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -19,6 +21,9 @@ public static class TicketHelper
         { Ticket.LowText, "secondary" },
         { Ticket.MediumText, "warning" },
         { Ticket.HighText, "danger" },
+        { Incident.LowText, "secondary" },
+        { Incident.MediumText, "warning" },
+        { Incident.CriticalText, "danger" },
     };
 
     public static TimeZoneInfo BulgarianTimeZone => TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");

@@ -80,6 +80,12 @@
                                 </li>
                                 <li class="d-flex justify-content-between align-items-center mb-3">
                                     <span>
+                                        <i class="fa-solid fa-circle-exclamation me-2"></i>@Incident.IncidentsCountText
+                                    </span>
+                                    <span class="badge bg-white text-primary fs-6">@Model.IncidentCount</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center mb-3">
+                                    <span>
                                         <i class="fas fa-clock me-2"></i>@Project.ActiveDurationText
                                     </span>
                                     <span class="badge bg-white text-primary fs-6">
@@ -115,20 +121,20 @@
 
             <div class="mt-5">
                 <h3 class="h4 text-primary mb-4">
-                    <i class="fas fa-ticket-alt me-2"></i>@Project.TicketsListTitleText
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>@Project.IncidentsListTitleText
                 </h3>
 
-                @if (Model.TicketCount > 0)
+                @if (Model.IncidentCount > 0)
                 {
                 var counter = 0;
                 <div class="row g-4">
-                    @foreach (var ticket in Model.Tickets)
+                    @foreach (var incident in Model.Incidents)
                     {
                     counter++;
                     <div class="col-md-6 col-xl-4">
                         <div class="card h-100 border-primary shadow-hover">
                             <div class="card-header bg-primary-soft d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">@ticket.Title</h5>
+                                <h5 class="mb-0">@incident.Title</h5>
                                 <span class="badge bg-primary rounded-pill">
                                     @(counter)
                                 </span>
@@ -137,29 +143,29 @@
                                 <div class="d-flex justify-content-between align-items-center small mb-3">
                                     <span>
                                         <i class="fas fa-info-circle me-1"></i>
-                                        <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")"
+                                        <span class="badge bg-@(statusColors.ContainsKey(incident.Status!) ? statusColors[incident.Status!] : "secondary")"
                                               data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText">
-                                            @ticket.Status
+                                            @incident.Status
                                         </span>
                                     </span>
                                     <span>
                                         <i class="fas fa-exclamation-triangle me-1"></i>
-                                        <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")"
+                                        <span class="badge bg-@(priorityColors.ContainsKey(incident.Severity!) ? priorityColors[incident.Severity!] : "secondary")"
                                               data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText">
-                                            @ticket.Priority
+                                            @incident.Severity
                                         </span>
                                     </span>
                                 </div>
 
                                 <p class="text-muted small mb-3">
                                     <i class="fas fa-calendar-alt me-2"></i>
-                                    @Project.CreatedText @ticket.CreatedOn?.ToString(T.DateFormat)
+                                    @Project.CreatedText @incident.CreatedOn?.ToString(T.DateFormat)
                                 </p>
 
-                                @(ticket.Description?.Length > 140 ? @Project.CannotPreviewText : Html.Raw(ticket.Description))
+                                @(incident.Description?.Length > 140 ? @Project.CannotPreviewText : Html.Raw(incident.Description))
 
                                 <div class="mt-auto text-end">
-                                    <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@Model.Name" asp-route-ticketId="@ticket.Id"
+                                    <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@Model.Name" asp-route-incidentId="@incident.Id"
                                        class="btn btn-primary btn-sm">
                                         @Project.ViewMoreDetailsButtonText
                                         <i class="fas fa-chevron-right ms-1"></i>
@@ -175,7 +181,7 @@
                 {
                 <div class="alert alert-primary d-flex align-items-center" role="alert">
                     <i class="fas fa-info-circle me-3"></i>
-                    @Project.NoTicketsMessage
+                    @Project.NoIncidentsMessage
                 </div>
                 }
             </div>

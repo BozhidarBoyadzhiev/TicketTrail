@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -8,7 +9,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
@@ -37,7 +37,7 @@ public class IncidentController : Controller
     [HttpGet("{projectName}/incidents")]
     public async Task<IActionResult> Incidents(string projectName, long projectId, [FromQuery] PaginationModel paginationParams)
     {
-        var pagedProjects = await this.incidentService.GetPagedIncidentsAsync(paginationParams);
+        var pagedProjects = await this.incidentService.GetPagedIncidentsAsync(projectId, paginationParams);
 
         this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
@@ -46,6 +46,54 @@ public class IncidentController : Controller
         this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!;
 
         return this.View(pagedProjects.Items);
+    }
+
+    [HttpGet("{projectName}/incidents/view")]
+    public async Task<IActionResult> Read(string projectName, long incidentId, [FromQuery] PaginationModel paginationParams)
+    {
+        var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
+        if (incidentDb == null)
+        {
+            return this.NotFound();
+        }
+
+        var users = await this.userManager.Users.ToListAsync();
+        var availableUsers = users
+            .Select(u => new SelectListItem
+            {
+                Value = u.Email,
+                Text = u.Email,
+            }).ToList();
+
+        var incidentViewModel = new IncidentViewModel()
+        {
+            Title = incidentDb.Title,
+            Description = incidentDb.Description,
+            Status = incidentDb.Status,
+            Severity = incidentDb.Severity,
+            RootCause = incidentDb.RootCause,
+            Resolution = incidentDb.Resolution,
+            CreatedOn = incidentDb.CreatedOn,
+            TicketCount = incidentDb.Tickets.Count(),
+            Tickets = incidentDb.Tickets.Select(t => new TicketViewModel
+            {
+                Id = (int)t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                Status = t.Status,
+                Priority = t.Priority,
+                DueTo = t.DueTo,
+                CreatedOn = t.CreatedOn,
+            }).ToList(),
+            ProjectName = projectName,
+        };
+
+        incidentViewModel.AssignedUserEmails = (incidentDb.AssignedUsers?
+            .Select(u => u.Email)
+            .ToList() ?? new List<string>()!)!;
+        incidentViewModel.AvailableUsers = availableUsers;
+
+        return this.View(incidentViewModel);
     }
 
     [HttpGet("{projectName}/incidents/create")]
@@ -64,6 +112,36 @@ public class IncidentController : Controller
             ProjectName = projectName,
             ProjectId = projectId,
         };
+
+        return this.View(incident);
+    }
+
+    [HttpGet("{projectName}/incidents/update")]
+    public async Task<IActionResult> Update(string projectName, long projectId, long incidentId)
+    {
+        var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
+        var allUsers = await this.userManager.Users.ToListAsync();
+
+        var incident = new IncidentViewModel()
+        {
+            Id = incidentDb!.Id,
+            ProjectId = projectId,
+            Title = incidentDb!.Title,
+            Description = incidentDb!.Description,
+            ResolvedOn = incidentDb!.ResolvedOn,
+            Status = incidentDb!.Status,
+            Severity = incidentDb!.Severity,
+            RootCause = incidentDb!.RootCause,
+            Resolution = incidentDb!.Resolution,
+            AssignedUserEmails = (incidentDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
+        };
+
+        incident.AvailableUsers = allUsers.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+            Selected = incident.AssignedUserEmails.Contains(u.Email!),
+        }).ToList();
 
         return this.View(incident);
     }
@@ -103,22 +181,89 @@ public class IncidentController : Controller
             }
         }
 
+        await this.incidentService.CreateIncidentAsync(incident);
+
+        await this.auditLogService.RecordCreateAuditLogAsync<Incident>(this, incident);
+
         this.TempData["MessageText"] = Common.Incident.CreationOfIncidentSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
-        var user = await this.userManager.GetUserAsync(this.User);
+        return this.RedirectToAction(nameof(this.Incidents), new { projectName, viewModel.ProjectId });
+    }
 
-        var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
-        var actionName = this.ControllerContext.ActionDescriptor.ActionName;
-        await this.auditLogService.LogActionAsync(
-            user!.Email!,
-            actionName,
-            currentUrl,
-            null!,
-            new { incident.Title, incident.Description });
+    [HttpPost("{projectName}/incidents/update")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(string projectName, IncidentViewModel viewModel)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(viewModel);
+        }
 
-        await this.incidentService.CreateIncidentAsync(incident);
+        var email = this.User.FindFirstValue(ClaimTypes.Email);
+
+        if (!string.IsNullOrWhiteSpace(viewModel.Resolution))
+        {
+            viewModel.ResolvedOn = DateTime.UtcNow;
+            viewModel.Status = Common.Incident.ClosedText;
+        }
+        else
+        {
+            viewModel.ResolvedOn = null;
+            viewModel.Status = Common.Incident.OpenText;
+        }
+
+        var incident = new Data.Incident
+        {
+            Id = viewModel.Id,
+            Title = viewModel.Title!,
+            Description = viewModel.Description,
+            Status = viewModel.Status,
+            Severity = viewModel.Severity,
+            RootCause = viewModel.RootCause,
+            ResolvedOn = viewModel.ResolvedOn,
+            Resolution = viewModel.Resolution,
+            UpdatedBy = email,
+            UpdatedOn = DateTime.UtcNow,
+        };
+
+        await this.auditLogService.RecordUpdateAuditLogAsync<Incident, IncidentViewModel>(this, viewModel);
+
+        var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
+        incident.AssignedUsers.Clear();
+
+        foreach (var userEmail in selectedEmails)
+        {
+            var assignedUser = await this.userManager.FindByEmailAsync(userEmail);
+            if (assignedUser != null)
+            {
+                incident.AssignedUsers.Add(assignedUser);
+            }
+        }
+
+        await this.incidentService.UpdateIncidentAsync(incident);
+        this.TempData["MessageText"] = Common.Incident.UpdateOfIncidentSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
 
         return this.RedirectToAction(nameof(this.Incidents), new { projectName, viewModel.ProjectId });
+    }
+
+    [HttpPost("{projectName}/incidents/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string projectName, long projectId, long incidentId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
+        }
+
+        await this.auditLogService.RecordDeleteAuditLogAsync<Incident>(this, incidentId);
+
+        this.TempData["MessageText"] = Common.Incident.DeletionOfIncidentSuccessMessage;
+        this.TempData["MessageVariant"] = "success";
+
+        await this.incidentService.DeleteIncidentAsync(incidentId);
+
+        return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
     }
 }

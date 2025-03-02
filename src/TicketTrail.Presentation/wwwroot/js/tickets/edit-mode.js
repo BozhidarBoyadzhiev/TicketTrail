@@ -21,7 +21,6 @@
         commentBox.innerHTML = content;
         placeCaretAtEnd(commentBox);
 
-        // Replace &nbsp; with a regular space before saving
         hiddenContent.value = commentBox.innerText.replace(/\u00A0/g, " ");
 
         updatePlaceholder();
@@ -281,6 +280,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         throw new Error('Project name could not be determined');
     }
+    
+    function getIncidentTitle() {
+        if (window.ticketData && window.ticketData.incidentTitle) {
+            return window.ticketData.incidentTitle;
+        }
+
+        const pathParts = window.location.pathname.split('/');
+        if (pathParts.length >= 3) {
+            return pathParts[2];
+        }
+
+        throw new Error('Incident title could not be determined');
+    }
+
 
     function saveChanges() {
         try {
@@ -336,15 +349,17 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             const projectName = getProjectName();
-            if (!projectName) {
-                throw new Error('Project name not found');
-            }
+            const incidentTitle = getIncidentTitle();
 
             const encodedProjectName = projectName.replace(/&#x([0-9A-F]+);/gi,
                 (match, hex) => String.fromCharCode(parseInt(hex, 16))
             );
 
-            fetch(`/${encodedProjectName}/tickets/update`, {
+            const encodedIncidentTitle = incidentTitle.replace(/&#x([0-9A-F]+);/gi,
+                (match, hex) => String.fromCharCode(parseInt(hex, 16))
+            );
+
+            fetch(`/${encodedProjectName}/${encodedIncidentTitle}/tickets/update`, {
                 method: 'POST',
                 body: formData
             })

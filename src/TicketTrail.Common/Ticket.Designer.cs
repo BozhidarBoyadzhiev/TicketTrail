@@ -123,7 +123,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създаден билет: {0}.
+        ///   Looks up a localized string similar to Създадена задача: {0}.
         /// </summary>
         public static string CreatedTicketText {
             get {
@@ -168,7 +168,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Изтрит билет: {0}.
+        ///   Looks up a localized string similar to Изтрита задача: {0}.
         /// </summary>
         public static string DeletedTicketText {
             get {
@@ -245,6 +245,15 @@ namespace TicketTrail.Common {
         public static string HighText {
             get {
                 return ResourceManager.GetString("HighText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Име на проблема.
+        /// </summary>
+        public static string IncidentTitleText {
+            get {
+                return ResourceManager.GetString("IncidentTitleText", resourceCulture);
             }
         }
         
@@ -402,7 +411,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създай.
+        ///   Looks up a localized string similar to Създай задача.
         /// </summary>
         public static string TicketCreateButtonText {
             get {
@@ -465,7 +474,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Задачите на проект.
+        ///   Looks up a localized string similar to Задачите на проблем.
         /// </summary>
         public static string TicketHeaderCardText {
             get {
@@ -474,7 +483,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създай нова задача за проект.
+        ///   Looks up a localized string similar to Създай нова задача за проблем.
         /// </summary>
         public static string TicketHeaderCreateFormText {
             get {
@@ -483,7 +492,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Обнови задачата.
+        ///   Looks up a localized string similar to Обнови задачата за проблем.
         /// </summary>
         public static string TicketHeaderUpdateFormText {
             get {
@@ -618,7 +627,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Актуализиран билет: {0}.
+        ///   Looks up a localized string similar to Актуализирана задача: {0}.
         /// </summary>
         public static string UpdatedTicketText {
             get {

@@ -16,6 +16,16 @@ public static class AuditLogExtensions
         { "Priority", @Common.Ticket.PriorityHeaderText },
         { "Name", @Common.Project.NameHeaderTableText },
         { "AssignedUsers", @Common.Ticket.AssignedUsersText },
+        { "Severity", @Common.Incident.SeverityHeaderText },
+        { "ResolvedOn", @Common.Incident.ResolvedOnHeaderText },
+        { "Resolution", @Common.Incident.ResolutionHeaderText },
+    };
+
+    private static readonly HashSet<string> IgnoredFields = new()
+    {
+        "ProjectId", "TicketCount", "IncidentCount",
+        "CurrentPage", "TotalPages", "HasPreviousPage", "HasNextPage",
+        "Id", "CreatedOn", "CreatedBy", "UpdatedOn", "UpdatedBy",
     };
 
     public static List<ProjectUpdateInfoViewModel> ToProjectUpdateInfo(this IEnumerable<AuditLog> auditLogs)
@@ -47,24 +57,33 @@ public static class AuditLogExtensions
                     jsonChanges,
                     new
                     {
-                        Before = new Dictionary<string, string>(),
-                        After = new Dictionary<string, string>(),
+                        Before = new Dictionary<string, object>(),
+                        After = new Dictionary<string, object>(),
                     });
 
                 if (changes != null)
                 {
-                    foreach (var key in changes.Before.Keys)
+                    var relevantKeys = changes.Before.Keys
+                        .Where(key => changes.After.ContainsKey(key) && !IgnoredFields.Contains(key))
+                        .ToList();
+
+                    foreach (var key in relevantKeys)
                     {
-                        if (changes.Before[key] != changes.After[key])
+                        string beforeValue = changes.Before[key]?.ToString() ?? string.Empty;
+                        string afterValue = changes.After[key]?.ToString() ?? string.Empty;
+
+                        if (beforeValue != afterValue)
                         {
                             string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
-                            if (translatedKey == @Common.Project.ProjectDescriptionTitleText && (url!.Contains("ticket") || url!.Contains("project")))
+
+                            if (translatedKey == @Common.Project.ProjectDescriptionTitleText &&
+                                (url!.Contains("ticket") || url!.Contains("project") || url!.Contains("incident")))
                             {
-                                changedParts.Add($"{translatedKey}: {changes.Before[key]} <span style='font-size:25px;'>&#8595;</span> {changes.After[key]}");
+                                changedParts.Add($"{translatedKey}: {beforeValue} <span style='font-size:25px;'>&#8595;</span> {afterValue}");
                             }
                             else
                             {
-                                changedParts.Add($"{translatedKey}: {changes.Before[key]} -> <b>{changes.After[key]}</b>");
+                                changedParts.Add($"{translatedKey}: {beforeValue} -> <b>{afterValue}</b>");
                             }
                         }
                     }
@@ -81,30 +100,65 @@ public static class AuditLogExtensions
             {
                 var changes = JsonConvert.DeserializeAnonymousType(
                     jsonChanges,
-                    new { After = new Dictionary<string, string>() });
+                    new
+                    {
+                        Before = new Dictionary<string, object>(),
+                        After = new Dictionary<string, object>(),
+                    });
 
                 if (changes != null)
                 {
-                    foreach (var key in changes!.After.Keys)
+                    foreach (var key in changes.After.Keys.Where(k => !IgnoredFields.Contains(k)))
                     {
+                        string value = changes.After[key]?.ToString() ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            continue;
+                        }
+
                         string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
-                        changedParts.Add($"{translatedKey}: {changes.After[key]}");
+                        changedParts.Add($"{translatedKey}: <b>{value}</b>");
                     }
+                }
+
+                if (!changedParts.Any())
+                {
+                    return DetermineActionText(action, url, targetedId);
                 }
 
                 return string.Join("<br/>", changedParts);
             }
             else if (action.Contains("Delete"))
             {
-                var deletedData = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonChanges);
-                if (deletedData != null)
-                {
-                    return string.Join("<br/>", deletedData.Select(kv =>
+                var deleteChanges = JsonConvert.DeserializeAnonymousType(
+                    jsonChanges,
+                    new
                     {
-                        string translatedKey = KeyTranslations.ContainsKey(kv.Key) ? KeyTranslations[kv.Key] : kv.Key;
-                        return $"{translatedKey}: <b>{kv.Value}</b>";
-                    }));
+                        Before = new Dictionary<string, object>(),
+                        After = new Dictionary<string, object>(),
+                    });
+
+                if (deleteChanges != null)
+                {
+                    foreach (var key in deleteChanges.Before.Keys.Where(k => !IgnoredFields.Contains(k)))
+                    {
+                        string value = deleteChanges.Before[key]?.ToString() ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            continue;
+                        }
+
+                        string translatedKey = KeyTranslations.ContainsKey(key) ? KeyTranslations[key] : key;
+                        changedParts.Add($"{translatedKey}: <b>{value}</b>");
+                    }
                 }
+
+                if (!changedParts.Any())
+                {
+                    return DetermineActionText(action, url, targetedId);
+                }
+
+                return string.Join("<br/>", changedParts);
             }
 
             return DetermineActionText(action, url, targetedId);
@@ -129,6 +183,16 @@ public static class AuditLogExtensions
                 "Create" => string.Format(@Common.Ticket.CreatedTicketText, $"#{targetedId}"),
                 "Update" => string.Format(@Common.Ticket.UpdatedTicketText, $"#{targetedId}"),
                 "Delete" => string.Format(@Common.Ticket.DeletedTicketText, $"#{targetedId}"),
+                _ => @Common.Ticket.DefaultActionText,
+            };
+        }
+        else if (url.Contains("incident"))
+        {
+            return action switch
+            {
+                "Create" => @Common.Incident.CreatedIncidentText,
+                "Update" => @Common.Incident.UpdatedIncidentText,
+                "Delete" => @Common.Incident.DeletedIncidentText,
                 _ => @Common.Ticket.DefaultActionText,
             };
         }

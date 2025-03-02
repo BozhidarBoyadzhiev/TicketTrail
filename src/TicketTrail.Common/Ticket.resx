@@ -22,7 +22,7 @@
         <value>Успешно създадохте задача</value>
     </data>
     <data name="TicketHeaderCreateFormText" xml:space="preserve">
-        <value>Създай нова задача за проект</value>
+        <value>Създай нова задача за проблем</value>
     </data>
     <data name="TicketTitleFormText" xml:space="preserve">
         <value>Заглавие на задачата</value>
@@ -67,7 +67,7 @@
         <value>Върни се към задачите</value>
     </data>
     <data name="TicketCreateButtonText" xml:space="preserve">
-        <value>Създай</value>
+        <value>Създай задача</value>
     </data>
     <data name="TicketTitleRequiredErrorMessage" xml:space="preserve">
         <value>Заглавието на задачата е задължително поле</value>
@@ -103,22 +103,22 @@
         <value>Приоритет</value>
     </data>
     <data name="TicketHeaderCardText" xml:space="preserve">
-        <value>Задачите на проект</value>
+        <value>Задачите на проблем</value>
     </data>
     <data name="DeletionOfTicketSuccessMessage" xml:space="preserve">
         <value>Успешно изтрихте задача</value>
     </data>
     <data name="TicketHeaderUpdateFormText" xml:space="preserve">
-        <value>Обнови задачата</value>
+        <value>Обнови задачата за проблем</value>
     </data>
     <data name="CreatedTicketText" xml:space="preserve">
-        <value>Създаден билет: {0}</value>
+        <value>Създадена задача: {0}</value>
     </data>
     <data name="UpdatedTicketText" xml:space="preserve">
-        <value>Актуализиран билет: {0}</value>
+        <value>Актуализирана задача: {0}</value>
     </data>
     <data name="DeletedTicketText" xml:space="preserve">
-        <value>Изтрит билет: {0}</value>
+        <value>Изтрита задача: {0}</value>
     </data>
     <data name="CreatedCommentText" xml:space="preserve">
         <value>Създаден коментар: {0}</value>
@@ -212,5 +212,8 @@
     </data>
     <data name="UpdateFilesButtonText" xml:space="preserve">
         <value>За редакция на файловете натиснете линка</value>
+    </data>
+    <data name="IncidentTitleText" xml:space="preserve">
+        <value>Име на проблема</value>
     </data>
 </root>

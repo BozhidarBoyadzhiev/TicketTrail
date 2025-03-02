@@ -11,6 +11,8 @@
     };
 }
 
+<link rel="stylesheet" href="~/css/auditlog.css">
+
 <div class="container mt-5">
     <div class="card">
         <div class="card-body">
@@ -62,7 +64,7 @@
                                                 <h5 class="modal-title">@AuditLog.ChangeDetailsHeaderModalText</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                             </div>
-                                            <div class="modal-body">
+                                            <div class="modal-body modal-scrollable">
                                                 <pre class="text-start"><code>@log.Changes</code></pre>
                                             </div>
                                             <div class="modal-footer">
