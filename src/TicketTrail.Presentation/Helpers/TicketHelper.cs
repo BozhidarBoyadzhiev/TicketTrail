@@ -7,20 +7,16 @@ namespace TicketTrail.Presentation.Helpers;
 
 public static class TicketHelper
 {
-    public static Dictionary<string, string> StatusColors => new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    public static Dictionary<string, string> BadgeColors => new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
+        { Ticket.LowText, "secondary" },
+        { Ticket.MediumText, "warning" },
+        { Ticket.HighText, "danger" },
         { Ticket.OpenText, "success" },
         { Ticket.InProgressText, "warning" },
         { Ticket.ClosedText, "danger" },
         { Incident.OpenText, "success" },
         { Incident.ClosedText, "danger" },
-    };
-
-    public static Dictionary<string, string> PriorityColors => new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        { Ticket.LowText, "secondary" },
-        { Ticket.MediumText, "warning" },
-        { Ticket.HighText, "danger" },
         { Incident.LowText, "secondary" },
         { Incident.MediumText, "warning" },
         { Incident.CriticalText, "danger" },

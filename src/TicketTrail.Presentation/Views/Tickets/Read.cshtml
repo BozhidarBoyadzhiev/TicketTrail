@@ -4,8 +4,7 @@
 @model TicketViewModel
 @{
     Layout = "_Layout";
-    var statusColors = TicketHelper.StatusColors;
-    var priorityColors = TicketHelper.PriorityColors;
+    var badgeColors = TicketHelper.BadgeColors;
     var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
     var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
     ViewData["ShowDelete"] = false;
@@ -18,11 +17,11 @@
                 <h1 class="display-6 fw-bold" id="ticket-title" contenteditable="false">@Model.Title</h1>
                 <div class="d-flex align-items-center gap-3 mt-2">
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
-                          class="badge fs-6 bg-@(statusColors.ContainsKey(@Model.Status!) ? statusColors[@Model.Status!] : "secondary") ticket-status-badge">
+                          class="badge fs-6 bg-@(badgeColors.ContainsKey(@Model.Status!) ? badgeColors[@Model.Status!] : "secondary") ticket-status-badge">
                         @Model.Status
                     </span>
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
-                          class="badge fs-6 bg-@(priorityColors.ContainsKey(@Model.Priority!) ? priorityColors[@Model.Priority!] : "secondary") ticket-priority-badge">
+                          class="badge fs-6 bg-@(badgeColors.ContainsKey(@Model.Priority!) ? badgeColors[@Model.Priority!] : "secondary") ticket-priority-badge">
                         @Model.Priority
                     </span>
                     <span class="badge fs-6 bg-light text-dark">#@Model.Id</span>
@@ -184,8 +183,8 @@
                             <span id="due-date-display" class="text-muted">@Model.DueTo?.ToString(T.DateFormat)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-user me-2"></i>@Ticket.TicketDetailsCreatedByText</span>
-                            <span>@Model.CreatedBy</span>
+                            <span class="text-small"><i class="fas fa-user me-2"></i>@Ticket.TicketDetailsCreatedByText</span>
+                            <span class="text-small">@Model.CreatedBy</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-sync me-2"></i>@Ticket.TicketDetailsUpdatedLastlyOnText</span>

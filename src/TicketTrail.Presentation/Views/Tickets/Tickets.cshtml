@@ -2,8 +2,7 @@
 @using TicketTrail.Presentation.Helpers
 @{
     Layout = "_Layout";
-    var statusColors = TicketHelper.StatusColors;
-    var priorityColors = TicketHelper.PriorityColors;
+    var badgeColors = TicketHelper.BadgeColors;
     var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
     var paginationModel = new PaginationViewModel
     {
@@ -53,12 +52,12 @@
                     <tr>
                         <td>@ticket.Title</td>
                         <td>
-                            <span class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
+                            <span class="badge bg-@(badgeColors.ContainsKey(ticket.Status!) ? badgeColors[ticket.Status!] : "secondary")">
                                 @ticket.Status
                             </span>
                         </td>
                         <td>
-                            <span class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
+                            <span class="badge bg-@(badgeColors.ContainsKey(ticket.Priority!) ? badgeColors[ticket.Priority!] : "secondary")">
                                 @ticket.Priority
                             </span>
                         </td>

@@ -58,6 +58,7 @@ internal class TicketService : ITicketService
                     user.Id,
                     ticket.CreatedBy!,
                     ticketId: ticket.Id,
+                    incidentId: ticket.IncidentId,
                     projectId: ticket.ProjectId);
             }
         }
@@ -115,6 +116,7 @@ internal class TicketService : ITicketService
                     user.Id,
                     ticket.UpdatedBy!,
                     ticketId: existingTicket.Id,
+                    incidentId: existingTicket.IncidentId,
                     projectId: existingTicket.ProjectId);
             }
         }
@@ -128,6 +130,7 @@ internal class TicketService : ITicketService
                     user.Id,
                     ticket.UpdatedBy!,
                     ticketId: existingTicket.Id,
+                    incidentId: existingTicket.IncidentId,
                     projectId: existingTicket.ProjectId);
             }
         }
@@ -139,6 +142,7 @@ internal class TicketService : ITicketService
                 userId,
                 ticket.UpdatedBy!,
                 ticketId: existingTicket.Id,
+                incidentId: existingTicket.IncidentId,
                 projectId: existingTicket.ProjectId);
         }
 
@@ -197,6 +201,7 @@ internal class TicketService : ITicketService
                     user.Id,
                     ticket.UpdatedBy ?? ticket.CreatedBy!,
                     ticketId: ticketId,
+                    incidentId: ticket.IncidentId,
                     projectId: ticket.ProjectId);
             }
         }
@@ -247,7 +252,7 @@ internal class TicketService : ITicketService
 
         if (ticket != null)
         {
-            await this.ProcessMentionsInComment(comment, ticket.ProjectId);
+            await this.ProcessMentionsInComment(comment, ticket.IncidentId);
         }
 
         return comment;
@@ -347,7 +352,7 @@ internal class TicketService : ITicketService
         return attachment;
     }
 
-    private async Task ProcessMentionsInComment(Data.Comment comment, long projectId)
+    private async Task ProcessMentionsInComment(Data.Comment comment, long? incidentId)
     {
         if (string.IsNullOrEmpty(comment.Content))
         {
@@ -376,7 +381,7 @@ internal class TicketService : ITicketService
                                 NotificationType.TicketCommentMentioned,
                                 user.Id,
                                 comment.CreatedBy!,
-                                projectId: projectId,
+                                projectId: incidentId,
                                 ticketId: comment.TicketId,
                                 commentId: comment.Id);
                         }

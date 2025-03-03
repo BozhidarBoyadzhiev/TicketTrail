@@ -5,9 +5,9 @@ namespace TicketTrail.Presentation.Helpers;
 
 public class InboxHelper
 {
-    public static string GetColumnClass(int totalTickets, int position)
+    public static string GetColumnClass(int totalIncidents, int position)
     {
-        return totalTickets switch
+        return totalIncidents switch
         {
             3 => "col-md-4",
             2 when position == 0 => "col-md-4 offset-md-2",

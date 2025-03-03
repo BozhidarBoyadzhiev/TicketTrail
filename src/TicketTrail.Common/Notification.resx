@@ -126,4 +126,16 @@
     <data name="TicketDeletedMessage" xml:space="preserve">
         <value>Задачата ({0}) беше изтрита</value>
     </data>
+    <data name="UpdatedIncidentTitle" xml:space="preserve">
+        <value>Актуализация на проблем</value>
+    </data>
+    <data name="UpdatedIncidentMessage" xml:space="preserve">
+        <value>Актуализация на проблем: {0}</value>
+    </data>
+    <data name="IncidentUpdateTitle" xml:space="preserve">
+        <value>Актуализация на проблем</value>
+    </data>
+    <data name="IncidentUpdateMessage" xml:space="preserve">
+        <value>Проблема ({0}) беше актуализиран</value>
+    </data>
 </root>

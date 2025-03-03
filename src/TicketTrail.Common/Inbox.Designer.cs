@@ -60,11 +60,29 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to До.
+        ///   Looks up a localized string similar to Създаден на.
         /// </summary>
-        public static string DueToColumnHeaderText {
+        public static string CreatedOnColumnHeaderText {
             get {
-                return ResourceManager.GetString("DueToColumnHeaderText", resourceCulture);
+                return ResourceManager.GetString("CreatedOnColumnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Име на проблема.
+        /// </summary>
+        public static string IncidentColumnHeaderText {
+            get {
+                return ResourceManager.GetString("IncidentColumnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Проблеми.
+        /// </summary>
+        public static string IncidentHeaderTableText {
+            get {
+                return ResourceManager.GetString("IncidentHeaderTableText", resourceCulture);
             }
         }
         
@@ -78,7 +96,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Задачи с приоритет.
+        ///   Looks up a localized string similar to Проблеми с приоритет.
         /// </summary>
         public static string PrimaryTasksHeaderText {
             get {
@@ -87,11 +105,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Приоритет.
+        ///   Looks up a localized string similar to Сериозност.
         /// </summary>
-        public static string PriorityColumnHeaderText {
+        public static string SeverityColumnHeaderText {
             get {
-                return ResourceManager.GetString("PriorityColumnHeaderText", resourceCulture);
+                return ResourceManager.GetString("SeverityColumnHeaderText", resourceCulture);
             }
         }
         
@@ -101,24 +119,6 @@ namespace TicketTrail.Common {
         public static string StatusColumnHeaderText {
             get {
                 return ResourceManager.GetString("StatusColumnHeaderText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Име на задачата.
-        /// </summary>
-        public static string TicketNameColumnHeaderText {
-            get {
-                return ResourceManager.GetString("TicketNameColumnHeaderText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Задачи.
-        /// </summary>
-        public static string TicketsHeaderTableText {
-            get {
-                return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
             }
         }
     }

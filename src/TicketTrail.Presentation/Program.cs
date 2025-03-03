@@ -97,3 +97,11 @@ app.UseMiddleware<NotFoundMiddleware>();
 app.MapControllers();
 
 app.Run();
+
+#pragma warning disable SA1502
+#pragma warning disable SA1012
+#pragma warning disable SA1013
+public partial class Program {}
+#pragma warning restore SA1013
+#pragma warning restore SA1012
+#pragma warning restore SA1502

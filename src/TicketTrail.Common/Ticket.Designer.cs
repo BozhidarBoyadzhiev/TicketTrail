@@ -438,7 +438,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създадено от.
+        ///   Looks up a localized string similar to Създал:.
         /// </summary>
         public static string TicketDetailsCreatedByText {
             get {

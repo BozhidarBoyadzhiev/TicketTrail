@@ -4,8 +4,7 @@
 @using TicketTrail.Services.Common.Models.Pagination
 @{
     Layout = "_Layout";
-    var statusColors = TicketHelper.StatusColors;
-    var priorityColors = TicketHelper.PriorityColors;
+    var badgeColors = TicketHelper.BadgeColors;
     var paginationModel = Model.Pagination;
 }
 
@@ -143,14 +142,14 @@
                                 <div class="d-flex justify-content-between align-items-center small mb-3">
                                     <span>
                                         <i class="fas fa-info-circle me-1"></i>
-                                        <span class="badge bg-@(statusColors.ContainsKey(incident.Status!) ? statusColors[incident.Status!] : "secondary")"
+                                        <span class="badge bg-@(badgeColors.ContainsKey(incident.Status!) ? badgeColors[incident.Status!] : "secondary")"
                                               data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText">
                                             @incident.Status
                                         </span>
                                     </span>
                                     <span>
                                         <i class="fas fa-exclamation-triangle me-1"></i>
-                                        <span class="badge bg-@(priorityColors.ContainsKey(incident.Severity!) ? priorityColors[incident.Severity!] : "secondary")"
+                                        <span class="badge bg-@(badgeColors.ContainsKey(incident.Severity!) ? badgeColors[incident.Severity!] : "secondary")"
                                               data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText">
                                             @incident.Severity
                                         </span>

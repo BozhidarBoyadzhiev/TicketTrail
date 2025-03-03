@@ -4,6 +4,6 @@ namespace TicketTrail.Presentation.Models;
 
 public class InboxViewModel : PaginationViewModel
 {
-    public List<TicketViewModel>? PrimaryTasks { get; set; }
-    public List<TicketViewModel>? AllTickets { get; set; }
+    public List<IncidentViewModel>? PrimaryIncidents { get; set; }
+    public List<IncidentViewModel>? AllIncidents { get; set; }
 }

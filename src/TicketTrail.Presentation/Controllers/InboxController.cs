@@ -1,40 +1,37 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TicketTrail.Common;
 using TicketTrail.Presentation.Helpers;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Models.Pagination;
-using TicketTrail.Services.Ticket.Contracts;
+using TicketTrail.Services.Incident.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class InboxController : Controller
 {
-    private readonly ITicketService ticketService;
+    private readonly IIncidentService incidentService;
 
     public InboxController(
-        ITicketService ticketService)
+        IIncidentService incidentService)
     {
-        this.ticketService = ticketService;
+        this.incidentService = incidentService;
     }
 
     [HttpGet("/inbox")]
     public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams)
     {
         var email = this.User.FindFirstValue(ClaimTypes.Email)!;
-        var (primaryTasks, allTickets, pageInfo) = await this.GetTicketDataAsync(email, paginationParams);
+        var (primaryIncidents, allIncidents, pageInfo) = await this.GetIncidentDataAsync(email, paginationParams);
 
         var viewModel = new InboxViewModel
         {
-            PrimaryTasks = primaryTasks,
-            AllTickets = allTickets,
+            PrimaryIncidents = primaryIncidents,
+            AllIncidents = allIncidents,
             CurrentPage = pageInfo.CurrentPage,
             TotalPages = pageInfo.TotalPages,
             ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
@@ -43,21 +40,21 @@ public class InboxController : Controller
         return this.View(viewModel);
     }
 
-    private async Task<(List<TicketViewModel> PrimaryTasks, List<TicketViewModel> AllTickets,
-        (int CurrentPage, int TotalPages) PageInfo)> GetTicketDataAsync(string email, PaginationModel paginationParams)
+    private async Task<(List<IncidentViewModel> PrimaryIncidents, List<IncidentViewModel> AllIncidents,
+        (int CurrentPage, int TotalPages) PageInfo)> GetIncidentDataAsync(string email, PaginationModel paginationParams)
     {
-        var allTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+        var allIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
             new PaginationModel { Page = 1, PageSize = int.MaxValue },
             email);
 
-        var pagedTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+        var pagedIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
             paginationParams,
             email);
 
-        var primaryTasks = TicketSortingHelper.GetPriorityTasks(allTicketsResult.Items!);
-        var allTickets = TicketSortingHelper.MapTicketsToViewModels(pagedTicketsResult.Items!);
-        var pageInfo = (pagedTicketsResult.CurrentPage, pagedTicketsResult.TotalPages);
+        var primaryIncidents = IncidentSortingHelper.GetPriorityIncidents(allIncidentsResult.Items!);
+        var allIncidents = IncidentSortingHelper.MapIncidentsToViewModels(pagedIncidentsResult.Items!);
+        var pageInfo = (pagedIncidentsResult.CurrentPage, pagedIncidentsResult.TotalPages);
 
-        return (primaryTasks, allTickets, pageInfo);
+        return (primaryIncidents, allIncidents, pageInfo);
     }
 }

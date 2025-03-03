@@ -154,7 +154,7 @@
         <value>До</value>
     </data>
     <data name="TicketDetailsCreatedByText" xml:space="preserve">
-        <value>Създадено от</value>
+        <value>Създал:</value>
     </data>
     <data name="TicketDetailsUpdatedLastlyOnText" xml:space="preserve">
         <value>Обновено последно на</value>

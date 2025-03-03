@@ -2,32 +2,32 @@
 @using Newtonsoft.Json
 @using TicketTrail.Presentation.Middleware.Models
 @{
-var breadcrumbsJson = Context.Session.GetString("Breadcrumbs") ?? "[]";
-var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbItem>>(breadcrumbsJson);
+    var breadcrumbsJson = Context.Session.GetString("Breadcrumbs") ?? "[]";
+    var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbItem>>(breadcrumbsJson);
 }
 
 <nav aria-label="breadcrumb" class="mt-3">
     <ol class="breadcrumb custom-breadcrumb">
         @foreach (var breadcrumb in breadcrumbs!)
         {
-        if (breadcrumb == breadcrumbs.First())
-        {
-        <li class="breadcrumb-item home-item">
-            <a href="@breadcrumb.Url" class="text-decoration-none">
-                <i class="fas fa-home"></i> @breadcrumb.DisplayText
-            </a>
-        </li>
-        }
-        else if (breadcrumb == breadcrumbs.Last())
-        {
-        <li class="breadcrumb-item active" aria-current="page">@breadcrumb.DisplayText</li>
-        }
-        else
-        {
-        <li class="breadcrumb-item">
-            <a href="@breadcrumb.Url" class="text-decoration-none">@breadcrumb.DisplayText</a>
-        </li>
-        }
+            if (breadcrumb == breadcrumbs.First())
+            {
+                <li class="breadcrumb-item home-item">
+                    <a href="@breadcrumb.Url" class="text-decoration-none">
+                        <i class="fas fa-home"></i> @breadcrumb.DisplayText
+                    </a>
+                </li>
+            }
+            else if (breadcrumb == breadcrumbs.Last())
+            {
+                <li class="breadcrumb-item active" aria-current="page">@breadcrumb.DisplayText</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item">
+                    <a href="@breadcrumb.Url" class="text-decoration-none">@breadcrumb.DisplayText</a>
+                </li>
+            }
         }
     </ol>
 </nav>

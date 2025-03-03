@@ -22,13 +22,13 @@ namespace TicketTrail.Presentation.Controllers;
 
 [Authorize(Roles="Admin")]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
-public class AdminProjectsController : Controller
+public class ProjectsController : Controller
 {
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IProjectService projectService;
     private readonly IAuditLogService auditLogService;
 
-    public AdminProjectsController(
+    public ProjectsController(
         IProjectService projectService,
         UserManager<ApplicationUser> userManager,
         IAuditLogService auditLogService)

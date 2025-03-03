@@ -10,4 +10,5 @@ public interface IIncidentService
     Task<Data.Incident> DeleteIncidentAsync(long incidentId);
     Task<Data.Incident?> GetIncidentByIdAsync(long incidentId);
     Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(long projectId, PaginationModel paginationParams);
+    Task<PageResult<Data.Incident>> GetPagedIncidentsByAssignedUserAsync(PaginationModel paginationParams, string email);
 }

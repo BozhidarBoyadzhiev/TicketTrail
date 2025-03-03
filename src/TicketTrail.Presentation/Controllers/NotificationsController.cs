@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Data;
+using TicketTrail.Services.Incident.Contracts;
 using TicketTrail.Services.Notification.Contracts;
 using TicketTrail.Services.Project.Contracts;
 
@@ -15,15 +16,18 @@ public class NotificationsController : Controller
 {
     private readonly INotificationService notificationService;
     private readonly IProjectService projectService;
+    private readonly IIncidentService incidentService;
     private readonly UserManager<ApplicationUser> userManager;
 
     public NotificationsController(
         INotificationService notificationService,
         IProjectService projectService,
+        IIncidentService incidentService,
         UserManager<ApplicationUser> userManager)
     {
         this.notificationService = notificationService;
         this.projectService = projectService;
+        this.incidentService = incidentService;
         this.userManager = userManager;
     }
 
@@ -43,6 +47,11 @@ public class NotificationsController : Controller
             if (notification.ProjectId.HasValue)
             {
                 notification.Project = await this.projectService.GetProjectByIdAsync(notification.ProjectId.Value);
+            }
+
+            if (notification.IncidentId.HasValue)
+            {
+                notification.Incident = await this.incidentService.GetIncidentByIdAsync(notification.IncidentId.Value);
             }
         }
 
@@ -109,20 +118,30 @@ public class NotificationsController : Controller
 
     private string GetNotificationLink(Notification notification)
     {
-        return notification.Type switch
+        var type = notification.Type switch
         {
+            NotificationType.IncidentUpdated or
+                NotificationType.NewIncidentCreated =>
+                notification.IncidentId.HasValue
+                    ? $"/{notification.Project?.Name}/incidents/view?incidentId={notification.IncidentId}"
+                    : "#",
+
             NotificationType.NewTicketCreated or
                 NotificationType.TicketAssigned or
                 NotificationType.TicketStatusChanged or
                 NotificationType.TicketCommentMentioned or
                 NotificationType.NewCommentAdded =>
-                notification.TicketId.HasValue ? $"/{notification.Project?.Name}/tickets/view?ticketId={notification.TicketId}" : "#",
+                notification.TicketId.HasValue
+                    ? $"/{notification.Project?.Name}/{notification.Incident?.Title}/tickets/view?ticketId={notification.TicketId}"
+                    : "#",
 
             NotificationType.NewProjectCreated or
-            NotificationType.ProjectUpdated =>
+                NotificationType.ProjectUpdated =>
                 notification.ProjectId.HasValue ? $"/projects/view?projectId={notification.ProjectId}" : "#",
 
             _ => "#",
         };
+
+        return type;
     }
 }

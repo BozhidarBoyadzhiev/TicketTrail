@@ -2,8 +2,7 @@
 @model InboxViewModel
 @{
     Layout = "_Layout";
-    var statusColors = TicketHelper.StatusColors;
-    var priorityColors = TicketHelper.PriorityColors;
+    var badgeColors = TicketHelper.BadgeColors;
     var paginationModel = new PaginationViewModel
     {
         CurrentPage = Model.CurrentPage,
@@ -11,7 +10,7 @@
         ActionName = Model.ActionName
     };
     
-    var ticketRows = InboxHelper.SplitIntoRows(Model.PrimaryTasks!);
+    var incidentsRows = InboxHelper.SplitIntoRows(Model.PrimaryIncidents!);
 }
 
 <link rel="stylesheet" href="~/css/inbox.css">
@@ -19,16 +18,16 @@
     <div class="bg-gradient-primary rounded-4 p-4 mb-4 shadow-lg">
         <h2 class="text-white mb-4">@Inbox.PrimaryTasksHeaderText</h2>
 
-        @foreach (var row in ticketRows)
+        @foreach (var row in incidentsRows)
         {
-            <div class="row g-4 @(row == ticketRows.First() ? "mb-4" : "")">
+            <div class="row g-4 @(row == incidentsRows.FirstOrDefault() ? "mb-4" : "")">
                 @{
-                    var tickets = row.ToList();
+                    var incidents = row.ToList();
                 }
-                @for (var i = 0; i < tickets.Count; i++)
+                @for (var i = 0; i < incidents.Count; i++)
                 {
-                    <div class="@InboxHelper.GetColumnClass(tickets.Count, i)">
-                        <partial name="_TicketCard" model="tickets[i]" />
+                    <div class="@InboxHelper.GetColumnClass(incidents.Count, i)">
+                        <partial name="_IncidentCard" model="incidents[i]" />
                     </div>
                 }
             </div>
@@ -38,48 +37,55 @@
     <div class="card border-0 glassmorphism-effect mb-4">
         <div class="card-body">
             <h3 class="card-title mb-4">
-                <i class="fas fa-ticket-alt me-2"></i>@Inbox.TicketsHeaderTableText
+                <i class="fa-solid fa-circle-exclamation me-2"></i>@Inbox.IncidentHeaderTableText
             </h3>
             <div class="table-responsive">
                 <partial name="_Pagination" model="paginationModel"/>
                 <table class="table mb-0 text-center">
                     <thead>
                         <tr>
-                            <th>@Inbox.TicketNameColumnHeaderText</th>
+                            <th>@Inbox.IncidentColumnHeaderText</th>
                             <th>@Inbox.StatusColumnHeaderText</th>
-                            <th>@Inbox.PriorityColumnHeaderText</th>
-                            <th>@Inbox.DueToColumnHeaderText</th>
+                            <th>@Inbox.SeverityColumnHeaderText</th>
+                            <th>@Inbox.CreatedOnColumnHeaderText</th>
                             <th>@Inbox.LastUpdatedColumnHeaderText</th>
                             <th>@Project.ActionsHeaderTableText</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        @foreach (var ticket in Model.AllTickets!)
+                        @foreach (var incident in Model.AllIncidents!)
                         {
                             <tr>
-                                <td>@ticket.TicketName</td>
+                                <td>@incident.Title</td>
                                 <td>
-                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText" 
-                                          class="badge bg-@(statusColors.ContainsKey(ticket.Status!) ? statusColors[ticket.Status!] : "secondary")">
-                                        @ticket.Status
+                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText" 
+                                          class="badge bg-@(badgeColors.ContainsKey(incident.Status!) ? badgeColors[incident.Status!] : "secondary")">
+                                        @incident.Status
                                     </span>
                                 </td>
                                 <td>
-                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText" 
-                                          class="badge bg-@(priorityColors.ContainsKey(ticket.Priority!) ? priorityColors[ticket.Priority!] : "secondary")">
-                                        @ticket.Priority
+                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText" 
+                                          class="badge bg-@(badgeColors.ContainsKey(incident.Severity!) ? badgeColors[incident.Severity!] : "secondary")">
+                                        @incident.Severity
                                     </span>
                                 </td>
                                 <td>
-                                    <i class="fas fa-clock me-1"></i>@ticket.DueTo?.ToString(T.DateFormat)
+                                    <i class="fas fa-clock me-1"></i>@incident.CreatedOn?.ToString(T.DateFormat)
                                 </td>
                                 <td>
-                                    <i class="fas fa-clock me-1"></i>@ticket.UpdatedOn?.ToString(T.DateFormat)
+                                    @if (incident.UpdatedOn != null)
+                                    {
+                                        <i class="fas fa-clock me-1"></i>@incident.UpdatedOn?.ToString(T.DateFormat)
+                                    }
+                                    else
+                                    {
+                                        @:---
+                                    }
                                 </td>
                                 <td>
-                                    <a asp-action="Read" asp-controller="Tickets" 
-                                       asp-route-projectName="@ticket.ProjectName" 
-                                       asp-route-ticketId="@ticket.TicketId"
+                                    <a asp-action="Read" asp-controller="Incident" 
+                                       asp-route-projectName="@incident.ProjectName"
+                                       asp-route-incidentId="@incident.Id"
                                        class="btn btn-sm btn-edit" 
                                        data-bs-toggle="tooltip" 
                                        data-bs-placement="top" 

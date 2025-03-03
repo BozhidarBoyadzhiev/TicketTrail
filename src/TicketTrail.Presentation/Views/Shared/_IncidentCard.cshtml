@@ -1,0 +1,35 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model IncidentViewModel
+@{
+    var badgeColors = TicketHelper.BadgeColors;
+}
+
+<div class="card h-100 border-0 shadow-sm hover-scale">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column h-100 justify-content-between">
+            <div>
+                <h5 class="card-title fw-bold mb-3">@Model.Title</h5>
+                <div class="mb-3">
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText"
+                          class="badge rounded-pill bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
+                        @Model.Status
+                    </span>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText"
+                          class="badge rounded-pill bg-@(badgeColors.ContainsKey(Model.Severity!) ? badgeColors[Model.Severity!] : "secondary")">
+                        @Model.Severity
+                    </span>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Inbox.CreatedOnColumnHeaderText">
+                        <i class="fas fa-clock me-1"></i>@Model.CreatedOn?.ToString(T.DateFormat)
+                    </span>
+                </div>
+            </div>
+            <a asp-action="Read" asp-controller="Incident" 
+               asp-route-projectName="@Model.ProjectName"
+               asp-route-incidentId="@Model.Id"
+               class="btn btn-sm btn-edit">
+                <i class="mdi mdi-eye"></i> @T.ReadButtonText
+            </a>
+        </div>
+    </div>
+</div>

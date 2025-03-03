@@ -57,9 +57,10 @@ internal class NotificationService : INotificationService
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedOn)
             .Take(take)
+            .Include(n => n.Project)
+            .Include(n => n.Incident)
             .Include(n => n.Ticket)
             .Include(n => n.Comment)
-            .Include(n => n.Project)
             .ToListAsync();
     }
 
@@ -99,6 +100,10 @@ internal class NotificationService : INotificationService
     {
         var notifications = type switch
         {
+            NotificationType.IncidentUpdated or
+                NotificationType.NewIncidentCreated =>
+                await this.dbContext.Notifications.Where(n => n.IncidentId == entityId).ToListAsync(),
+
             NotificationType.TicketAssigned or
                 NotificationType.TicketStatusChanged or
                 NotificationType.NewCommentAdded or
@@ -124,9 +129,9 @@ internal class NotificationService : INotificationService
     {
         return (commentId, ticketId, incidentId, projectId) switch
         {
-            (long cId, null, null, null) => await this.GetCommentContentAsync(cId, type),
-            (null, long tId, _, _) => await this.GetTicketContentAsync(tId, type),
-            (null, null, long iId, _) => await this.GetIncidentContentAsync(iId, type),
+            (long cId, _, _, _) => await this.GetCommentContentAsync(cId, type),
+            (_, long tId, _, _) => await this.GetTicketContentAsync(tId, type),
+            (_, _, long iId, _) => await this.GetIncidentContentAsync(iId, type),
             _ => await this.GetProjectContentAsync(projectId, type),
         };
     }
@@ -143,21 +148,17 @@ internal class NotificationService : INotificationService
     {
         var ticket = await this.dbContext.Tickets.FindAsync(commentId);
         return ticket is not null
-            ? await this.GetCommentNotificationContent(type, ticket.Title!)
+            ? this.GetCommentNotificationContent(type, ticket.Title!)
             : (string.Empty, string.Empty);
     }
 
     private async Task<(string Title, string Message)> GetIncidentContentAsync(long incidentId, NotificationType type)
     {
         var incident = await this.dbContext.Incidents.FindAsync(incidentId);
-        if (incident is null)
-        {
-            return (string.Empty, string.Empty);
-        }
 
-        string title = TicketTrail.Common.Notification.IncidentCreateTitle;
-        string message = string.Format(TicketTrail.Common.Notification.IncidentCreateMessage, incident.Title);
-        return (title, message);
+        return incident is not null
+            ? this.GetIncidentNotificationContent(type, incident.Title!)
+            : (string.Empty, string.Empty);
     }
 
     private async Task<(string Title, string Message)> GetProjectContentAsync(long? projectId, NotificationType type)
@@ -168,13 +169,23 @@ internal class NotificationService : INotificationService
             : (string.Empty, string.Empty);
     }
 
-    private async Task<(string Title, string Message)> GetCommentNotificationContent(NotificationType type, string ticketTitle)
+    private (string Title, string Message) GetCommentNotificationContent(NotificationType type, string ticketTitle)
     {
         return type switch
         {
             NotificationType.TicketCommentMentioned => (TicketTrail.Common.Notification.MentionedCommentTitle, string.Format(TicketTrail.Common.Notification.MentionedCommentMessage, ticketTitle)),
             NotificationType.NewCommentAdded => (TicketTrail.Common.Notification.NewCommentAddedTitle, string.Format(TicketTrail.Common.Notification.NewCommentAddedMessage, ticketTitle)),
             _ => (TicketTrail.Common.Notification.UpdatedCommentTitle, string.Format(TicketTrail.Common.Notification.UpdatedCommentMessage, ticketTitle)),
+        };
+    }
+
+    private (string Title, string Message) GetIncidentNotificationContent(NotificationType type, string incidentTitle)
+    {
+        return type switch
+        {
+            NotificationType.IncidentUpdated => (TicketTrail.Common.Notification.IncidentUpdateTitle, string.Format(TicketTrail.Common.Notification.IncidentUpdateMessage, incidentTitle)),
+            NotificationType.NewIncidentCreated => (TicketTrail.Common.Notification.IncidentCreateTitle, string.Format(TicketTrail.Common.Notification.IncidentCreateMessage, incidentTitle)),
+            _ => (TicketTrail.Common.Notification.UpdatedIncidentTitle, string.Format(TicketTrail.Common.Notification.UpdatedIncidentMessage, incidentTitle)),
         };
     }
 

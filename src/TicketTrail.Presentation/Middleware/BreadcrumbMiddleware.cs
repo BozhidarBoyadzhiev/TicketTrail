@@ -104,8 +104,6 @@ namespace TicketTrail.Presentation.Middleware
         {
             return segment
                 .Replace("-", " ")
-                .Replace(".html", string.Empty)
-                .Replace(".aspx", string.Empty)
                 .Replace("_", " ")
                 .Split(' ')
                 .Select(word => char.ToUpper(word[0]) + word.Substring(1).ToLower())

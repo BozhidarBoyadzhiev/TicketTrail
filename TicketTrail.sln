@@ -16,6 +16,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionFiles", "SolutionFi
 		TicketTrail.ruleset = TicketTrail.ruleset
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketTrail.Services.Tests", "test\TicketTrail.Services.Tests\TicketTrail.Services.Tests.csproj", "{ED06C989-CF91-4313-93B0-A5E15D474983}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketTrail.Presentation.Tests", "test\TicketTrail.Presentation.Tests\TicketTrail.Presentation.Tests.csproj", "{066622A3-52CA-4265-981A-A37DF791636F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,5 +42,13 @@ Global
 		{B8E57A78-A79E-46FD-BF79-0839DFF54B32}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B8E57A78-A79E-46FD-BF79-0839DFF54B32}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B8E57A78-A79E-46FD-BF79-0839DFF54B32}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED06C989-CF91-4313-93B0-A5E15D474983}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED06C989-CF91-4313-93B0-A5E15D474983}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED06C989-CF91-4313-93B0-A5E15D474983}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED06C989-CF91-4313-93B0-A5E15D474983}.Release|Any CPU.Build.0 = Release|Any CPU
+		{066622A3-52CA-4265-981A-A37DF791636F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{066622A3-52CA-4265-981A-A37DF791636F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{066622A3-52CA-4265-981A-A37DF791636F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{066622A3-52CA-4265-981A-A37DF791636F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -18,25 +18,25 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="TicketsHeaderTableText" xml:space="preserve">
-        <value>Задачи</value>
+    <data name="IncidentHeaderTableText" xml:space="preserve">
+        <value>Проблеми</value>
     </data>
-    <data name="TicketNameColumnHeaderText" xml:space="preserve">
-        <value>Име на задачата</value>
+    <data name="IncidentColumnHeaderText" xml:space="preserve">
+        <value>Име на проблема</value>
     </data>
     <data name="StatusColumnHeaderText" xml:space="preserve">
         <value>Статус</value>
     </data>
-    <data name="PriorityColumnHeaderText" xml:space="preserve">
-        <value>Приоритет</value>
+    <data name="SeverityColumnHeaderText" xml:space="preserve">
+        <value>Сериозност</value>
     </data>
     <data name="LastUpdatedColumnHeaderText" xml:space="preserve">
         <value>Последно обновен на</value>
     </data>
     <data name="PrimaryTasksHeaderText" xml:space="preserve">
-        <value>Задачи с приоритет</value>
+        <value>Проблеми с приоритет</value>
     </data>
-    <data name="DueToColumnHeaderText" xml:space="preserve">
-        <value>До</value>
+    <data name="CreatedOnColumnHeaderText" xml:space="preserve">
+        <value>Създаден на</value>
     </data>
 </root>

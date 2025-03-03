@@ -34,7 +34,6 @@
                 <tr class="text-center">
                     <th>@Project.NameHeaderTableText</th>
                     <th>@Project.IncidentsHeaderTableText</th>
-                    <th>@Project.TicketsHeaderTableText</th>
                     <th>@Project.CreatedAtHeaderTableText</th>
                     <th>@Project.CreatedByHeaderTableText</th>
                     <th>@Project.UpdateOnByHeaderTableText</th>
@@ -48,7 +47,6 @@
                     <tr>
                         <td class="fw-bold">@project.Name</td>
                         <td class="text-center">@project.Incidents?.Count</td>
-                        <td class="text-center">@project.Tickets?.Count</td>
                         <td class="text-muted font-weight-bold">
                             @if (project.CreatedOn.HasValue)
                             {
