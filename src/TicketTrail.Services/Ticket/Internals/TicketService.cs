@@ -98,6 +98,9 @@ internal class TicketService : ITicketService
         var existingUserIds = existingTicket.AssignedUsers.Select(u => u.Id).ToHashSet();
         var newUserIds = ticket.AssignedUsers.Select(u => u.Id).ToHashSet();
 
+        bool significantUpdate = existingTicket.Title != ticket.Title ||
+                                 existingTicket.Description != ticket.Description;
+
         existingTicket.Title = ticket.Title;
         existingTicket.Description = ticket.Description;
         existingTicket.Status = ticket.Status!;
@@ -135,15 +138,31 @@ internal class TicketService : ITicketService
             }
         }
 
-        foreach (var userId in newUserIds)
+        if (significantUpdate)
         {
-            await this.notificationService.CreateNotificationAsync(
-                NotificationType.TicketAssigned,
-                userId,
-                ticket.UpdatedBy!,
-                ticketId: existingTicket.Id,
-                incidentId: existingTicket.IncidentId,
-                projectId: existingTicket.ProjectId);
+            foreach (var userId in newUserIds)
+            {
+                await this.notificationService.CreateNotificationAsync(
+                    NotificationType.TicketAssigned,
+                    userId,
+                    ticket.UpdatedBy!,
+                    ticketId: existingTicket.Id,
+                    incidentId: existingTicket.IncidentId,
+                    projectId: existingTicket.ProjectId);
+            }
+        }
+        else
+        {
+            foreach (var userId in existingUserIds)
+            {
+                await this.notificationService.CreateNotificationAsync(
+                    type: NotificationType.UpdateTicket,
+                    userId: userId,
+                    createdBy: existingTicket.UpdatedBy!,
+                    ticketId: existingTicket.Id,
+                    incidentId: existingTicket.IncidentId,
+                    projectId: existingTicket.ProjectId);
+            }
         }
 
         if (attachmentsToDelete?.Any() == true)

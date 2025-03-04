@@ -14,6 +14,7 @@ public enum NotificationType
     TicketDeadlineApproaching,
     TicketCompleted,
     TicketReopened,
+    UpdateTicket,
     NewProjectCreated,
     ProjectUpdated,
     RoleAssignmentChanged,

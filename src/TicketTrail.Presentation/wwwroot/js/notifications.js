@@ -1,200 +1,300 @@
-﻿
-let notificationInterval;
+﻿document.addEventListener('DOMContentLoaded', () => {
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationsContainer = document.getElementById('notificationsContainer');
+    const allNotificationsModalBody = document.getElementById('allNotificationsModalBody');
+    const allNotificationsLoading = document.getElementById('allNotificationsLoading');
+    const notificationCountElement = document.getElementById('notificationCount');
 
-function loadNotifications() {
-    fetch('/get-notifications')
-        .then(response => response.json())
-        .then(data => {
-            updateNotificationDropdown(data.notifications);
-            updateUnreadCount(data.unreadCount);
-        })
-        .catch(error => console.error('Error loading notifications:', error));
-}
+    const bulgarianTranslations = {
+        justNow: 'Преди малко',
+        minutesAgo: (minutes) => `Преди ${minutes} минути`,
+        hoursAgo: (hours) => `Преди ${hours} часа`,
+        daysAgo: (days) => `Преди ${days} дни`,
+        markAllAsRead: 'Маркирай всички като прочетени',
+        noNotifications: 'Нямате нови известия',
+        viewAll: 'Виж всички',
+    };
+    
+    let page = 1;
+    const pageSize = 10;
+    let isLoading = false;
+    let hasMoreNotifications = true;
 
-function updateNotificationDropdown(notifications) {
-    const container = document.getElementById('notificationsContainer');
-    if (!container) return console.error('Notification container not found!');
+    async function fetchNotifications() {
+        try {
+            const response = await fetch('/get-notifications');
+            const data = await response.json();
 
-    if (notifications.length === 0) {
-        container.innerHTML = '<p class="text-center text-muted p-2">Няма нови известия</p>';
-        return;
+            // Update unread count
+            updateNotificationCount(data.unreadCount);
+
+            // Populate dropdown notifications
+            renderDropdownNotifications(data.notifications);
+        } catch (error) {
+            console.error('Error fetching notifications:', error);
+        }
     }
 
-    let notificationsList = '';
-    notifications.forEach(notification => {
-        notificationsList += `
-            <a class="dropdown-item preview-item ${notification.isRead ? 'read' : ''}" 
-               href="${notification.link}"
-               onclick="markAsRead(event, '${notification.id}')">
+    function updateNotificationCount(count) {
+        if (count > 0) {
+            notificationCountElement.textContent = count;
+            notificationCountElement.style.display = 'flex';
+        } else {
+            notificationCountElement.style.display = 'none';
+        }
+    }
+
+    function renderDropdownNotifications(notifications) {
+        if (notifications.length === 0) {
+            notificationsContainer.innerHTML = `
+                <div class="dropdown-item text-center text-muted py-3">
+                    ${bulgarianTranslations.noNotifications}
+                </div>
+            `;
+            return;
+        }
+
+        notificationsContainer.innerHTML = notifications.map(notification => `
+            <a class="dropdown-item preview-item ${notification.isRead ? 'bg-light' : 'bg-white font-weight-bold'}" 
+               data-notification-id="${notification.id}" 
+               href="${notification.link}">
                 <div class="preview-thumbnail">
                     <div class="preview-icon ${getNotificationColor(notification.type)}">
-                        <i class="${getNotificationIcon(notification.type)}"></i>
+                        <i class="${getNotificationIcon(notification.type)} text-white"></i>
                     </div>
                 </div>
                 <div class="preview-item-content d-flex align-items-start flex-column justify-content-center">
-                    <h6 class="preview-subject font-weight-normal mb-1">
-                        ${notification.title} 
-                        ${notification.isRead ? '' : '<span class="unread-badge">Ново</span>'}
+                    <h6 class="preview-subject mb-1 ${notification.isRead ? 'text-muted' : 'text-dark'}">
+                        ${notification.title}
+                        ${!notification.isRead ? '<span class="badge bg-danger ms-2">Ново</span>' : ''}
                     </h6>
-                    <p class="text-gray ellipsis mb-0">${notification.message}</p>
+                    <p class="text-muted ellipsis mb-0">${notification.message}</p>
+                    <small class="text-${notification.isRead ? 'muted' : 'primary'}">${formatTimeAgo(notification.createdAt)}</small>
                 </div>
             </a>
-            <div class="dropdown-divider"></div>
-        `;
+        `).join('');
+
+        attachNotificationClickHandlers();
+    }
+
+    async function fetchAllNotifications() {
+        if (isLoading || !hasMoreNotifications) return;
+
+        isLoading = true;
+        allNotificationsLoading.style.display = 'block';
+
+        try {
+            const response = await fetch(`/get-all-notifications?page=${page}&pageSize=${pageSize}`);
+            const data = await response.json();
+
+            if (data.notifications.length < pageSize) {
+                hasMoreNotifications = false;
+            }
+
+            const notificationsHtml = data.notifications.map(notification => `
+                <div class="list-group-item list-group-item-action ${notification.isRead ? 'bg-light' : 'bg-white'}" 
+                     data-notification-id="${notification.id}" style="height: 88px;">
+                    <div class="mb-2 d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 ${notification.isRead ? 'text-muted' : 'text-dark'}">
+                            ${notification.title}
+                            ${!notification.isRead ? '<span class="badge bg-danger ms-2">Ново</span>' : ''}
+                        </h5>
+                        <small class="text-${notification.isRead ? 'muted' : 'primary'}">${formatTimeAgo(notification.createdAt)}</small>
+                    </div>
+                    <p style="margin-top: 1px" class="${notification.isRead ? 'text-muted' : ''}">${notification.message}</p>                 
+                    <a href="${notification.link}" class="stretched-link"></a>
+                </div>
+            `).join('');
+
+            if (page === 1) {
+                allNotificationsModalBody.innerHTML = notificationsHtml;
+            } else {
+                allNotificationsModalBody.innerHTML += notificationsHtml;
+            }
+
+            attachNotificationClickHandlers();
+            
+            page++;
+        } catch (error) {
+            console.error('Error fetching all notifications:', error);
+        } finally {
+            isLoading = false;
+            allNotificationsLoading.style.display = 'none';
+        }
+    }
+
+    function handleInfiniteScroll() {
+        const modalBody = allNotificationsModal.querySelector('.modal-body');
+
+        if ((modalBody.scrollHeight - modalBody.scrollTop - modalBody.clientHeight) < 100) {
+            fetchAllNotifications();
+        }
+    }
+
+    document.getElementById('viewAllButton').addEventListener('click', () => {
+        page = 1;
+        hasMoreNotifications = true;
+        allNotificationsModalBody.innerHTML = '';
+        fetchAllNotifications();
     });
 
-    container.innerHTML = notificationsList;
-}
+    allNotificationsModal.querySelector('.modal-body').addEventListener('scroll', handleInfiniteScroll);
 
+    async function markNotificationAsRead(notificationId) {
+        try {
+            const response = await fetch('/mark-as-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(notificationId)
+            });
 
-function loadAllNotifications() {
-    const modalBody = document.getElementById("allNotificationsModalBody");
-    const loadingIndicator = document.getElementById("allNotificationsLoading");
-
-    loadingIndicator.style.display = "block";
-    modalBody.innerHTML = "";
-
-    fetch('/get-all-notifications')
-        .then(response => response.json())
-        .then(data => {
-            loadingIndicator.style.display = "none";
-            updateAllNotificationsModal(data.notifications);
-        })
-        .catch(error => {
-            loadingIndicator.style.display = "none";
-            console.error('Error loading all notifications:', error);
-        });
-}
-
-
-function updateAllNotificationsModal(notifications) {
-    const modalBody = document.getElementById("allNotificationsModalBody");
-
-    if (notifications.length === 0) {
-        modalBody.innerHTML = '<p class="text-center text-muted p-2">No notifications found.</p>';
-        return;
-    }
-
-    modalBody.innerHTML = notifications.map(notification => `
-        <a href="${notification.link}" class="list-group-item list-group-item-action ${notification.isRead ? 'read' : ''}" 
-           onclick="markAsRead(event, '${notification.id}')">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <strong>
-                        ${notification.title} на 
-                        ${new Date(notification.createdAt).toLocaleDateString('bg-BG', { day: '2-digit', month: '2-digit', year: 'numeric' })} 
-                        в 
-                        ${new Date(notification.createdAt).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}
-                    </strong>
-                    <p class="text-muted small mb-0">${notification.message}</p>
-                </div>
-                ${notification.isRead ? '' : '<span class="badge bg-danger">Не прочетено</span>'}
-            </div>
-        </a>
-    `).join('');
-}
-
-
-function updateUnreadCount(count) {
-    const badge = document.getElementById('notificationCount');
-    if (!badge) return console.error('Notification badge element not found!');
-
-    if (count > 0) {
-        badge.textContent = count;
-        badge.style.display = 'flex';
-    } else {
-        badge.style.display = 'none';
-    }
-}
-function markAsRead(event, notificationId) {
-    event.preventDefault();
-
-    const notificationElement = event.target.closest('.dropdown-item, .list-group-item');
-    const notificationLink = notificationElement.getAttribute('href');
-
-    fetch('/mark-as-read', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify(notificationId)
-    }).then(response => {
-        if (response.ok) {
-            notificationElement.classList.add('read');
-            window.location.href = notificationLink;
+            if (response.ok) {
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error('Error marking notification as read:', error);
+            return false;
         }
-    }).catch(error => console.error('Error marking notification as read:', error));
-}
-
-function markAllAsRead() {
-    fetch('/mark-all-read', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    }).then(() => {
-        loadNotifications();
-        location.reload();
-    }).catch(error => console.error('Error marking all notifications as read:', error));
-}
-
-function getNotificationColor(type) {
-    const colors = {
-        'NewTicketCreated': 'bg-info',
-        'TicketAssigned': 'bg-primary',
-        'TicketStatusChanged': 'bg-success',
-        'NewCommentAdded': 'bg-info',
-        'TicketPriorityUpdated': 'bg-warning',
-        'TicketDeadlineApproaching': 'bg-warning',
-        'TicketCompleted': 'bg-success',
-        'TicketReopened': 'bg-warning',
-        'NewProjectCreated': 'bg-info',
-        'RoleAssignmentChanged': 'bg-primary',
-        'TicketBlocked': 'bg-danger',
-        'TicketEscalated': 'bg-danger',
-        'BugReported': 'bg-danger',
-        'TestCaseAssigned': 'bg-primary',
-        'TestCaseResultUpdated': 'bg-info',
-        'LateTicketNotification': 'bg-danger',
-        'TicketReassigned': 'bg-warning',
-        'TicketCommentMentioned': 'bg-info'
-    };
-    return colors[type] || 'bg-primary';
-}
-
-function getNotificationIcon(type) {
-    const icons = {
-        'NewTicketCreated': 'mdi mdi-ticket-plus',
-        'TicketAssigned': 'mdi mdi-account-check',
-        'TicketStatusChanged': 'mdi mdi-swap-horizontal',
-        'NewCommentAdded': 'mdi mdi-comment-text',
-        'TicketPriorityUpdated': 'mdi mdi-flag',
-        'TicketDeadlineApproaching': 'mdi mdi-clock-alert',
-        'TicketCompleted': 'mdi mdi-check-circle',
-        'TicketReopened': 'mdi mdi-restart',
-        'NewProjectCreated': 'mdi mdi-folder-plus',
-        'RoleAssignmentChanged': 'mdi mdi-account-convert',
-        'TicketBlocked': 'mdi mdi-block-helper',
-        'TicketEscalated': 'mdi mdi-arrow-up-bold',
-        'BugReported': 'mdi mdi-bug',
-        'TestCaseAssigned': 'mdi mdi-test-tube',
-        'TestCaseResultUpdated': 'mdi mdi-clipboard-check',
-        'LateTicketNotification': 'mdi mdi-alert',
-        'TicketReassigned': 'mdi mdi-account-switch',
-        'TicketCommentMentioned': 'mdi mdi-at'
-    };
-    return icons[type] || 'mdi mdi-bell';
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    loadNotifications();
-    if (!notificationInterval) {
-        notificationInterval = setInterval(loadNotifications, 30000);
     }
 
-    const viewAllButton = document.getElementById('viewAllButton');
-    if (viewAllButton) {
-        viewAllButton.addEventListener('click', () => {
-            loadAllNotifications();
+    async function markAllAsRead() {
+        try {
+            await fetch('/mark-all-read', { method: 'POST' });
+            await fetchNotifications();
+            page = 1;
+            hasMoreNotifications = true;
+            allNotificationsModalBody.innerHTML = '';
+            fetchAllNotifications();
+            location.reload();
+        } catch (error) {
+            console.error('Error marking all notifications as read:', error);
+        }
+    }
+
+    function formatTimeAgo(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffSeconds = (now - date) / 1000;
+
+        if (diffSeconds < 60) return bulgarianTranslations.justNow;
+        if (diffSeconds < 3600) return bulgarianTranslations.minutesAgo(Math.floor(diffSeconds / 60));
+        if (diffSeconds < 86400) return bulgarianTranslations.hoursAgo(Math.floor(diffSeconds / 3600));
+        return bulgarianTranslations.daysAgo(Math.floor(diffSeconds / 86400));
+    }
+
+    function attachNotificationClickHandlers() {
+        document.querySelectorAll('.dropdown-item[data-notification-id]').forEach(item => {
+            item.addEventListener('click', async (e) => {
+                e.preventDefault(); // Prevent immediate navigation
+                const notificationId = item.getAttribute('data-notification-id');
+                const link = item.getAttribute('href');
+
+                try {
+                    // Mark as read first
+                    await markNotificationAsRead(notificationId);
+
+                    // Refresh notifications
+                    await fetchNotifications();
+
+                    // Navigate to the link
+                    window.location.href = link;
+                } catch (error) {
+                    // If marking as read fails, still navigate
+                    window.location.href = link;
+                }
+            });
+        });
+
+        // Similar handler for modal notifications
+        document.querySelectorAll('#allNotificationsModalBody .list-group-item[data-notification-id]').forEach(item => {
+            item.addEventListener('click', async (e) => {
+                e.preventDefault(); // Prevent immediate navigation
+                const notificationId = item.getAttribute('data-notification-id');
+                const link = item.querySelector('.stretched-link').getAttribute('href');
+
+                try {
+                    // Mark as read first
+                    await markNotificationAsRead(notificationId);
+
+                    // Refresh notifications
+                    await fetchNotifications();
+
+                    // Navigate to the link
+                    window.location.href = link;
+                } catch (error) {
+                    // If marking as read fails, still navigate
+                    window.location.href = link;
+                }
+            });
         });
     }
+    
+    function getNotificationColor(type) {
+        const colors = {
+            'NewTicketCreated': 'bg-info',
+            'TicketAssigned': 'bg-primary',
+            'TicketStatusChanged': 'bg-success',
+            'NewCommentAdded': 'bg-info',
+            'TicketPriorityUpdated': 'bg-warning',
+            'TicketDeadlineApproaching': 'bg-warning',
+            'TicketCompleted': 'bg-success',
+            'TicketReopened': 'bg-warning',
+            'NewProjectCreated': 'bg-info',
+            'RoleAssignmentChanged': 'bg-primary',
+            'TicketBlocked': 'bg-danger',
+            'TicketEscalated': 'bg-danger',
+            'BugReported': 'bg-danger',
+            'TestCaseAssigned': 'bg-primary',
+            'TestCaseResultUpdated': 'bg-info',
+            'LateTicketNotification': 'bg-danger',
+            'TicketReassigned': 'bg-warning',
+            'TicketCommentMentioned': 'bg-info'
+        };
+        return colors[type] || 'bg-primary';
+    }
+
+    function getNotificationIcon(type) {
+        const icons = {
+            'NewTicketCreated': 'mdi mdi-ticket-plus',
+            'TicketAssigned': 'mdi mdi-account-check',
+            'TicketStatusChanged': 'mdi mdi-swap-horizontal',
+            'NewCommentAdded': 'mdi mdi-comment-text',
+            'TicketPriorityUpdated': 'mdi mdi-flag',
+            'TicketDeadlineApproaching': 'mdi mdi-clock-alert',
+            'TicketCompleted': 'mdi mdi-check-circle',
+            'TicketReopened': 'mdi mdi-restart',
+            'NewProjectCreated': 'mdi mdi-folder-plus',
+            'RoleAssignmentChanged': 'mdi mdi-account-convert',
+            'TicketBlocked': 'mdi mdi-block-helper',
+            'TicketEscalated': 'mdi mdi-arrow-up-bold',
+            'BugReported': 'mdi mdi-bug',
+            'TestCaseAssigned': 'mdi mdi-test-tube',
+            'TestCaseResultUpdated': 'mdi mdi-clipboard-check',
+            'LateTicketNotification': 'mdi mdi-alert',
+            'TicketReassigned': 'mdi mdi-account-switch',
+            'TicketCommentMentioned': 'mdi mdi-at'
+        };
+        return icons[type] || 'mdi mdi-bell';
+    }
+
+    window.markAllAsRead = markAllAsRead;
+
+    fetchNotifications();
+
+    document.getElementById('allNotificationsModal').addEventListener('scroll', (e) => {
+        const { scrollTop, scrollHeight, clientHeight } = e.target;
+        if (scrollTop + clientHeight >= scrollHeight - 100) {
+            fetchAllNotifications();
+        }
+    });
+
+    document.getElementById('viewAllButton').addEventListener('click', () => {
+        page = 1;
+        hasMoreNotifications = true;
+        allNotificationsModalBody.innerHTML = '';
+        fetchAllNotifications();
+    });
 });

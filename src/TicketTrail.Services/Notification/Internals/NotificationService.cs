@@ -51,12 +51,23 @@ internal class NotificationService : INotificationService
         await this.dbContext.SaveChangesAsync();
     }
 
-    public async Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int take)
+    public async Task<List<Data.Notification>> GetUserNotificationsAsync(Guid userId, int? take = null, int? skip = null)
     {
-        return await this.dbContext.Notifications
+        var query = this.dbContext.Notifications
             .Where(n => n.UserId == userId)
-            .OrderByDescending(n => n.CreatedOn)
-            .Take(take)
+            .OrderByDescending(n => n.CreatedOn);
+
+        if (skip.HasValue)
+        {
+            query = (IOrderedQueryable<Data.Notification>)query.Skip(skip.Value);
+        }
+
+        if (take.HasValue)
+        {
+            query = (IOrderedQueryable<Data.Notification>)query.Take(take.Value);
+        }
+
+        return await query
             .Include(n => n.Project)
             .Include(n => n.Incident)
             .Include(n => n.Ticket)

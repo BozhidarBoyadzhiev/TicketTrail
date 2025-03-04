@@ -72,7 +72,7 @@ public class NotificationsController : Controller
     }
 
     [HttpGet("get-all-notifications")]
-    public async Task<IActionResult> GetAllNotifications()
+    public async Task<IActionResult> GetAllNotifications(int page = 1, int pageSize = 10)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         if (user == null)
@@ -80,7 +80,12 @@ public class NotificationsController : Controller
             return this.Unauthorized();
         }
 
-        var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id);
+        int skip = (page - 1) * pageSize;
+
+        var notifications = await this.notificationService.GetUserNotificationsAsync(
+            user.Id,
+            pageSize,
+            skip);
 
         var notificationViewModels = notifications.Select(n => new
         {
@@ -91,7 +96,7 @@ public class NotificationsController : Controller
             isRead = n.IsRead,
             createdAt = n.CreatedOn,
             link = this.GetNotificationLink(n),
-        });
+        }).ToList();
 
         return this.Json(new { notifications = notificationViewModels });
     }
@@ -130,6 +135,7 @@ public class NotificationsController : Controller
                 NotificationType.TicketAssigned or
                 NotificationType.TicketStatusChanged or
                 NotificationType.TicketCommentMentioned or
+                NotificationType.UpdateTicket or
                 NotificationType.NewCommentAdded =>
                 notification.TicketId.HasValue
                     ? $"/{notification.Project?.Name}/{notification.Incident?.Title}/tickets/view?ticketId={notification.TicketId}"
