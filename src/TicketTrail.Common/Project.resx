@@ -40,7 +40,7 @@
         <value>Описание на проекта</value>
     </data>
     <data name="ProjectCreateButtonText" xml:space="preserve">
-        <value>Създай</value>
+        <value>Създай проект</value>
     </data>
     <data name="ProjectNamePlaceholderText" xml:space="preserve">
         <value>Име</value>

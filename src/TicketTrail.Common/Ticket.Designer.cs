@@ -69,7 +69,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Добави задача.
+        ///   Looks up a localized string similar to Създай задача.
         /// </summary>
         public static string AddTicketButtonText {
             get {
@@ -281,6 +281,15 @@ namespace TicketTrail.Common {
         public static string MediumText {
             get {
                 return ResourceManager.GetString("MediumText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Няма задачи все още.
+        /// </summary>
+        public static string NoTicketsCurrentlyInTheIncidentText {
+            get {
+                return ResourceManager.GetString("NoTicketsCurrentlyInTheIncidentText", resourceCulture);
             }
         }
         

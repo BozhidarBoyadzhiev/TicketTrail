@@ -159,6 +159,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Създаден акаунт.
+        /// </summary>
+        public static string CreatedAccountSubject {
+            get {
+                return ResourceManager.GetString("CreatedAccountSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Текущата парола е грешна.
         /// </summary>
         public static string CurrentPasswordIsNotCorrectErrorMessage {
@@ -510,7 +519,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Регистрация.
+        ///   Looks up a localized string similar to Регистрирай.
         /// </summary>
         public static string RegisterButtonText {
             get {
@@ -519,11 +528,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Регистрация беше успешна. Може да се използват данните за да се влезе в системата..
+        ///   Looks up a localized string similar to Успешно регистрирахте потребител.
         /// </summary>
-        public static string RegisterSuccessMessage {
+        public static string RegisteredSuccessMessage {
             get {
-                return ResourceManager.GetString("RegisterSuccessMessage", resourceCulture);
+                return ResourceManager.GetString("RegisteredSuccessMessage", resourceCulture);
             }
         }
         
@@ -569,15 +578,6 @@ namespace TicketTrail.Common {
         public static string ResetPasswordTitle {
             get {
                 return ResourceManager.GetString("ResetPasswordTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Върни се към началната страница.
-        /// </summary>
-        public static string ReturnIndexPageText {
-            get {
-                return ResourceManager.GetString("ReturnIndexPageText", resourceCulture);
             }
         }
         

@@ -64,13 +64,10 @@
         <value>Потвърждаване на парола</value>
     </data>
     <data name="RegisterButtonText" xml:space="preserve">
-        <value>Регистрация</value>
+        <value>Регистрирай</value>
     </data>
     <data name="RegisterTitle" xml:space="preserve">
         <value>Регистрация</value>
-    </data>
-    <data name="RegisterSuccessMessage" xml:space="preserve">
-        <value>Регистрация беше успешна. Може да се използват данните за да се влезе в системата.</value>
     </data>
     <data name="InvalidLoginErrorMessage" xml:space="preserve">
         <value>Имейлът или паролата не съвпадат</value>
@@ -125,9 +122,6 @@
     </data>
     <data name="NewPasswordIsEqualToTheOldPasswordErrorMessage" xml:space="preserve">
         <value>Новата парола не може да бъде като текущата</value>
-    </data>
-    <data name="ReturnIndexPageText" xml:space="preserve">
-        <value>Върни се към началната страница</value>
     </data>
     <data name="AdminText" xml:space="preserve">
         <value>Admin</value>
@@ -200,5 +194,11 @@
     </data>
     <data name="PageNotFoundText" xml:space="preserve">
         <value>Тази страница, която посетихте не може да бъде намерена.</value>
+    </data>
+    <data name="CreatedAccountSubject" xml:space="preserve">
+        <value>Създаден акаунт</value>
+    </data>
+    <data name="RegisteredSuccessMessage" xml:space="preserve">
+        <value>Успешно регистрирахте потребител</value>
     </data>
 </root>

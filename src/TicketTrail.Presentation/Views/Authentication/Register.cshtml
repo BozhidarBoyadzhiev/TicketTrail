@@ -1,64 +1,50 @@
 ﻿@using TicketTrail.Presentation.Extensions
 @model RegisterViewModel
 @{
-    Layout = "_AuthLayout";
+    Layout = "_Layout";
     var globalError = this.ViewContext.ModelState.GetFirstGlobalError();
 }
+<div class="project-form col-lg-6 mx-auto">
 
-@if (TempData.ContainsKey("MessageText"))
-{
+    @if (TempData.ContainsKey("MessageText"))
+    {
     <span class="d-block alert alert-@TempData["MessageVariant"]">
         @TempData["MessageText"]
     </span>
-}
+    }
 
-@if (!string.IsNullOrWhiteSpace(globalError))
-{
+    @if (!string.IsNullOrWhiteSpace(globalError))
+    {
     <span class="d-block alert alert-danger">
         @globalError
     </span>
-}
+    }
 
-<h4>@T.RegisterTitle</h4>
-<form asp-action="Register" method="post">
-    <div class="form-group">
-        <input asp-for="Email"
-               class="form-control form-control-lg username"
-               aria-describedby="emailHelp"
-               placeholder="@T.EmailPlaceholderText">
-        <span class="text-danger mt-2" asp-validation-for="Email"></span>
+    <div class="form-container">
+        <h1 class="form-header">@T.RegisterTitle</h1>
+        <form asp-action="Register" method="post">
+            <div class="form-group">
+                <input asp-for="Email"
+                       class="form-control form-control-lg username"
+                       aria-describedby="emailHelp"
+                       placeholder="@T.EmailPlaceholderText">
+                <span class="text-danger mt-2" asp-validation-for="Email"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Role" class="form-label fw-bold">@T.RoleText</label>
+                <select asp-for="Role" class="form-control form-select">
+                    <option value="@T.AdminText">@T.AdminText</option>
+                    <option value="@T.ProjectManagerText">@T.ProjectManagerText</option>
+                    <option value="@T.QATesterText">@T.QATesterText</option>
+                    <option selected="selected" value="@T.DeveloperText">@T.DeveloperText</option>
+                </select>
+                <span asp-validation-for="Role" class="form-error"></span>
+            </div>
+            <div class="mt-3 d-grid gap-2">
+                <button style="background-color: blue;" type="submit" class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn">
+                    @T.RegisterButtonText
+                </button>
+            </div>
+        </form>
     </div>
-    <div class="form-group">
-        <input type="password"
-               class="form-control form-control-lg"
-               asp-for="Password"
-               placeholder="@T.PasswordPlaceholderText">
-        <span class="text-danger mt-2" asp-validation-for="Password"></span>
-    </div>
-    <div class="form-group">
-        <input type="password"
-               asp-for="ConfirmPassword"
-               class="form-control form-control-lg username"
-               placeholder="@T.ConfirmPasswordPlaceholderText">
-        <span class="text-danger mt-2" asp-validation-for="ConfirmPassword"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Role" class="form-label fw-bold">@T.RoleText</label>
-        <select asp-for="Role" class="form-control form-select">
-            <option value="@T.AdminText">@T.AdminText</option>
-            <option value="@T.ProjectManagerText">@T.ProjectManagerText</option>
-            <option value="@T.QATesterText">@T.QATesterText</option>
-            <option selected="selected" value="@T.DeveloperText">@T.DeveloperText</option>
-        </select>
-        <span asp-validation-for="Role" class="form-error"></span>
-    </div>
-    <div class="mt-3 d-grid gap-2">
-        <button style="background-color: blue;" type="submit" class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn">
-            @T.RegisterButtonText
-        </button>
-    </div>
-</form>
-
-<div class="text-center mt-3">
-    <a class="small" href="@Url.Action("Index", "Home")">@T.ReturnIndexPageText</a>
 </div>

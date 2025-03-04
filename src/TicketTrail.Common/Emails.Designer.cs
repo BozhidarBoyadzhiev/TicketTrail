@@ -60,6 +60,33 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to  Потвърждение на създаването на акаунт.
+        /// </summary>
+        public static string CreatedAccountHeader {
+            get {
+                return ResourceManager.GetString("CreatedAccountHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Вашият акаунт бе успешно създаден. Това е паролата, която генерирахме за вас:.
+        /// </summary>
+        public static string CreatedAccountMessageOne {
+            get {
+                return ResourceManager.GetString("CreatedAccountMessageOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Препоръчваме ви да я промените възможно най-скоро, за да осигурите по-висока сигурност на акаунта си. Можете да направите това, като посетите уебсайта и използвате бутона по-долу за промяна на паролата..
+        /// </summary>
+        public static string CreatedAccountMessageTwo {
+            get {
+                return ResourceManager.GetString("CreatedAccountMessageTwo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Здравейте,.
         /// </summary>
         public static string HelloText {
@@ -110,6 +137,15 @@ namespace TicketTrail.Common {
         public static string ResetYourPasswordText {
             get {
                 return ResourceManager.GetString("ResetYourPasswordText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Посетете уебсайта.
+        /// </summary>
+        public static string VisitWebsiteText {
+            get {
+                return ResourceManager.GetString("VisitWebsiteText", resourceCulture);
             }
         }
     }

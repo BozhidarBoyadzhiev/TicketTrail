@@ -57,7 +57,10 @@ public class TicketsController : Controller
             return this.NotFound();
         }
 
-        var pagedResult = await this.ticketService.GetPagedTicketsByProjectIdAsync(projectId, incidentId, paginationParams);
+        var pagedResult = await this.ticketService.GetPagedTicketsByProjectIdAndIncidentIdAsync(projectId, incidentId, paginationParams);
+
+        this.ViewBag.IncidentName = incidentName;
+        this.ViewBag.IncidentId = incidentId;
 
         var projectViewModel = projectDb.ToViewModel(tickets: pagedResult.Items!);
         projectViewModel.CurrentPage = pagedResult.CurrentPage;
@@ -358,10 +361,13 @@ public class TicketsController : Controller
             ticketId.ToString(),
             new { viewModel.CreatedBy, viewModel.Content, viewModel.TicketId });
 
+        var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
+
         var comment = new Comment
         {
             Content = viewModel.Content,
             TicketId = ticketId,
+            Ticket = ticket,
             CreatedBy = user.Email,
             CreatedOn = DateTime.UtcNow,
         };

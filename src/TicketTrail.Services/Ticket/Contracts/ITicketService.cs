@@ -14,5 +14,5 @@ public interface ITicketService
     Task<PageResult<Data.Ticket>> GetPagedTicketsByAssignedUserAsync(PaginationModel paginationParams, string email);
     Task<Data.Ticket?> GetTicketByIdAsync(long id);
     Task<Data.Comment?> PostACommentAsync(Data.Comment comment);
-    Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, long incidentId, PaginationModel paginationParams);
+    Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams);
 }

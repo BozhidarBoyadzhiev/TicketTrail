@@ -36,4 +36,16 @@
     <data name="HelloText" xml:space="preserve">
         <value>Здравейте,</value>
     </data>
+    <data name="CreatedAccountHeader" xml:space="preserve">
+        <value> Потвърждение на създаването на акаунт</value>
+    </data>
+    <data name="CreatedAccountMessageOne" xml:space="preserve">
+        <value>Вашият акаунт бе успешно създаден. Това е паролата, която генерирахме за вас:</value>
+    </data>
+    <data name="VisitWebsiteText" xml:space="preserve">
+        <value>Посетете уебсайта</value>
+    </data>
+    <data name="CreatedAccountMessageTwo" xml:space="preserve">
+        <value>Препоръчваме ви да я промените възможно най-скоро, за да осигурите по-висока сигурност на акаунта си. Можете да направите това, като посетите уебсайта и използвате бутона по-долу за промяна на паролата.</value>
+    </data>
 </root>

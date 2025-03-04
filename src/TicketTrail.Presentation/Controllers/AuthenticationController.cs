@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using Essentials.Extensions;
@@ -14,7 +15,6 @@ using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
-using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Identity.Extensions;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -126,14 +126,18 @@ public class AuthenticationController : Controller
                 UserName = model.Email,
                 Email = model.Email,
             };
+
+            model.Password = this.GeneratePassword();
+
             var result = await this.userManager.CreateAsync(
                 user,
                 model.Password!);
 
             if (result.Succeeded)
             {
+                await this.emailService.SendEmailAsync(user.Email!, model.Password!);
                 await this.userManager.AddToRoleAsync(user, model.Role!);
-                var admin = await this.userManager.GetUserAsync(this.User);
+                await this.userManager.GetUserAsync(this.User);
 
                 var currentUrl = System.Web.HttpUtility.UrlDecode(this.HttpContext.Request.Path);
                 var actionName = this.ControllerContext.ActionDescriptor.ActionName;
@@ -144,7 +148,10 @@ public class AuthenticationController : Controller
                     user.Id.ToString(),
                     new { user.Email });
 
-                return this.RedirectToAction(nameof(this.Login));
+                this.TempData["MessageText"] = T.RegisteredSuccessMessage;
+                this.TempData["MessageVariant"] = "success";
+
+                return this.RedirectToAction(nameof(this.Register));
             }
 
             this.ModelState.AssignIdentityErrors(result.Errors);
@@ -321,5 +328,16 @@ public class AuthenticationController : Controller
                 ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30),
                 IsPersistent = rememberMe,
             });
+    }
+
+    private string GeneratePassword()
+    {
+        var rng = new Random();
+        const string lower = "abcdefghijklmnopqrstuvwxyz";
+        const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const string digits = "0123456789";
+        const string special = "!@#$%^&*()-_=+[]{}|;:,.<>?/";
+        var allChars = lower + upper + digits + special;
+        return new string(Enumerable.Range(0, 20).Select(_ => allChars[rng.Next(allChars.Length)]).ToArray());
     }
 }

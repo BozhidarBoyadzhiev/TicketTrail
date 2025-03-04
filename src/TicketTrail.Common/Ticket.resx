@@ -91,7 +91,7 @@
         <value>Срока на изпълнимост на задачата е задължително поле</value>
     </data>
     <data name="AddTicketButtonText" xml:space="preserve">
-        <value>Добави задача</value>
+        <value>Създай задача</value>
     </data>
     <data name="TitleHeaderText" xml:space="preserve">
         <value>Заглавие</value>
@@ -215,5 +215,8 @@
     </data>
     <data name="IncidentTitleText" xml:space="preserve">
         <value>Име на проблема</value>
+    </data>
+    <data name="NoTicketsCurrentlyInTheIncidentText" xml:space="preserve">
+        <value>Няма задачи все още</value>
     </data>
 </root>

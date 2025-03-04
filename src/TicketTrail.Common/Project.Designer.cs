@@ -240,7 +240,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Създай.
+        ///   Looks up a localized string similar to Създай проект.
         /// </summary>
         public static string ProjectCreateButtonText {
             get {

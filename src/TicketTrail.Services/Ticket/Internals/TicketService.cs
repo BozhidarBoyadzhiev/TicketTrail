@@ -246,6 +246,8 @@ internal class TicketService : ITicketService
                 NotificationType.NewCommentAdded,
                 user.Id,
                 comment.CreatedBy!,
+                projectId: comment.Ticket!.ProjectId,
+                incidentId: comment.Ticket!.IncidentId,
                 ticketId: comment.TicketId,
                 commentId: comment.Id);
         }
@@ -258,7 +260,7 @@ internal class TicketService : ITicketService
         return comment;
     }
 
-    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAsync(long projectId, long incidentId, PaginationModel paginationParams)
+    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams)
     {
         var query = this.dbContext.Tickets
             .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId)

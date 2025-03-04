@@ -1,0 +1,58 @@
+﻿@using Microsoft.SqlServer.Server
+@using TicketTrail.Common
+
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            
+        }
+        .container > h1 {
+            color: #0056b3;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #ffffff !important;
+            background-color: #0056b3;
+            text-decoration: none;
+            border-radius: 5px; 
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 style="color: black;">@Emails.CreatedAccountHeader</h1>
+    <p style="color: black;">@Emails.HelloText</p>
+    <div>
+        <span style="color: black;">@Emails.CreatedAccountMessageOne</span>
+        <br/>
+        <br/>
+        @Model
+        <br/>
+        <br/>
+        <span style="color: black;">@Emails.CreatedAccountMessageTwo</span>
+    </div>
+    <a href="http://localhost:5289/" class="button">@Emails.VisitWebsiteText</a>
+</div>
+</body>
+</html>
