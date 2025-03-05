@@ -17,7 +17,7 @@
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
     </ItemGroup>
-
+  
     <ItemGroup>
       <EmbeddedResource Update="T.resx">
         <Generator>PublicResXFileCodeGenerator</Generator>
@@ -70,6 +70,10 @@
       <EmbeddedResource Update="Incident.resx">
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Incident.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
+      <EmbeddedResource Update="Breadcrumb.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Breadcrumb.Designer.cs</LastGenOutput>
       </EmbeddedResource>
     </ItemGroup>
 
@@ -138,6 +142,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Incident.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Breadcrumb.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Breadcrumb.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

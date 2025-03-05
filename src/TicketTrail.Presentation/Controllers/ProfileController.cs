@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
@@ -34,6 +35,7 @@ public class ProfileController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Breadcrumb("Profile")]
     [HttpGet("/profile")]
     public IActionResult Profile()
     {
@@ -131,6 +133,7 @@ public class ProfileController : Controller
         return this.RedirectToAction(nameof(this.Profile));
     }
 
+    [Breadcrumb("ManageUsers")]
     [Authorize(Roles="Admin")]
     [HttpGet("/manage-users")]
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
@@ -154,6 +157,7 @@ public class ProfileController : Controller
         return this.View(viewModels);
     }
 
+    [Breadcrumb("UpdateUser")]
     [Authorize(Roles = "Admin")]
     [HttpGet("/update-user")]
     public async Task<IActionResult> Update(Guid userId)

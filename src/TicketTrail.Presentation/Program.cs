@@ -2,6 +2,8 @@ using System;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using TicketTrail.Data;
@@ -53,6 +55,12 @@ builder.Services.AddAuthorization(
     });
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(x =>
+{
+    var actionContext = x.GetRequiredService<IActionContextAccessor>().ActionContext;
+    var factory = x.GetRequiredService<IUrlHelperFactory>();
+    return factory.GetUrlHelper(actionContext!);
+});
 
 builder.Services.AddData(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
@@ -91,7 +99,6 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseMiddleware<BreadcrumbMiddleware>();
 app.UseMiddleware<NotFoundMiddleware>();
 
 app.MapControllers();

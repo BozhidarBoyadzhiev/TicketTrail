@@ -44,7 +44,7 @@ internal class NotificationService : INotificationService
             TicketId = ticketId,
             CommentId = commentId,
             CreatedBy = createdBy,
-            CreatedOn = DateTime.UtcNow,
+            CreatedOn = DateTime.Now,
         };
 
         this.dbContext.Notifications.Add(notification);
@@ -87,7 +87,7 @@ internal class NotificationService : INotificationService
         if (notification != null)
         {
             notification.IsRead = true;
-            notification.ReadOn = DateTime.UtcNow;
+            notification.ReadOn = DateTime.Now;
             await this.dbContext.SaveChangesAsync();
         }
     }
@@ -101,7 +101,7 @@ internal class NotificationService : INotificationService
         foreach (var notification in notifications)
         {
             notification.IsRead = true;
-            notification.ReadOn = DateTime.UtcNow;
+            notification.ReadOn = DateTime.Now;
         }
 
         await this.dbContext.SaveChangesAsync();

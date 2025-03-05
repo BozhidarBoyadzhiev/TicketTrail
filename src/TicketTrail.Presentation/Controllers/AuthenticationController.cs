@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
@@ -106,6 +107,7 @@ public class AuthenticationController : Controller
         return this.View(model);
     }
 
+    [Breadcrumb("Registration")]
     [HttpGet("/register")]
     [Authorize(Roles="Admin")]
     public IActionResult Register()

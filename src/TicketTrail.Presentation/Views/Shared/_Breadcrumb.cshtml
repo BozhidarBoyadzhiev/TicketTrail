@@ -1,9 +1,9 @@
 ﻿@using Microsoft.AspNetCore.Http
-@using Newtonsoft.Json
-@using TicketTrail.Presentation.Middleware.Models
+@using System.Text.Json
+@using TicketTrail.Services.Common.Models
 @{
-    var breadcrumbsJson = Context.Session.GetString("Breadcrumbs") ?? "[]";
-    var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbItem>>(breadcrumbsJson);
+var breadcrumbsJson = Context.Session.GetString("Breadcrumb") ?? "[]";
+var breadcrumbs = JsonSerializer.Deserialize<List<BreadcrumbItem>>(breadcrumbsJson);
 }
 
 <nav aria-label="breadcrumb" class="mt-3">

@@ -25,10 +25,8 @@
             const response = await fetch('/get-notifications');
             const data = await response.json();
 
-            // Update unread count
             updateNotificationCount(data.unreadCount);
 
-            // Populate dropdown notifications
             renderDropdownNotifications(data.notifications);
         } catch (error) {
             console.error('Error fetching notifications:', error);
@@ -174,15 +172,27 @@
         }
     }
 
-    function formatTimeAgo(dateString) {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffSeconds = (now - date) / 1000;
 
+    function formatTimeAgo(dateString) {
+        console.log(dateString)
+        const notificationDate = new Date(dateString);
+        const currentDate = new Date();
+
+        const diffSeconds = Math.floor((currentDate - notificationDate) / 1000);
+
+        if (diffSeconds < 30) return bulgarianTranslations.justNow;
         if (diffSeconds < 60) return bulgarianTranslations.justNow;
-        if (diffSeconds < 3600) return bulgarianTranslations.minutesAgo(Math.floor(diffSeconds / 60));
-        if (diffSeconds < 86400) return bulgarianTranslations.hoursAgo(Math.floor(diffSeconds / 3600));
-        return bulgarianTranslations.daysAgo(Math.floor(diffSeconds / 86400));
+        if (diffSeconds < 3600) {
+            const minutes = Math.floor(diffSeconds / 60);
+            return bulgarianTranslations.minutesAgo(minutes);
+        }
+        if (diffSeconds < 86400) {
+            const hours = Math.floor(diffSeconds / 3600);
+            return bulgarianTranslations.hoursAgo(hours);
+        }
+
+        const days = Math.floor(diffSeconds / 86400);
+        return bulgarianTranslations.daysAgo(days);
     }
 
     function attachNotificationClickHandlers() {

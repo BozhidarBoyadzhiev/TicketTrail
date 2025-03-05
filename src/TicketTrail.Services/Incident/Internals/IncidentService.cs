@@ -29,7 +29,7 @@ internal class IncidentService : IIncidentService
 
     public async Task<Data.Incident> CreateIncidentAsync(Data.Incident incident)
     {
-        incident.CreatedOn = DateTime.UtcNow;
+        incident.CreatedOn = DateTime.Now;
 
         this.dbContext.Incidents.Add(incident);
         await this.dbContext.SaveChangesAsync();
@@ -99,11 +99,16 @@ internal class IncidentService : IIncidentService
 
         existingIncident.Title = incident.Title;
         existingIncident.Description = incident.Description;
-        existingIncident.ResolvedOn = incident.ResolvedOn;
         existingIncident.Status = incident.Status;
         existingIncident.Severity = incident.Severity;
         existingIncident.RootCause = incident.RootCause;
         existingIncident.Resolution = incident.Resolution;
+
+        if (incident.Resolution != null)
+        {
+            existingIncident.ResolvedOn = incident.ResolvedOn;
+        }
+
         existingIncident.UpdatedBy = incident.UpdatedBy;
         existingIncident.UpdatedOn = incident.UpdatedOn;
         existingIncident.AssignedUsers = incident.AssignedUsers!;

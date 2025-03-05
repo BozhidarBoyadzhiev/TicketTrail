@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
@@ -42,6 +43,7 @@ public class TicketsController : Controller
         this.userManager = userManager;
     }
 
+    [Breadcrumb("Tickets")]
     [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/{incidentName}/tickets")]
     public async Task<IActionResult> Tickets(
@@ -75,6 +77,7 @@ public class TicketsController : Controller
         return this.View(projectViewModel);
     }
 
+    [Breadcrumb("ViewTicket")]
     [HttpGet("{projectName}/{incidentName}/tickets/view")]
     public async Task<IActionResult> Read(string projectName, string incidentName, long ticketId)
     {
@@ -131,6 +134,7 @@ public class TicketsController : Controller
         return this.View(ticket);
     }
 
+    [Breadcrumb("CreateTicket")]
     [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/{incidentName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, string incidentName, long projectId, long incidentId)
@@ -156,6 +160,7 @@ public class TicketsController : Controller
         return this.View(ticket);
     }
 
+    [Breadcrumb("UpdateTicket")]
     [Authorize(Roles="Admin")]
     [HttpGet("{projectName}/{incidentName}/tickets/update")]
     public async Task<IActionResult> Update(string projectName, string incidentName, long ticketId)
@@ -242,7 +247,7 @@ public class TicketsController : Controller
             Priority = viewModel.Priority!,
             DueTo = (DateTime)viewModel.DueTo!,
             CreatedBy = email,
-            CreatedOn = DateTime.UtcNow,
+            CreatedOn = DateTime.Now,
             ProjectId = projectId,
             IncidentId = incidentId,
         };
@@ -290,7 +295,7 @@ public class TicketsController : Controller
         ticket.Priority = viewModel.Priority!;
         ticket.DueTo = viewModel.DueTo ?? DateTime.MinValue;
         ticket.UpdatedBy = email;
-        ticket.UpdatedOn = DateTime.UtcNow;
+        ticket.UpdatedOn = DateTime.Now;
 
         var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
         ticket.AssignedUsers.Clear();
@@ -369,7 +374,7 @@ public class TicketsController : Controller
             TicketId = ticketId,
             Ticket = ticket,
             CreatedBy = user.Email,
-            CreatedOn = DateTime.UtcNow,
+            CreatedOn = DateTime.Now,
         };
 
         await this.ticketService.PostACommentAsync(comment);

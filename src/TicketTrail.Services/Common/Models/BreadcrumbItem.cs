@@ -1,4 +1,4 @@
-﻿namespace TicketTrail.Presentation.Middleware.Models;
+﻿namespace TicketTrail.Services.Common.Models;
 
 public class BreadcrumbItem
 {

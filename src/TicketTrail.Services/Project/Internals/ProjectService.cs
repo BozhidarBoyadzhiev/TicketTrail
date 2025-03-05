@@ -29,7 +29,7 @@ internal class ProjectService : IProjectService
 
     public async Task<Data.Project> CreateProjectAsync(Data.Project project)
     {
-        project.CreatedOn = DateTime.UtcNow;
+        project.CreatedOn = DateTime.Now;
 
         this.dbContext.Projects.Add(project);
         await this.dbContext.SaveChangesAsync();

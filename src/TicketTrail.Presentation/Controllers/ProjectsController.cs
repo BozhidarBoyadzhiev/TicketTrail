@@ -12,10 +12,12 @@ using Microsoft.EntityFrameworkCore;
 using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Project.Contracts;
+using Incident = TicketTrail.Common.Incident;
 using Project = TicketTrail.Data.Project;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -38,6 +40,7 @@ public class ProjectsController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Breadcrumb("Projects")]
     [HttpGet("/projects")]
     public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
     {
@@ -50,6 +53,7 @@ public class ProjectsController : Controller
         return this.View(pagedProjects.Items);
     }
 
+    [Breadcrumb("ViewProject")]
     [HttpGet("/projects/view")]
     public async Task<IActionResult> Read(long projectId, [FromQuery] PaginationModel paginationParams)
     {
@@ -93,6 +97,7 @@ public class ProjectsController : Controller
         return this.View(projectViewModel);
     }
 
+    [Breadcrumb("CreateProject")]
     [HttpGet("/projects/create")]
     public async Task<IActionResult> Create()
     {
@@ -127,7 +132,7 @@ public class ProjectsController : Controller
             Name = viewModel.Name,
             Description = viewModel.Description,
             CreatedBy = email,
-            CreatedOn = DateTime.UtcNow,
+            CreatedOn = DateTime.Now,
         };
 
         if (viewModel.AssignedUserEmails != null && viewModel.AssignedUserEmails.Any())
@@ -152,6 +157,7 @@ public class ProjectsController : Controller
         return this.RedirectToAction(nameof(this.Projects));
     }
 
+    [Breadcrumb("UpdateProject")]
     [HttpGet("/projects/update")]
     public async Task<IActionResult> Update(int projectId)
     {
@@ -196,7 +202,7 @@ public class ProjectsController : Controller
             Name = viewModel.Name,
             Description = viewModel.Description,
             UpdatedBy = email,
-            UpdatedOn = DateTime.UtcNow,
+            UpdatedOn = DateTime.Now,
         };
 
         await this.auditLogService.RecordUpdateAuditLogAsync<Project, ProjectsViewModel>(this, viewModel);

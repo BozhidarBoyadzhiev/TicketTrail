@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
@@ -18,6 +19,7 @@ public class AuditLogController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Breadcrumb("AuditLog")]
     [HttpGet("/audit-log")]
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {

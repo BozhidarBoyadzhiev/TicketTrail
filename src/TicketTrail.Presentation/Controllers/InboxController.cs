@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Helpers;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Models.Pagination;
@@ -22,6 +23,7 @@ public class InboxController : Controller
         this.incidentService = incidentService;
     }
 
+    [Breadcrumb("Inbox")]
     [HttpGet("/inbox")]
     public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams)
     {

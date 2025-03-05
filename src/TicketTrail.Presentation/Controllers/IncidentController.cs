@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
+using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
@@ -34,6 +35,7 @@ public class IncidentController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Breadcrumb("Incidents")]
     [HttpGet("{projectName}/incidents")]
     public async Task<IActionResult> Incidents(string projectName, long projectId, [FromQuery] PaginationModel paginationParams)
     {
@@ -48,6 +50,7 @@ public class IncidentController : Controller
         return this.View(pagedProjects.Items);
     }
 
+    [Breadcrumb("ViewIncident")]
     [HttpGet("{projectName}/incidents/view")]
     public async Task<IActionResult> Read(string projectName, long incidentId, [FromQuery] PaginationModel paginationParams)
     {
@@ -96,6 +99,7 @@ public class IncidentController : Controller
         return this.View(incidentViewModel);
     }
 
+    [Breadcrumb("CreateIncident")]
     [HttpGet("{projectName}/incidents/create")]
     public async Task<IActionResult> Create(string projectName, long projectId)
     {
@@ -116,6 +120,7 @@ public class IncidentController : Controller
         return this.View(incident);
     }
 
+    [Breadcrumb("UpdateIncident")]
     [HttpGet("{projectName}/incidents/update")]
     public async Task<IActionResult> Update(string projectName, long projectId, long incidentId)
     {
@@ -165,7 +170,7 @@ public class IncidentController : Controller
             Severity = viewModel.Severity,
             RootCause = viewModel.RootCause,
             CreatedBy = email,
-            CreatedOn = DateTime.UtcNow,
+            CreatedOn = DateTime.Now,
             ProjectId = viewModel.ProjectId,
         };
 
@@ -202,15 +207,14 @@ public class IncidentController : Controller
 
         var email = this.User.FindFirstValue(ClaimTypes.Email);
 
-        if (!string.IsNullOrWhiteSpace(viewModel.Resolution))
+        if (string.IsNullOrWhiteSpace(viewModel.Resolution))
         {
-            viewModel.ResolvedOn = DateTime.UtcNow;
+            viewModel.ResolvedOn = DateTime.Now;
             viewModel.Status = Common.Incident.ClosedText;
         }
         else
         {
             viewModel.ResolvedOn = null;
-            viewModel.Status = Common.Incident.OpenText;
         }
 
         var incident = new Data.Incident
@@ -224,7 +228,7 @@ public class IncidentController : Controller
             ResolvedOn = viewModel.ResolvedOn,
             Resolution = viewModel.Resolution,
             UpdatedBy = email,
-            UpdatedOn = DateTime.UtcNow,
+            UpdatedOn = DateTime.Now,
         };
 
         await this.auditLogService.RecordUpdateAuditLogAsync<Incident, IncidentViewModel>(this, viewModel);

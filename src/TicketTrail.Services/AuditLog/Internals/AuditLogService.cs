@@ -69,7 +69,7 @@ internal class AuditLogService : IAuditLogService
             Url = url,
             TargetedId = targetedId,
             Changes = serializedChanges,
-            Timestamp = DateTime.UtcNow,
+            Timestamp = DateTime.Now,
         };
 
         this.dbContext.AuditLogs.Add(log);

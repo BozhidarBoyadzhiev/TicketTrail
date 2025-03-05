@@ -13,7 +13,9 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<EmailOptions>(configuration.GetSection("Email"));
+        services.Configure<BreadcrumbOption>(configuration.GetSection("Breadcrumb"));
         services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<IBreadcrumbService, BreadcrumbService>();
         return services;
     }
 }

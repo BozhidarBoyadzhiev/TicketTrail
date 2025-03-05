@@ -3,18 +3,21 @@
     "DefaultConnection": "{{ConnectionString}}"
   },
   "Email": {
-      "Enabled" : "true",
+      "Enabled": true,
       "SmtpHost": "smtp.gmail.com",
       "SmtpPort": 587,
       "EnableSSL": true,
       "SenderEmail": "email",
       "SenderPassword": "123"
   },
-    "FileUpload": {
-      "MaxFileSizeMB": {FileSize},
-      "AllowedExtensions": [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt"],
-      "UploadDirectory": {FolderName}
-    },
+  "Breadcrumb": {
+    "SessionKey": "Breadcrumb"
+  },
+  "FileUpload": {
+    "MaxFileSizeMB": {FileSize},
+    "AllowedExtensions": [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt"],
+    "UploadDirectory": {FolderName}
+  },
   "Logging": {
     "LogLevel": {
       "Default": "Information",

@@ -11,16 +11,19 @@ using TicketTrail.Services.Common.Options;
 
 namespace TicketTrail.Services.Common.Internals;
 
-internal class EmailService(
-    IOptions<EmailOptions> optionsAccessor,
-    ILogger<EmailService> logger)
-    : IEmailService
+internal class EmailService : IEmailService
 {
+    private readonly IOptions<EmailOptions> optionsAccessor;
+    public EmailService(IOptions<EmailOptions> optionsAccessor)
+    {
+        this.optionsAccessor = optionsAccessor;
+    }
+
     public async Task<StandardResult> SendEmailAsync(EmailModel model)
     {
         try
         {
-            var options = optionsAccessor.Value;
+            var options = this.optionsAccessor.Value;
             using var client = new SmtpClient(options.SmtpHost, options.SmtpPort);
             client.Credentials = new NetworkCredential(options.SenderEmail, options.SenderPassword);
             client.EnableSsl = options.EnableSsl;
@@ -41,10 +44,9 @@ internal class EmailService(
 
             return StandardResult.SuccessfulResult();
         }
-        catch (Exception e)
+        catch (Exception)
         {
             var message = "An error occured while sending email";
-            logger.LogError(e, message);
             return StandardResult.UnsuccessfulResult(message);
         }
     }
