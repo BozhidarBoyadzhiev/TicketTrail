@@ -87,7 +87,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Потърси проект.
+        ///   Looks up a localized string similar to Потърси....
         /// </summary>
         public static string SearchBarText {
             get {

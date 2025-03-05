@@ -174,7 +174,6 @@
 
 
     function formatTimeAgo(dateString) {
-        console.log(dateString)
         const notificationDate = new Date(dateString);
         const currentDate = new Date();
 
