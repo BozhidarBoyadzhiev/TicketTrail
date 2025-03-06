@@ -63,7 +63,7 @@
         }
 
         suggestionsContainer.style.display = 'block';
-        suggestionsHeader.innerHTML = `<i class="mdi mdi-magnify"></i> Searching for "<strong>${query}</strong>"...`;
+        suggestionsHeader.innerHTML = `<i class="mdi mdi-magnify"></i> Търсене на "<strong>${query}</strong>"...`;
 
         debounceTimer = setTimeout(() => {
             fetchSuggestions(query);
@@ -125,70 +125,117 @@
                 font-weight: 600;
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
+                margin-top: 5px;
             `;
-            categoryElement.innerText = `${type}`;
+
+            var bulgarianTranslations
+            switch (type) {
+                case 'Project':
+                    bulgarianTranslations = 'Проект';
+                    break;
+                case 'Incident':
+                    bulgarianTranslations = 'Проблем';
+                    break;
+                case 'Ticket':
+                    bulgarianTranslations = 'Задача';
+                    break;
+            }
+
+            categoryElement.innerText = `${bulgarianTranslations}`;
             suggestionsContainer.appendChild(categoryElement);
 
+            const listGroup = document.createElement('div');
+            listGroup.className = 'list-group';
+            listGroup.style.cssText = `
+                margin-left: 10px;
+                margin-right: 10px;
+            `;
+            suggestionsContainer.appendChild(listGroup);
+
             groupedSuggestions[type].forEach(suggestion => {
-                createSuggestionItem(suggestion);
+                createSuggestionItem(suggestion, listGroup);
             });
         });
 
         suggestionsContainer.style.display = 'block';
     }
 
-    function createSuggestionItem(suggestion) {
+    function createSuggestionItem(suggestion, listGroup) {
         const item = document.createElement('div');
-        item.className = 'suggestion-item';
+        item.className = 'suggestion-item list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm';
         item.style.cssText = `
-            padding: 10px 15px;
             cursor: pointer;
             transition: background-color 0.15s ease;
+            display: block;
+            padding: 0;
+            border-radius: 4px;
+            overflow: hidden;
+        `;
+
+        // Create the flex container for the item content
+        const flexContainer = document.createElement('div');
+        flexContainer.className = 'd-flex align-items-center';
+        flexContainer.style.cssText = `
             display: flex;
             align-items: center;
         `;
 
-        item.addEventListener('mouseover', function() {
-            this.style.backgroundColor = '#f5f8ff';
-        });
-
-        item.addEventListener('mouseout', function() {
-            if (!this.classList.contains('active')) {
-                this.style.backgroundColor = 'transparent';
-            }
-        });
-
-        const iconElement = document.createElement('i');
-        iconElement.style.cssText = `
-            font-size: 1.25rem;
-            margin-right: 12px;
-            color: #4B49AC;
+        // Create the icon container
+        const iconContainer = document.createElement('div');
+        iconContainer.style.cssText = `
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
         `;
 
+        // Create the icon element
+        const iconElement = document.createElement('i');
+        iconElement.style.cssText = `
+            font-size: 1.5rem;
+        `;
+
+        // Set icon class and color based on suggestion type
         switch (suggestion.type) {
             case 'Project':
                 iconElement.className = 'mdi mdi-folder-outline';
+                iconElement.style.color = 'var(--bs-primary, #0d6efd)';
+                iconContainer.className = 'text-primary';
                 break;
             case 'Incident':
                 iconElement.className = 'mdi mdi-alert-circle-outline';
+                iconElement.style.color = 'var(--bs-danger, #dc3545)';
+                iconContainer.className = 'text-danger';
                 break;
             case 'Ticket':
                 iconElement.className = 'mdi mdi-ticket-outline';
+                iconElement.style.color = 'var(--bs-success, #198754)';
+                iconContainer.className = 'text-success';
                 break;
         }
 
+        iconContainer.appendChild(iconElement);
+        flexContainer.appendChild(iconContainer);
+
+        // Create the content container
         const contentContainer = document.createElement('div');
         contentContainer.style.cssText = `
-            flex: 1;
+            padding: 0.5rem;
+            flex-grow: 1;
         `;
 
-        const valueElement = document.createElement('div');
-        valueElement.className = 'suggestion-title';
-        valueElement.style.cssText = `
+        // Create the title element
+        const titleElement = document.createElement('div');
+        titleElement.className = 'mb-1';
+        titleElement.style.cssText = `
+            margin-bottom: 0.1rem;
+            font-size: 0.9rem;
             font-weight: 500;
-            margin-bottom: 3px;
         `;
 
+        // Highlight matching text in title
         const query = searchInput.value.trim();
         const lowerValue = suggestion.value.toLowerCase();
         const lowerQuery = query.toLowerCase();
@@ -198,15 +245,39 @@
             const before = suggestion.value.substring(0, index);
             const match = suggestion.value.substring(index, index + query.length);
             const after = suggestion.value.substring(index + query.length);
-            valueElement.innerHTML = `${before}<strong style="color: #4B49AC">${match}</strong>${after}`;
+            titleElement.innerHTML = `${before}<strong>${match}</strong>${after}`;
         } else {
-            valueElement.innerText = suggestion.value;
+            titleElement.innerText = suggestion.value;
         }
 
-        contentContainer.appendChild(valueElement);
+        // Create the description element (optional - can be removed if too tall)
+        const descElement = document.createElement('div');
+        descElement.className = 'text-muted';
+        descElement.style.cssText = `
+            font-size: 0.75rem;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        `;
+        descElement.innerText = suggestion.description || 'No description available';
 
-        item.appendChild(iconElement);
-        item.appendChild(contentContainer);
+        contentContainer.appendChild(titleElement);
+        contentContainer.appendChild(descElement);
+        flexContainer.appendChild(contentContainer);
+        
+        item.appendChild(flexContainer);
+
+        item.addEventListener('mouseover', function() {
+            this.style.backgroundColor = '#f8f9fa';
+        });
+
+        item.addEventListener('mouseout', function() {
+            if (!this.classList.contains('active')) {
+                this.style.backgroundColor = '';
+            }
+        });
 
         item.addEventListener('click', function() {
             searchInput.value = suggestion.value;
@@ -231,7 +302,7 @@
             window.location.href = url;
         });
 
-        suggestionsContainer.appendChild(item);
+        listGroup.appendChild(item);
     }
 
     searchInput.addEventListener('keydown', function(e) {

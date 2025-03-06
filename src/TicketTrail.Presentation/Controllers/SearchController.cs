@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -22,35 +23,61 @@ public class SearchController : Controller
     }
 
     [HttpGet("/search")]
-    public async Task<IActionResult> Search(string query)
+    public async Task<IActionResult> Search(string query, int page = 1, int pageSize = 10, string type = "all")
     {
-        var search = await this.searchbarService.SearchAsync(query);
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return this.View(new SearchViewModel { Query = string.Empty });
+        }
 
-        var model = new SearchViewModel()
+        query = System.Net.WebUtility.UrlDecode(query);
+
+        int skip = (page - 1) * pageSize;
+
+        var search = await this.searchbarService.SearchAsync(query, pageSize, skip);
+
+        var model = new SearchViewModel
         {
             Query = query,
-            Projects = search.Projects.Select(p => new ProjectsViewModel
+        };
+
+        if (type == "all" || type == "projects")
+        {
+            model.Projects = search.Projects.Select(p => new ProjectsViewModel
             {
                 Id = p.Id,
                 Name = p.Name,
-            }).ToList(),
+                Description = StripHTML(p.Description!),
+            }).ToList();
+        }
 
-            Incidents = search.Incidents.Select(i => new IncidentViewModel
+        if (type == "all" || type == "incidents")
+        {
+            model.Incidents = search.Incidents.Select(i => new IncidentViewModel
             {
                 Id = i.Id,
                 Title = i.Title,
-                Description = i.Description,
+                Description = StripHTML(i.Description!),
                 ProjectName = i.Project!.Name,
-            }).ToList(),
+            }).ToList();
+        }
 
-            Tickets = search.Tickets.Select(t => new TicketViewModel
+        if (type == "all" || type == "tickets")
+        {
+            model.Tickets = search.Tickets.Select(t => new TicketViewModel
             {
                 Id = t.Id,
                 Title = t.Title,
+                Description = StripHTML(t.Description!),
                 ProjectName = t.Project!.Name,
                 IncidentName = t.Incident!.Title,
-            }).ToList(),
-        };
+            }).ToList();
+        }
+
+        if (this.HttpContext.Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        {
+            return this.PartialView("_SearchResultsPartial", model);
+        }
 
         return this.View(model);
     }
@@ -101,5 +128,10 @@ public class SearchController : Controller
         }
 
         return this.Ok(suggestions.Take(8));
+    }
+
+    private static string StripHTML(string input)
+    {
+        return Regex.Replace(input, "<.*?>", string.Empty);
     }
 }

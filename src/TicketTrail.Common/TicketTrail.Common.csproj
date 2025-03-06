@@ -75,6 +75,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Breadcrumb.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Filtering.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Filtering.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -147,6 +151,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>Breadcrumb.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Filtering.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Filtering.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

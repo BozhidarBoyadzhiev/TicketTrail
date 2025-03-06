@@ -1,0 +1,58 @@
+﻿@model SearchViewModel
+
+@if (Model.Projects.Any())
+{
+    @foreach (var project in Model.Projects)
+    {
+        <a asp-controller="Projects" asp-action="Read" asp-route-projectId="@project.Id"
+           class="list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm">
+            <div class="d-flex align-items-center">
+                <div class="p-3 text-primary d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="mdi mdi-folder-outline" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="p-3 flex-grow-1">
+                    <h5 class="mb-1">@project.Name</h5>
+                    <p class="mb-1 text-muted">@(project.Description ?? @Filtering.NoDescription)</p>
+                </div>
+            </div>
+        </a>
+    }
+}
+
+@if (Model.Incidents.Any())
+{
+    @foreach (var incident in Model.Incidents)
+    {
+        <a asp-controller="Incident" asp-action="Read" asp-route-projectName="@incident.ProjectName" asp-route-incidentId="@incident.Id"
+           class="list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm">
+            <div class="d-flex align-items-center">
+                <div class="p-3 text-danger d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="mdi mdi-alert-circle-outline" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="p-3 flex-grow-1">
+                    <h5 class="mb-1">@incident.Title</h5>
+                    <p class="mb-1 text-muted">@(incident.Description ?? @Filtering.NoDescription) - Project: @incident.ProjectName</p>
+                </div>
+            </div>
+        </a>
+    }
+}
+
+@if (Model.Tickets.Any())
+{
+    @foreach (var ticket in Model.Tickets)
+    {
+        <a asp-controller="Tickets" asp-action="Read" asp-route-projectName="@ticket.ProjectName" asp-route-incidentName="@ticket.IncidentName" asp-route-ticketId="@ticket.Id"
+           class="list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm">
+            <div class="d-flex align-items-center">
+                <div class="p-3 text-success d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="mdi mdi-ticket-outline" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="p-3 flex-grow-1">
+                    <h5 class="mb-1">@ticket.Title</h5>
+                    <p class="mb-1 text-muted">@(ticket.Description ?? @Filtering.NoDescription) - Project: @ticket.ProjectName, Incident: @ticket.IncidentName</p>
+                </div>
+            </div>
+        </a>
+    }
+}

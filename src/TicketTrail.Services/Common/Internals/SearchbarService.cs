@@ -16,37 +16,42 @@ public class SearchbarService : ISearchbarService
         this.dbContext = dbContext;
     }
 
-    public async Task<SearchModel> SearchAsync(string query)
+    public async Task<SearchModel> SearchAsync(string query, int? take = null, int? skip = null)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
             return new SearchModel();
         }
 
-        var projects = await this.dbContext.Projects
+        var projectsQuery = this.dbContext.Projects
             .Where(p => p.Name!.Contains(query) || p.Description!.Contains(query))
-            .ToListAsync();
+            .Skip(skip!.Value)
+            .Take(take!.Value);
 
-        var incidents = await this.dbContext.Incidents
+        var incidentsQuery = this.dbContext.Incidents
             .Where(i => i.Title.Contains(query) || i.Description!.Contains(query))
             .Include(i => i.Project)
-            .ToListAsync();
+            .Skip(skip!.Value)
+            .Take(take!.Value);
 
-        var tickets = await this.dbContext.Tickets
+        var ticketsQuery = this.dbContext.Tickets
             .Where(t => t.Title!.Contains(query) || t.Description!.Contains(query))
             .Include(t => t.Project)
             .Include(t => t.Incident)
-            .ToListAsync();
+            .Skip(skip!.Value)
+            .Take(take!.Value);
 
-        var model = new SearchModel
+        var projects = await projectsQuery.ToListAsync();
+        var incidents = await incidentsQuery.ToListAsync();
+        var tickets = await ticketsQuery.ToListAsync();
+
+        return new SearchModel
         {
             Query = query,
             Projects = projects,
             Incidents = incidents,
             Tickets = tickets,
         };
-
-        return model;
     }
 
     public async Task<SearchModel> GetSuggestionsAsync(string query, int maxResults = 8)

@@ -1,59 +1,46 @@
 ﻿@model SearchViewModel
 
-<h2>Search Results for "@Model.Query"</h2>
+<div class="container mt-4">
+    <h2 class="mb-4">@Filtering.SearchResultsHeader "<span class="text-primary">@Model.Query</span>"</h2>
 
-@if (!Model.Projects!.Any() && !Model.Incidents!.Any() && !Model.Tickets!.Any())
-{
-<p>No results found.</p>
-}
 
-@if (Model.Projects!.Any())
-{
-<h3>Projects</h3>
-<ul>
-    @foreach (var project in Model.Projects!)
-    {
-        <li>
-            <a asp-controller="Projects" asp-action="Read"
-               asp-route-projectId="@project.Id">
-                @project.Name
-            </a>
-        </li>
-    }
-</ul>
-}
+    <div class="mb-4">
+        <div class="nav nav-pills filter-nav" role="group" aria-label="Search filters">
+            <button type="button" class="nav-link active px-4 me-2 filter-btn" data-type="all" aria-pressed="true">
+                <i class="mdi mdi-filter-variant me-1"></i>@Filtering.All
+            </button>
+            <button type="button" class="nav-link px-4 me-2 filter-btn" data-type="projects">
+                <i class="mdi mdi-folder-outline me-1"></i> @Filtering.Projects
+            </button>
+            <button type="button" class="nav-link px-4 me-2 filter-btn" data-type="incidents">
+                <i class="mdi mdi-alert-circle-outline me-1"></i> @Filtering.Incidents
+            </button>
+            <button type="button" class="nav-link px-4 filter-btn" data-type="tickets">
+                <i class="mdi mdi-ticket-outline me-1"></i> @Filtering.Tickets
+            </button>
+        </div>
+    </div>
 
-@if (Model.Incidents!.Any())
-{
-<h3>Incidents</h3>
-<ul>
-    @foreach (var incident in Model.Incidents!)
-    {
-        <li>
-            <a asp-controller="Incident" asp-action="Read"
-               asp-route-projectName="@incident.ProjectName"
-               asp-route-incidentId="@incident.Id">
-                @incident.Title
-            </a>
-        </li>
-    }
-</ul>
-}
 
-@if (Model.Tickets!.Any())
-{
-    <h3>Tickets</h3>
-    <ul>
-        @foreach (var ticket in Model.Tickets!)
-        {
-            <li>
-                <a asp-controller="Tickets" asp-action="Read"
-                   asp-route-projectName="@ticket.ProjectName"
-                   asp-route-incidentName="@ticket.IncidentName"
-                   asp-route-ticketId="@ticket.Id">
-                    @ticket.Title
-                </a>
-            </li>
-        }
-    </ul>
-}
+    <div id="search-results">
+        <partial name="_SearchResultsPartial" model="Model"/>
+    </div>
+
+    <div id="no-results-message" style="display: none;" class="text-center mt-3">
+        <span>@Filtering.NoResultsFound</span>
+    </div>
+
+
+    <div id="loading" class="text-center mt-3" style="display: none;">
+        <span>@Notification.LoadingText</span>
+    </div>
+</div>
+
+<script>
+    window.searchConfig = {
+        query: "@Model.Query",
+        type: "all",
+        pageSize: 10
+    };
+</script>
+<script src="~/js/load-more-searches.js" defer></script>
