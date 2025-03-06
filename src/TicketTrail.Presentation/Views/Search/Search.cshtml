@@ -1,0 +1,59 @@
+﻿@model SearchViewModel
+
+<h2>Search Results for "@Model.Query"</h2>
+
+@if (!Model.Projects!.Any() && !Model.Incidents!.Any() && !Model.Tickets!.Any())
+{
+<p>No results found.</p>
+}
+
+@if (Model.Projects!.Any())
+{
+<h3>Projects</h3>
+<ul>
+    @foreach (var project in Model.Projects!)
+    {
+        <li>
+            <a asp-controller="Projects" asp-action="Read"
+               asp-route-projectId="@project.Id">
+                @project.Name
+            </a>
+        </li>
+    }
+</ul>
+}
+
+@if (Model.Incidents!.Any())
+{
+<h3>Incidents</h3>
+<ul>
+    @foreach (var incident in Model.Incidents!)
+    {
+        <li>
+            <a asp-controller="Incident" asp-action="Read"
+               asp-route-projectName="@incident.ProjectName"
+               asp-route-incidentId="@incident.Id">
+                @incident.Title
+            </a>
+        </li>
+    }
+</ul>
+}
+
+@if (Model.Tickets!.Any())
+{
+    <h3>Tickets</h3>
+    <ul>
+        @foreach (var ticket in Model.Tickets!)
+        {
+            <li>
+                <a asp-controller="Tickets" asp-action="Read"
+                   asp-route-projectName="@ticket.ProjectName"
+                   asp-route-incidentName="@ticket.IncidentName"
+                   asp-route-ticketId="@ticket.Id">
+                    @ticket.Title
+                </a>
+            </li>
+        }
+    </ul>
+}

@@ -8,5 +8,5 @@ public interface IBreadcrumbService
 {
     void AddBreadcrumb(string url, string displayText);
     void ClearBreadcrumbs();
-    List<BreadcrumbItem> GetBreadcrumbs();
+    List<BreadcrumbModel> GetBreadcrumbs();
 }

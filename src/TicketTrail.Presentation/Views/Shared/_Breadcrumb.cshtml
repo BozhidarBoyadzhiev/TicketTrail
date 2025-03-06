@@ -3,7 +3,7 @@
 @using TicketTrail.Services.Common.Models
 @{
 var breadcrumbsJson = Context.Session.GetString("Breadcrumb") ?? "[]";
-var breadcrumbs = JsonSerializer.Deserialize<List<BreadcrumbItem>>(breadcrumbsJson);
+var breadcrumbs = JsonSerializer.Deserialize<List<BreadcrumbModel>>(breadcrumbsJson);
 }
 
 <nav aria-label="breadcrumb" class="mt-3">

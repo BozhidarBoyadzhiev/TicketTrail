@@ -30,7 +30,7 @@ public class BreadcrumbService : IBreadcrumbService
         }
 
         var breadcrumbsJson = session.GetString(this.sessionKey.SessionKey!) ?? "[]";
-        var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbItem>>(breadcrumbsJson) ?? new List<BreadcrumbItem>();
+        var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbModel>>(breadcrumbsJson) ?? new List<BreadcrumbModel>();
 
         var existingIndex = breadcrumbs.FindIndex(b => b.Url == url);
 
@@ -41,7 +41,7 @@ public class BreadcrumbService : IBreadcrumbService
         else
         {
             var displayTextLocalized = Breadcrumb.ResourceManager.GetString(displayText) ?? displayText;
-            breadcrumbs.Add(new BreadcrumbItem { Url = url, DisplayText = displayTextLocalized });
+            breadcrumbs.Add(new BreadcrumbModel { Url = url, DisplayText = displayTextLocalized });
 
             if (breadcrumbs.Count > 10)
             {
@@ -57,16 +57,16 @@ public class BreadcrumbService : IBreadcrumbService
         this.httpContextAccessor.HttpContext?.Session.Remove(this.sessionKey.SessionKey!);
     }
 
-    public List<BreadcrumbItem> GetBreadcrumbs()
+    public List<BreadcrumbModel> GetBreadcrumbs()
     {
         var session = this.httpContextAccessor.HttpContext?.Session;
         if (session == null)
         {
-            return new List<BreadcrumbItem>();
+            return new List<BreadcrumbModel>();
         }
 
         var breadcrumbsJson = session.GetString(this.sessionKey.SessionKey!) ?? "[]";
-        return JsonConvert.DeserializeObject<List<BreadcrumbItem>>(breadcrumbsJson)
-               ?? new List<BreadcrumbItem>();
+        return JsonConvert.DeserializeObject<List<BreadcrumbModel>>(breadcrumbsJson)
+               ?? new List<BreadcrumbModel>();
     }
 }
