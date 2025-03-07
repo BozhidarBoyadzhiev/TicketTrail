@@ -48,4 +48,7 @@
     <data name="AdminSidebarForthOptionAuditLog" xml:space="preserve">
         <value>Отчет</value>
     </data>
+    <data name="AdminSidebarSecondOptionButton" xml:space="preserve">
+        <value>Потребители</value>
+    </data>
 </root>

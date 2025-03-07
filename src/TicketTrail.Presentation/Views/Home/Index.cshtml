@@ -1,5 +1,14 @@
-﻿<!--<partial name="_Cards"/> -->
-<partial name="_Diagrams"/>
-<partial name="_RecentTickets"/>
-<partial name="_Calendar"/>
-<partial name="_ProjectStatus"/>
+﻿<div class="row">
+    <partial name="_Cards"/>
+</div>
+<div class="row">
+    <partial name="_RecentTickets"/>
+</div>
+<div class="row">
+    <div class="col-lg-5 grid-margin stretch-card">
+        <partial name="_Calendar"/>
+    </div>
+    <div class="col-md-7 grid-margin stretch-card">
+        <partial name="_ProjectStatus"/>
+    </div>
+</div>

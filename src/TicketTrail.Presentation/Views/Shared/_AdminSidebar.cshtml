@@ -1,14 +1,19 @@
 ﻿<li class="nav-item">
-    <a asp-controller="Authentication" asp-action="Register" class="nav-link">
-        <span class="menu-title">@Sidebar.AdminSidebarFirstOptionAddUser</span>
+    <a class="nav-link" data-bs-toggle="collapse" href="#users" aria-expanded="false" aria-controls="dashboard">
+        <span class="menu-title">@Sidebar.AdminSidebarSecondOptionButton</span>
+        <i class="menu-arrow"></i>
         <i class="fa fa-user-circle-o menu-icon text-black"></i>
     </a>
-</li>
-<li class="nav-item">
-    <a asp-controller="Profile" asp-action="Read" class="nav-link">
-        <span class="menu-title">@Sidebar.AdminSidebarSecondOptionManageUsers</span>
-        <i class="fa fa-users menu-icon text-black"></i>
-    </a>
+    <div class="collapse" id="users">
+        <ul class="nav flex-column sub-menu">
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Authentication" asp-action="Register">@Sidebar.AdminSidebarFirstOptionAddUser</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Profile" asp-action="Read">@Sidebar.AdminSidebarSecondOptionManageUsers</a>
+            </li>
+        </ul>
+    </div>
 </li>
 <li class="nav-item">
     <a class="nav-link" data-bs-toggle="collapse" href="#dashboard" aria-expanded="false" aria-controls="dashboard">

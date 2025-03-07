@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Потребители.
+        /// </summary>
+        public static string AdminSidebarSecondOptionButton {
+            get {
+                return ResourceManager.GetString("AdminSidebarSecondOptionButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Управлявай потребител.
         /// </summary>
         public static string AdminSidebarSecondOptionManageUsers {

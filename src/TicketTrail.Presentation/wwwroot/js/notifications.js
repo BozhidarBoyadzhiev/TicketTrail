@@ -9,7 +9,7 @@
         justNow: 'Преди малко',
         minutesAgo: (minutes) => `Преди ${minutes} минути`,
         hoursAgo: (hours) => `Преди ${hours} часа`,
-        daysAgo: (days) => `Преди ${days} дни`,
+        daysAgo: (days) => `Преди ${days} ${days === 1 ? 'ден' : 'дни'}`,
         markAllAsRead: 'Маркирай всички като прочетени',
         noNotifications: 'Нямате нови известия',
         viewAll: 'Виж всички',
