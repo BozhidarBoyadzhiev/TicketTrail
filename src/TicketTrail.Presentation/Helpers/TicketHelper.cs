@@ -12,17 +12,13 @@ public static class TicketHelper
         { Ticket.LowText, "secondary" },
         { Ticket.MediumText, "warning" },
         { Ticket.HighText, "danger" },
-        { Ticket.OpenText, "success" },
-        { Ticket.InProgressText, "warning" },
-        { Ticket.ClosedText, "danger" },
         { Incident.OpenText, "success" },
+        { Ticket.InProgressText, "warning" },
         { Incident.ClosedText, "danger" },
         { Incident.LowText, "secondary" },
         { Incident.MediumText, "warning" },
         { Incident.CriticalText, "danger" },
     };
-
-    public static TimeZoneInfo BulgarianTimeZone => TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
 
     public static string GetFileIcon(string fileName)
     {

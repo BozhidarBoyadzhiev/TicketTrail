@@ -1,11 +1,10 @@
 ﻿@using System.Security.Claims
 @using TicketTrail.Presentation.Helpers
-@using Ticket = TicketTrail.Common.Ticket
+@using TicketTrail.Services.Identity.Constants
 @model TicketViewModel
 @{
     Layout = "_Layout";
     var badgeColors = TicketHelper.BadgeColors;
-    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
     var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
     ViewData["ShowDelete"] = false;
 }
@@ -46,12 +45,7 @@
                     <div class="timeline-item ps-4 border-start border-primary">
                         <div class="d-flex justify-content-between mb-2">
                             <h5>@Ticket.TicketDescriptionFormText</h5>
-                            <small class="text-muted">
-                                @{
-                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(@Model.CreatedOn!.Value, bulgarianTimeZone);
-                                @localTimeCreatedOn.ToString(T.DateFormat);
-                                }
-                            </small>
+                            <small class="text-muted">@Model.CreatedOn?.ToString(T.DateFormat);</small>
                         </div>
                         <div id="ticket-description" contenteditable="false">
                             @Html.Raw(Model.Description)
@@ -110,12 +104,7 @@
                             <div class="card mb-3 shadow-sm comment-item" data-index="@i" style="display: none;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <strong>@comment.CreatedBy</strong>
-                                    <small class="text-muted">
-                                        @{
-                                        var localTime = TimeZoneInfo.ConvertTimeFromUtc(comment.CreatedOn!.Value, bulgarianTimeZone);
-                                        @localTime.ToString(T.DateFormat);
-                                        }
-                                    </small>
+                                    <small class="text-muted">@comment.CreatedOn?.ToString(T.DateFormat)</small>
                                 </div>
                                 <p class="card-text mb-0">@comment.Content</p>
                             </div>
@@ -193,40 +182,62 @@
                     </ul>
                 </div>
             </div>
-
-            @if (role == "Admin")
-            {
             <div class="card border-0 glassmorphism-effect" id="quickActionsCard">
                 <div class="card-body">
                     <h3 class="card-title mb-4">
                         <i class="fas fa-bolt me-2"></i>@Ticket.QuickActionsEditTicketButtonText
                     </h3>
                     <div class="d-grid gap-2">
-                        <button type="button" id="toggleEditMode" class="btn btn-outline-primary">
-                            <i class="fas fa-edit me-2"></i>@Ticket.TicketsQuickActionsTitleText
-                        </button>
-                        <div id="editModeButtons" style="display: none;">
-                            <button type="submit" id="saveChanges" class="btn btn-success w-100 mb-2">
-                                <i class="fas fa-save me-2"></i>@T.ApplyChangesButtonText
+                        @if (role == @DefaultRoles.Admin)
+                        {
+                            <button type="button" id="toggleEditMode" class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-2"></i>@Ticket.TicketsQuickActionsTitleText
                             </button>
-                            <button type="button" id="cancelEdit" class="btn btn-outline-secondary w-100">
-                                @T.CancelButtonText
-                            </button>
-                        </div>
-                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post"
-                              onsubmit="return confirmDelete(
-                                  '@Html.Raw(Admin.DeleteConfirmationMessage)'
-                              ,'@Html.Raw(Admin.TitleConfirmationMessage)'
-                              ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
-                              ,'@Html.Raw(Admin.ButtonCancelMessage)')">
-                            <button type="submit" class="btn btn-outline-primary w-100">
-                                <i class="mdi mdi-delete me-2"></i>@Ticket.QuickActionsDeleteTicketButtonText
-                            </button>
-                        </form>
+                            <div id="editModeButtons" style="display: none;">
+                                <button type="submit" id="saveChanges" class="btn btn-success w-100 mb-2">
+                                    <i class="fas fa-save me-2"></i>@T.ApplyChangesButtonText
+                                </button>
+                                <button type="button" id="cancelEdit" class="btn btn-outline-secondary w-100">
+                                    @T.CancelButtonText
+                                </button>
+                            </div>
+                            <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-incidentName="@Model.IncidentName" asp-route-ticketId="@Model.Id" method="post"
+                                  onsubmit="return confirmDelete(event,
+                                      '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                                  ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                                  ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                                  ,'@Html.Raw(Admin.ButtonCancelMessage)')">
+                                <button type="submit" class="btn btn-outline-primary w-100">
+                                    <i class="mdi mdi-delete me-2"></i>@Ticket.QuickActionsDeleteTicketButtonText
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            if (!Model.MarkedForReview)
+                            {
+                                <form class="text-center" asp-action="MarkForReview" asp-route-projectName="@Model.ProjectName"
+                                      asp-route-incidentName="@Model.IncidentName" asp-route-ticketId="@Model.Id" method="post"
+                                      onsubmit="return confirmMarkigForReview(event,
+                                          '@Html.Raw(Ticket.MarkingConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                                      ,'@Html.Raw(Ticket.ButtonConfirmationMessage)'
+                                      ,'@Html.Raw(Admin.ButtonCancelMessage)')">
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="fas fa-flag me-2"></i>@Ticket.MarkForReviewButtonText
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="btn bg-success text-white">
+                                    <i class="fas fa-flag me-2"  ></i>@Ticket.MarkedForReviewMessage
+                                </div>
+                            }
+                        }
                     </div>
                 </div>
             </div>
-            }
         </div>
     </div>
 </div>
@@ -252,7 +263,7 @@
         };
     
     </script>
-    <script src="~/js/confirm-delete.js"></script>
+    <script src="~/js/confirm-modal-swal.js"></script>
     <script src="~/js/tickets/preview-modal.js"></script>
     <script src="~/js/ckeditor.js"></script>
     <script src="~/js/tickets/setup-data.js"></script>

@@ -288,53 +288,42 @@ internal class TicketService : ITicketService
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
-    public async Task DeleteAttachmentsAsync(long ticketId)
+    public async Task<List<Data.Ticket>> GetFirstTenRecentTickets(ApplicationUser user)
     {
-        var attachments = this.dbContext.TicketAttachments.Where(a => a.TicketId == ticketId).ToList();
-        foreach (var attachment in attachments)
+        return await this.dbContext.Tickets
+            .Include(t => t.Project)
+            .Include(t => t.Incident)
+            .Include(t => t.AssignedUsers)
+            .Where(t => t.AssignedUsers.Any(u => u.Email == user.Email))
+            .OrderByDescending(t => t.CreatedOn)
+            .Take(10)
+            .ToListAsync();
+    }
+
+    public async Task<Data.Ticket> MarkForReview(string email, long ticketId)
+    {
+        var ticket = await this.dbContext.Tickets
+            .Include(t => t.AssignedUsers)
+            .FirstOrDefaultAsync(p => p.Id == ticketId);
+
+        if (ticket != null)
         {
-            if (File.Exists(attachment.FilePath))
+            foreach (var user in ticket.AssignedUsers)
             {
-                File.Delete(attachment.FilePath);
+                await this.notificationService.CreateNotificationAsync(
+                    NotificationType.MarkedForReview,
+                    user.Id,
+                    ticket.UpdatedBy ?? ticket.CreatedBy!,
+                    ticketId: ticketId,
+                    incidentId: ticket.IncidentId,
+                    projectId: ticket.ProjectId);
             }
         }
 
-        this.dbContext.TicketAttachments.RemoveRange(attachments);
+        ticket!.MarkForReview = true;
+        ticket!.MarkedForReviewBy = email;
         await this.dbContext.SaveChangesAsync();
-    }
-
-    public async Task AddAttachmentsToTicketAsync(long ticketId, List<IFormFile> attachments)
-    {
-        var ticket = await this.GetTicketByIdAsync(ticketId);
-        if (ticket == null)
-        {
-            return;
-        }
-
-        foreach (var file in attachments)
-        {
-            var attachment = await this.SaveFileAsync(file, ticketId, file.FileName);
-            ticket.Attachments.Add(attachment!);
-        }
-
-        await this.dbContext.SaveChangesAsync();
-    }
-
-    public async Task DeleteAttachmentAsync(long attachmentId)
-    {
-        var attachment = await this.dbContext.TicketAttachments.FindAsync(attachmentId);
-        if (attachment == null)
-        {
-            return;
-        }
-
-        if (File.Exists(attachment.FilePath))
-        {
-            File.Delete(attachment.FilePath);
-        }
-
-        this.dbContext.TicketAttachments.Remove(attachment);
-        await this.dbContext.SaveChangesAsync();
+        return ticket!;
     }
 
     private async Task<TicketAttachment?> SaveFileAsync(IFormFile file, long ticketId, string safeTicketName)

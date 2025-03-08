@@ -12,7 +12,7 @@
                 </div>
                 <div class="p-3 flex-grow-1">
                     <h5 class="mb-1">@project.Name</h5>
-                    <p class="mb-1 text-muted">@(project.Description ?? @Filtering.NoDescription)</p>
+                    <p class="mb-1 text-muted">@Filtering.Description: @(project.Description ?? @Filtering.NoDescription)</p>
                 </div>
             </div>
         </a>
@@ -31,7 +31,8 @@
                 </div>
                 <div class="p-3 flex-grow-1">
                     <h5 class="mb-1">@incident.Title</h5>
-                    <p class="mb-1 text-muted">@(incident.Description ?? @Filtering.NoDescription) - Project: @incident.ProjectName</p>
+                    <p class="mb-1 text-muted">@Filtering.Project: @incident.ProjectName</p>
+                    <p class="mb-1 text-muted">@Filtering.Description: @(incident.Description ?? @Filtering.NoDescription)</p>
                 </div>
             </div>
         </a>
@@ -50,7 +51,8 @@
                 </div>
                 <div class="p-3 flex-grow-1">
                     <h5 class="mb-1">@ticket.Title</h5>
-                    <p class="mb-1 text-muted">@(ticket.Description ?? @Filtering.NoDescription) - Project: @ticket.ProjectName, Incident: @ticket.IncidentName</p>
+                    <p class="mb-1 text-muted">@Filtering.Project: @ticket.ProjectName, @Filtering.Incident: @ticket.IncidentName</p>
+                    <p class="mb-1 text-muted">@Filtering.Description: @(ticket.Description ?? @Filtering.NoDescription)</p>
                 </div>
             </div>
         </a>

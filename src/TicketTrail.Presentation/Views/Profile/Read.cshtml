@@ -55,7 +55,7 @@
                                 </a>
 
                                 <form asp-action="Delete" asp-route-id="@user.Id" method="post"
-                                      onsubmit="return confirmDelete(
+                                      onsubmit="return confirmDelete(event,
                                           '@Html.Raw(Admin.DeleteConfirmationMessage)'
                                       ,'@Html.Raw(Admin.TitleConfirmationMessage)'
                                       ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
@@ -76,4 +76,4 @@
     </div>
 </div>
 
-<script src="~/js/confirm-delete.js" defer></script>
+<script src="~/js/confirm-modal-swal.js" defer></script>

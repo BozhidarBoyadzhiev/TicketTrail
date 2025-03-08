@@ -243,20 +243,7 @@
             titleElement.innerText = suggestion.value;
         }
 
-        const descElement = document.createElement('div');
-        descElement.className = 'text-muted';
-        descElement.style.cssText = `
-            font-size: 0.75rem;
-            color: #6c757d;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 200px;
-        `;
-        descElement.innerText = suggestion.description || 'Не може да се покаже описанеито';
-
         contentContainer.appendChild(titleElement);
-        contentContainer.appendChild(descElement);
         flexContainer.appendChild(contentContainer);
         
         item.appendChild(flexContainer);

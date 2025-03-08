@@ -138,4 +138,10 @@
     <data name="IncidentUpdateMessage" xml:space="preserve">
         <value>Проблема ({0}) беше актуализиран</value>
     </data>
+    <data name="MarkedForReviewTitle" xml:space="preserve">
+        <value>Маркирана задача за проверка</value>
+    </data>
+    <data name="MarkedForReviewMessage" xml:space="preserve">
+        <value>Задачата ({0}) трябва да премине проверка</value>
+    </data>
 </root>

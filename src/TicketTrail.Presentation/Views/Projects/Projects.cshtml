@@ -1,7 +1,6 @@
 ﻿@model IEnumerable<TicketTrail.Data.Project>
 @{
     Layout = "_Layout";
-    var bulgarianTimeZone = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
     var paginationModel = new PaginationViewModel
     {
         CurrentPage = ViewBag.CurrentPage,
@@ -50,7 +49,7 @@
                         <td class="text-muted font-weight-bold">
                             @if (project.CreatedOn.HasValue)
                             {
-                                @TimeZoneInfo.ConvertTimeFromUtc(project.CreatedOn.Value, bulgarianTimeZone).ToString(T.DateFormat)
+                                @project.CreatedOn?.ToString(T.DateFormat)
                             }
                             else
                             {
@@ -61,7 +60,7 @@
                         <td class="text-muted font-weight-bold">
                             @if (project.UpdatedOn.HasValue)
                             {
-                                @TimeZoneInfo.ConvertTimeFromUtc(project.UpdatedOn.Value, bulgarianTimeZone).ToString(T.DateFormat)
+                                @project.UpdatedOn?.ToString(T.DateFormat)
                             }
                             else
                             {
@@ -109,4 +108,4 @@
     </div>
 </div>
 
-<script src="~/js/confirm-delete.js" defer></script>
+<script src="~/js/confirm-modal-swal.js" defer></script>

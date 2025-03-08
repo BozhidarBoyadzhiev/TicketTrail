@@ -23,7 +23,7 @@ using Project = TicketTrail.Data.Project;
 
 namespace TicketTrail.Presentation.Controllers;
 
-[Authorize(Roles=DefaultRoles.Admin)]
+[Authorize(Policy = DefaultPolicies.AdminPolicy)]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class ProjectsController : Controller
 {

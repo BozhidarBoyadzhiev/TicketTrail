@@ -3,7 +3,6 @@
 @{
     Layout = "_Layout";
     var badgeColors = TicketHelper.BadgeColors;
-    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
     var paginationModel = new PaginationViewModel
     {
         CurrentPage = Model.CurrentPage,
@@ -66,8 +65,7 @@
                         <td class="text-muted font-weight-bold">
                             @if (ticket.CreatedOn.HasValue)
                             {
-                                var localTimeCreatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.CreatedOn.Value, bulgarianTimeZone);
-                                @localTimeCreatedOn.ToString(T.DateFormat)
+                                @ticket.CreatedOn?.ToString(T.DateFormat)
                             }
                             else
                             {
@@ -78,8 +76,7 @@
                         <td class="text-muted font-weight-bold">
                             @if (ticket.UpdatedOn.HasValue)
                             {
-                                var localTimeUpdatedOn = TimeZoneInfo.ConvertTimeFromUtc(ticket.UpdatedOn.Value, bulgarianTimeZone);
-                                @localTimeUpdatedOn.ToString(T.DateFormat)
+                                @ticket.UpdatedOn?.ToString(T.DateFormat)
                             }
                             else
                             {
@@ -128,4 +125,4 @@
     @T.GoBackButton
 </a>
 
-<script src="~/js/confirm-delete.js" defer></script>
+<script src="~/js/confirm-modal-swal.js" defer></script>

@@ -135,7 +135,7 @@ public class ProfileController : Controller
     }
 
     [Breadcrumb("ManageUsers")]
-    [Authorize(Roles=DefaultRoles.Admin)]
+    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     [HttpGet("/manage-users")]
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {

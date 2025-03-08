@@ -40,7 +40,7 @@
         <value>Статус на задачата</value>
     </data>
     <data name="OpenText" xml:space="preserve">
-        <value>Отворена</value>
+        <value>Отворен</value>
     </data>
     <data name="InProgressText" xml:space="preserve">
         <value>В процес</value>
@@ -61,7 +61,7 @@
         <value>Висок</value>
     </data>
     <data name="TicketDueToFormText" xml:space="preserve">
-        <value>До</value>
+        <value>Краен срок</value>
     </data>
     <data name="TicketCancelButtonText" xml:space="preserve">
         <value>Върни се към задачите</value>
@@ -151,7 +151,7 @@
         <value>Име на проекта</value>
     </data>
     <data name="TicketDetailsDueToText" xml:space="preserve">
-        <value>До</value>
+        <value>Краен срок</value>
     </data>
     <data name="TicketDetailsCreatedByText" xml:space="preserve">
         <value>Създал:</value>
@@ -216,7 +216,16 @@
     <data name="IncidentTitleText" xml:space="preserve">
         <value>Име на проблема</value>
     </data>
-    <data name="NoTicketsCurrentlyInTheIncidentText" xml:space="preserve">
-        <value>Няма задачи все още</value>
+    <data name="MarkForReviewButtonText" xml:space="preserve">
+        <value>Маркирай за проверка</value>
+    </data>
+    <data name="MarkedForReviewMessage" xml:space="preserve">
+        <value>Маркирано за проверка</value>
+    </data>
+    <data name="MarkingConfirmationMessage" xml:space="preserve">
+        <value>Сигурени ли сте, че искате да маркирате задача за проверка?</value>
+    </data>
+    <data name="ButtonConfirmationMessage" xml:space="preserve">
+        <value>Да, маркирай я!</value>
     </data>
 </root>

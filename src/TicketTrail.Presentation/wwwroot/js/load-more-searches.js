@@ -47,7 +47,6 @@
         }
 
         try {
-            // Use the current filter directly
             let type = currentFilter;
             const encodedQuery = encodeURIComponent(query);
 

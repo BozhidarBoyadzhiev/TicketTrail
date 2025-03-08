@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Да, маркирай я!.
+        /// </summary>
+        public static string ButtonConfirmationMessage {
+            get {
+                return ResourceManager.GetString("ButtonConfirmationMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Затворена.
         /// </summary>
         public static string ClosedText {
@@ -276,20 +285,38 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Маркирано за проверка.
+        /// </summary>
+        public static string MarkedForReviewMessage {
+            get {
+                return ResourceManager.GetString("MarkedForReviewMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Маркирай за проверка.
+        /// </summary>
+        public static string MarkForReviewButtonText {
+            get {
+                return ResourceManager.GetString("MarkForReviewButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сигурени ли сте, че искате да маркирате задача за проверка?.
+        /// </summary>
+        public static string MarkingConfirmationMessage {
+            get {
+                return ResourceManager.GetString("MarkingConfirmationMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Среден.
         /// </summary>
         public static string MediumText {
             get {
                 return ResourceManager.GetString("MediumText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Няма задачи все още.
-        /// </summary>
-        public static string NoTicketsCurrentlyInTheIncidentText {
-            get {
-                return ResourceManager.GetString("NoTicketsCurrentlyInTheIncidentText", resourceCulture);
             }
         }
         
@@ -312,7 +339,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Отворена.
+        ///   Looks up a localized string similar to Отворен.
         /// </summary>
         public static string OpenText {
             get {
@@ -456,7 +483,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to До.
+        ///   Looks up a localized string similar to Краен срок.
         /// </summary>
         public static string TicketDetailsDueToText {
             get {
@@ -474,7 +501,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to До.
+        ///   Looks up a localized string similar to Краен срок.
         /// </summary>
         public static string TicketDueToFormText {
             get {

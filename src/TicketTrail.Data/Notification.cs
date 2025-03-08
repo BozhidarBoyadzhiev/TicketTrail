@@ -23,6 +23,7 @@ public enum NotificationType
     TicketDeleted,
     NewIncidentCreated,
     IncidentUpdated,
+    MarkedForReview,
 }
 
 public class Notification : AuditableEntity

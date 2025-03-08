@@ -154,7 +154,6 @@ public class SearchbarService : ISearchbarService
         return await projectsQuery.Skip(skip).Take(take).ToListAsync();
     }
 
-    // Projects suggestions
     private async Task<List<Data.Project>> GetFilteredProjectSuggestionsAsync(
         string query,
         bool canViewAll,

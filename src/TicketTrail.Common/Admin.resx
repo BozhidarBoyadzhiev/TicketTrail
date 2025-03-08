@@ -34,7 +34,7 @@
         <value>Сигурен ли си?</value>
     </data>
     <data name="ButtonConfirmationMessage" xml:space="preserve">
-        <value>Да, изтрий го!</value>
+        <value>Да, изтрий!</value>
     </data>
     <data name="ButtonCancelMessage" xml:space="preserve">
         <value>Откажи</value>

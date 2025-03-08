@@ -51,4 +51,7 @@
     <data name="NoResultsFound" xml:space="preserve">
         <value>Няма резултати</value>
     </data>
+    <data name="Description" xml:space="preserve">
+        <value>Описание</value>
+    </data>
 </root>

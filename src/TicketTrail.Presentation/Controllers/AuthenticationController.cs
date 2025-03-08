@@ -110,7 +110,7 @@ public class AuthenticationController : Controller
 
     [Breadcrumb("Registration")]
     [HttpGet("/register")]
-    [Authorize(Roles=DefaultRoles.Admin)]
+    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     public IActionResult Register()
     {
         var model = new RegisterViewModel();
@@ -119,7 +119,7 @@ public class AuthenticationController : Controller
 
     [HttpPost("/register")]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles=DefaultRoles.Admin)]
+    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (this.ModelState.IsValid)

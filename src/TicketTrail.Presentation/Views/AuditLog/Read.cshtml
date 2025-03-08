@@ -2,7 +2,6 @@
 @using TicketTrail.Presentation.Helpers
 @{
     Layout = "_Layout";
-    var bulgarianTimeZone = TicketHelper.BulgarianTimeZone;
     var paginationModel = new PaginationViewModel
     {
         CurrentPage = Model.CurrentPage,
@@ -45,7 +44,7 @@
                             <td>@log.ActionType</td>
                             <td>@log.Url</td>
                             <td class="text-muted font-weight-bold">
-                                @TimeZoneInfo.ConvertTimeFromUtc(log.Timestamp, bulgarianTimeZone).ToString(T.DateFormat)
+                                @log.Timestamp.ToString(T.DateFormat)
                             </td>
                             <td>
                                 @if (log.Changes != null)

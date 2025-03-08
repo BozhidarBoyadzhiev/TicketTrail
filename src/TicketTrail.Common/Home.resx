@@ -45,4 +45,22 @@
     <data name="CalendarInfoModal" xml:space="preserve">
         <value>Информация</value>
     </data>
+    <data name="TicketTitleHeaderTable" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="TicketPriorityHeaderTable" xml:space="preserve">
+        <value>Приоритет</value>
+    </data>
+    <data name="TicketStatusHeaderTable" xml:space="preserve">
+        <value>Статус</value>
+    </data>
+    <data name="TicketLastUpdatedHeaderTable" xml:space="preserve">
+        <value>Последно обновен на</value>
+    </data>
+    <data name="TicketDueToHeaderTable" xml:space="preserve">
+        <value>Краен срок</value>
+    </data>
+    <data name="RecentTicketsTitle" xml:space="preserve">
+        <value>Скорошни задачи</value>
+    </data>
 </root>

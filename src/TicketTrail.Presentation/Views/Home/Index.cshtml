@@ -1,18 +1,15 @@
-﻿@model List<TicketTrail.Services.Home.Models.ImportantDateModel>
+﻿@model HomeViewModel
 
 <div class="row">
     <partial name="_Cards"/>
 </div>
 <div class="row">
-    <partial name="_RecentTickets"/>
-</div>
-<div class="row">
     <div class="col-lg-5 grid-margin stretch-card">
-        <partial name="_Calendar" model="Model"/>
+        <partial name="_Calendar" model="Model.ImportantDateModel"/>
     </div>
     <div class="col-md-7 grid-margin stretch-card">
-        <partial name="_ProjectStatus"/>
+        <partial name="_RecentTickets" model="Model.RecentTickets"/>
     </div>
 </div>
 
-<script src="~/js/calendar.js" defer=""></script>
+<script src="~/js/calendar.js" defer></script>

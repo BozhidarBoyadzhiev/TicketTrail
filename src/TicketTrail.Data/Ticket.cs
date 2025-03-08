@@ -15,6 +15,8 @@ public class Ticket : AuditableEntity
     public ICollection<TicketAttachment> Attachments { get; set; } = new HashSet<TicketAttachment>();
     public DateTime DueTo { get; set; }
     public long ProjectId { get; set; }
+    public bool MarkForReview { get; set; }
+    public string? MarkedForReviewBy { get; set; }
     public Project? Project { get; set; }
     public long? IncidentId { get; set; }
     public Incident? Incident { get; set; }
@@ -37,6 +39,9 @@ public class Ticket : AuditableEntity
             builder.Property(x => x.Priority)
                 .IsRequired()
                 .HasMaxLength(50);
+
+            builder.Property(x => x.MarkedForReviewBy)
+                .HasMaxLength(100);
 
             builder.HasOne(x => x.Project)
                 .WithMany(x => x.Tickets)

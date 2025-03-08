@@ -69,7 +69,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Да, изтрий го!.
+        ///   Looks up a localized string similar to Да, изтрий!.
         /// </summary>
         public static string ButtonConfirmationMessage {
             get {

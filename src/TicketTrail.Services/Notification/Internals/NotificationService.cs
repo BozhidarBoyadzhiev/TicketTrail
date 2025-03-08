@@ -118,7 +118,8 @@ internal class NotificationService : INotificationService
             NotificationType.TicketAssigned or
                 NotificationType.TicketStatusChanged or
                 NotificationType.NewCommentAdded or
-                NotificationType.TicketPriorityUpdated =>
+                NotificationType.TicketPriorityUpdated or
+                NotificationType.MarkedForReview =>
                 await this.dbContext.Notifications.Where(n => n.TicketId == entityId).ToListAsync(),
 
             NotificationType.NewProjectCreated or
@@ -213,6 +214,7 @@ internal class NotificationService : INotificationService
             NotificationType.TicketReopened => (TicketTrail.Common.Notification.TicketReopenedTitle, string.Format(TicketTrail.Common.Notification.TicketReopenedMessage, ticketTitle)),
             NotificationType.TicketReassigned => (TicketTrail.Common.Notification.TicketReassignedTitle, string.Format(TicketTrail.Common.Notification.TicketReassignedMessage, ticketTitle)),
             NotificationType.TicketDeleted => (TicketTrail.Common.Notification.TicketDeletedTitle, string.Format(TicketTrail.Common.Notification.TicketDeletedMessage, ticketTitle)),
+            NotificationType.MarkedForReview => (TicketTrail.Common.Notification.MarkedForReviewTitle, string.Format(TicketTrail.Common.Notification.MarkedForReviewMessage, ticketTitle)),
             _ => (TicketTrail.Common.Notification.UpdatedTicketTitle, string.Format(TicketTrail.Common.Notification.UpdatedTicketMessage, ticketTitle)),
         };
     }

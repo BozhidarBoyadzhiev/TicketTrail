@@ -139,5 +139,59 @@ namespace TicketTrail.Common {
                 return ResourceManager.GetString("CalendarWednesday", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Скорошни задачи.
+        /// </summary>
+        public static string RecentTicketsTitle {
+            get {
+                return ResourceManager.GetString("RecentTicketsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Краен срок.
+        /// </summary>
+        public static string TicketDueToHeaderTable {
+            get {
+                return ResourceManager.GetString("TicketDueToHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Последно обновен на.
+        /// </summary>
+        public static string TicketLastUpdatedHeaderTable {
+            get {
+                return ResourceManager.GetString("TicketLastUpdatedHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Приоритет.
+        /// </summary>
+        public static string TicketPriorityHeaderTable {
+            get {
+                return ResourceManager.GetString("TicketPriorityHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Статус.
+        /// </summary>
+        public static string TicketStatusHeaderTable {
+            get {
+                return ResourceManager.GetString("TicketStatusHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string TicketTitleHeaderTable {
+            get {
+                return ResourceManager.GetString("TicketTitleHeaderTable", resourceCulture);
+            }
+        }
     }
 }

@@ -1,0 +1,9 @@
+﻿using System.Collections.Generic;
+
+namespace TicketTrail.Presentation.Models;
+
+public class HomeViewModel
+{
+    public List<TicketViewModel>? RecentTickets { get; set; }
+    public List<TicketTrail.Services.Home.Models.ImportantDateModel>? ImportantDateModel { get; set; }
+}
