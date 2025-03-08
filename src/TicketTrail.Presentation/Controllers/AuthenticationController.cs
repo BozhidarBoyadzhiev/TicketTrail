@@ -16,6 +16,7 @@ using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Identity.Extensions;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -109,7 +110,7 @@ public class AuthenticationController : Controller
 
     [Breadcrumb("Registration")]
     [HttpGet("/register")]
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     public IActionResult Register()
     {
         var model = new RegisterViewModel();
@@ -118,7 +119,7 @@ public class AuthenticationController : Controller
 
     [HttpPost("/register")]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (this.ModelState.IsValid)

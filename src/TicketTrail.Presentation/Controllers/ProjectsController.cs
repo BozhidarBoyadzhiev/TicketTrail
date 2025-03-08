@@ -16,13 +16,14 @@ using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Project.Contracts;
 using Incident = TicketTrail.Common.Incident;
 using Project = TicketTrail.Data.Project;
 
 namespace TicketTrail.Presentation.Controllers;
 
-[Authorize(Roles="Admin")]
+[Authorize(Roles=DefaultRoles.Admin)]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class ProjectsController : Controller
 {
@@ -45,6 +46,11 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
     {
         var pagedProjects = await this.projectService.GetPagedProjectsAsync(paginationParams);
+
+        if (pagedProjects.Items == null || pagedProjects.Items.Count() == 0)
+        {
+            return this.NotFound();
+        }
 
         this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
         this.ViewBag.TotalPages = pagedProjects.TotalPages;
@@ -162,6 +168,11 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Update(int projectId)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
+        if (projectDb == null)
+        {
+            return this.NotFound();
+        }
+
         var projectManagers = await this.userManager.GetUsersInRoleAsync("ProjectManager");
 
         var project = new ProjectsViewModel()

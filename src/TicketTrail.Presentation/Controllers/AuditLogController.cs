@@ -24,6 +24,11 @@ public class AuditLogController : Controller
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {
         var pagedResult = await this.auditLogService.GetPagedLogsAsync(paginationParams);
+        if (pagedResult.Items == null)
+        {
+            return this.NotFound();
+        }
+
         var viewModel = new AuditLogViewModel
         {
             Logs = pagedResult.Items,

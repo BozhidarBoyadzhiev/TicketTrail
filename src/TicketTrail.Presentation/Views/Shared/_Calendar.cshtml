@@ -1,1 +1,56 @@
-﻿
+﻿@model List<TicketTrail.Services.Home.Models.ImportantDateModel>
+
+<link rel="stylesheet" href="~/css/calendar.css" />
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title">@Home.Calendar</h4>
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <button class="btn btn-sm btn-outline-primary prev-month">&lt;</button>
+                <h5 class="month-display"></h5>
+                <button class="btn btn-sm btn-outline-primary next-month">&gt;</button>
+            </div>
+            <div class="calendar-body">
+                <div class="weekdays">
+                    <div>@Home.CalendarSunday</div>
+                    <div>@Home.CalendarMonday</div>
+                    <div>@Home.CalendarTuesday</div>
+                    <div>@Home.CalendarWednesday</div>
+                    <div>@Home.CalendarThursday</div>
+                    <div>@Home.CalendarFriday</div>
+                    <div>@Home.CalendarSaturday</div>
+                </div>
+                <div class="days-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1" role="dialog" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalLabel">@Home.CalendarInfoModal</h5>
+            </div>
+            <div class="modal-body" id="eventDetails">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@AuditLog.CloseButtonText</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof initCalendar === 'function') {
+            console.log(@Html.Raw(Json.Serialize(Model)))
+            const calendarData = @Html.Raw(Json.Serialize(Model));
+            initCalendar(calendarData);
+        } else {
+            console.error('Calendar initialization failed: initCalendar function not found');
+        }
+    });
+</script>

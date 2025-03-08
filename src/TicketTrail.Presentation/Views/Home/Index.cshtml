@@ -1,4 +1,6 @@
-﻿<div class="row">
+﻿@model List<TicketTrail.Services.Home.Models.ImportantDateModel>
+
+<div class="row">
     <partial name="_Cards"/>
 </div>
 <div class="row">
@@ -6,9 +8,11 @@
 </div>
 <div class="row">
     <div class="col-lg-5 grid-margin stretch-card">
-        <partial name="_Calendar"/>
+        <partial name="_Calendar" model="Model"/>
     </div>
     <div class="col-md-7 grid-margin stretch-card">
         <partial name="_ProjectStatus"/>
     </div>
 </div>
+
+<script src="~/js/calendar.js" defer=""></script>

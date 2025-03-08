@@ -35,12 +35,8 @@ public class NotificationsController : Controller
     public async Task<IActionResult> GetNotifications()
     {
         var user = await this.userManager.GetUserAsync(this.User);
-        if (user == null)
-        {
-            return this.Unauthorized();
-        }
 
-        var notifications = await this.notificationService.GetUserNotificationsAsync(user.Id, 5);
+        var notifications = await this.notificationService.GetUserNotificationsAsync(user!.Id, 5);
 
         foreach (var notification in notifications)
         {
@@ -75,15 +71,11 @@ public class NotificationsController : Controller
     public async Task<IActionResult> GetAllNotifications(int page = 1, int pageSize = 10)
     {
         var user = await this.userManager.GetUserAsync(this.User);
-        if (user == null)
-        {
-            return this.Unauthorized();
-        }
 
         int skip = (page - 1) * pageSize;
 
         var notifications = await this.notificationService.GetUserNotificationsAsync(
-            user.Id,
+            user!.Id,
             pageSize,
             skip);
 

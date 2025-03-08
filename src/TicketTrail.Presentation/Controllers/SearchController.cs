@@ -4,9 +4,9 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using TicketTrail.Presentation.Extensions;
-using TicketTrail.Presentation.Filters;
+using TicketTrail.Data;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Common.Contracts;
 
@@ -16,10 +16,12 @@ namespace TicketTrail.Presentation.Controllers;
 public class SearchController : Controller
 {
     private readonly ISearchbarService searchbarService;
+    private readonly UserManager<ApplicationUser> userManager;
 
-    public SearchController(ISearchbarService searchbarService)
+    public SearchController(ISearchbarService searchbarService, UserManager<ApplicationUser> userManager)
     {
         this.searchbarService = searchbarService;
+        this.userManager = userManager;
     }
 
     [HttpGet("/search")]
@@ -34,7 +36,8 @@ public class SearchController : Controller
 
         int skip = (page - 1) * pageSize;
 
-        var search = await this.searchbarService.SearchAsync(query, pageSize, skip);
+        var user = await this.userManager.GetUserAsync(this.User);
+        var search = await this.searchbarService.SearchAsync(user!, query, pageSize, skip);
 
         var model = new SearchViewModel
         {
@@ -90,7 +93,8 @@ public class SearchController : Controller
             return this.Ok(new List<object>());
         }
 
-        var search = await this.searchbarService.GetSuggestionsAsync(query, 8);
+        var user = await this.userManager.GetUserAsync(this.User);
+        var search = await this.searchbarService.GetSuggestionsAsync(user!, query, 8);
 
         var suggestions = new List<object>();
 

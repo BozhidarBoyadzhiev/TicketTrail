@@ -14,6 +14,7 @@ using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Profile.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -134,7 +135,7 @@ public class ProfileController : Controller
     }
 
     [Breadcrumb("ManageUsers")]
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     [HttpGet("/manage-users")]
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {
@@ -158,7 +159,7 @@ public class ProfileController : Controller
     }
 
     [Breadcrumb("UpdateUser")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = DefaultRoles.Admin)]
     [HttpGet("/update-user")]
     public async Task<IActionResult> Update(Guid userId)
     {
@@ -181,7 +182,7 @@ public class ProfileController : Controller
         return this.View(user);
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = DefaultRoles.Admin)]
     [HttpPost("/update-user")]
     public async Task<IActionResult> Update(UserViewModel model)
     {
@@ -223,7 +224,7 @@ public class ProfileController : Controller
         return this.RedirectToAction(nameof(this.Read));
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = DefaultRoles.Admin)]
     [HttpPost("/delete-user")]
     public async Task<IActionResult> Delete(UserViewModel model)
     {

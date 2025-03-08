@@ -10,7 +10,6 @@
     const filterButtons = document.querySelectorAll('.filter-btn');
 
     let searchTypes = ["all", "projects", "incidents", "tickets"];
-    let currentTypeIndex = 0;
     let currentFilter = window.searchConfig.type;
 
     if (window.searchInitialized) {
@@ -35,28 +34,21 @@
     function resetSearch() {
         searchResults.innerHTML = '';
         page = 1;
-        currentTypeIndex = 0;
         hasAnyResults = false;
 
         loadMoreResults();
     }
 
     async function loadMoreResults() {
-        if (isLoading || (currentFilter !== "all" && currentTypeIndex >= searchTypes.length)) return;
+        if (isLoading) return;
         isLoading = true;
         if (loadingIndicator) {
             loadingIndicator.style.display = "block";
         }
 
         try {
-            let type;
-
-            if (currentFilter === "all") {
-                type = searchTypes[currentTypeIndex];
-            } else {
-                type = currentFilter;
-            }
-
+            // Use the current filter directly
+            let type = currentFilter;
             const encodedQuery = encodeURIComponent(query);
 
             const response = await fetch(`/search?query=${encodedQuery}&page=${page}&pageSize=${pageSize}&type=${type}`, {
@@ -65,13 +57,6 @@
             const html = await response.text();
 
             if (html.trim() === "") {
-                if (currentFilter === "all") {
-                    currentTypeIndex++;
-                    page = 1;
-
-                } else {
-                    currentTypeIndex = searchTypes.length;
-                }
                 if (searchResults.innerHTML.trim() === "") {
                     document.getElementById("no-results-message").style.display = "block";
                 }
@@ -80,7 +65,6 @@
                 tempDiv.innerHTML = html.trim();
 
                 const existingIds = new Set(Array.from(document.querySelectorAll('[id]')).map(el => el.id));
-
                 tempDiv.querySelectorAll('[id]').forEach(el => {
                     if (existingIds.has(el.id)) {
                         el.removeAttribute('id');
@@ -89,7 +73,6 @@
 
                 searchResults.insertAdjacentHTML("beforeend", tempDiv.innerHTML);
                 hasAnyResults = true;
-
                 page++;
             }
         } catch (error) {
@@ -102,10 +85,14 @@
         }
     }
 
+    let debounceTimer;
     function handleScroll() {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
-            loadMoreResults();
-        }
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
+                loadMoreResults();
+            }
+        }, 100);
     }
 
     window.addEventListener("scroll", handleScroll);

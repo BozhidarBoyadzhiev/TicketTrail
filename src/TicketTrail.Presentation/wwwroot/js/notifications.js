@@ -197,44 +197,35 @@
     function attachNotificationClickHandlers() {
         document.querySelectorAll('.dropdown-item[data-notification-id]').forEach(item => {
             item.addEventListener('click', async (e) => {
-                e.preventDefault(); // Prevent immediate navigation
+                e.preventDefault();
                 const notificationId = item.getAttribute('data-notification-id');
                 const link = item.getAttribute('href');
 
                 try {
-                    // Mark as read first
                     await markNotificationAsRead(notificationId);
 
-                    // Refresh notifications
                     await fetchNotifications();
 
-                    // Navigate to the link
                     window.location.href = link;
                 } catch (error) {
-                    // If marking as read fails, still navigate
                     window.location.href = link;
                 }
             });
         });
 
-        // Similar handler for modal notifications
         document.querySelectorAll('#allNotificationsModalBody .list-group-item[data-notification-id]').forEach(item => {
             item.addEventListener('click', async (e) => {
-                e.preventDefault(); // Prevent immediate navigation
+                e.preventDefault();
                 const notificationId = item.getAttribute('data-notification-id');
                 const link = item.querySelector('.stretched-link').getAttribute('href');
 
                 try {
-                    // Mark as read first
                     await markNotificationAsRead(notificationId);
 
-                    // Refresh notifications
                     await fetchNotifications();
 
-                    // Navigate to the link
                     window.location.href = link;
                 } catch (error) {
-                    // If marking as read fails, still navigate
                     window.location.href = link;
                 }
             });

@@ -6,7 +6,7 @@ namespace TicketTrail.Services.Incident.Contracts;
 public interface IIncidentService
 {
     Task<Data.Incident> CreateIncidentAsync(Data.Incident incident);
-    public Task<Data.Incident> UpdateIncidentAsync(Data.Incident incident);
+    Task<Data.Incident> UpdateIncidentAsync(Data.Incident incident);
     Task<Data.Incident> DeleteIncidentAsync(long incidentId);
     Task<Data.Incident?> GetIncidentByIdAsync(long incidentId);
     Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(long projectId, PaginationModel paginationParams);

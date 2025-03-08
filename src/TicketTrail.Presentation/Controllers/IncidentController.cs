@@ -41,6 +41,11 @@ public class IncidentController : Controller
     {
         var pagedProjects = await this.incidentService.GetPagedIncidentsAsync(projectId, paginationParams);
 
+        if (pagedProjects.Items == null || pagedProjects.Items.Count() == 0)
+        {
+            return this.NotFound();
+        }
+
         this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
         this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
@@ -125,6 +130,11 @@ public class IncidentController : Controller
     public async Task<IActionResult> Update(string projectName, long projectId, long incidentId)
     {
         var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
+        if (incidentDb == null)
+        {
+            return this.NotFound();
+        }
+
         var allUsers = await this.userManager.Users.ToListAsync();
 
         var incident = new IncidentViewModel()

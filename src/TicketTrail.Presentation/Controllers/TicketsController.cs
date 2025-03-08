@@ -17,6 +17,7 @@ using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.Ticket.Contracts;
 using Ticket = TicketTrail.Data.Ticket;
@@ -44,7 +45,7 @@ public class TicketsController : Controller
     }
 
     [Breadcrumb("Tickets")]
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     [HttpGet("{projectName}/{incidentName}/tickets")]
     public async Task<IActionResult> Tickets(
         string projectName,
@@ -81,7 +82,13 @@ public class TicketsController : Controller
     [HttpGet("{projectName}/{incidentName}/tickets/view")]
     public async Task<IActionResult> Read(string projectName, string incidentName, long ticketId)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
+
+        if (ticketDb == null)
+        {
+            return this.NotFound();
+        }
 
         var allComments = ticketDb!.Comments
             .OrderByDescending(c => c.CreatedOn)
@@ -131,11 +138,19 @@ public class TicketsController : Controller
             Page = "Read",
         };
 
+        bool isAssignedToUser = ticket.AssignedUserEmails.Contains(user!.Email!);
+        bool isAdmin = await this.userManager.IsInRoleAsync(user, DefaultRoles.Admin);
+
+        if (!isAssignedToUser && !isAdmin)
+        {
+            return this.NotFound();
+        }
+
         return this.View(ticket);
     }
 
     [Breadcrumb("CreateTicket")]
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     [HttpGet("{projectName}/{incidentName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, string incidentName, long projectId, long incidentId)
     {
@@ -161,7 +176,7 @@ public class TicketsController : Controller
     }
 
     [Breadcrumb("UpdateTicket")]
-    [Authorize(Roles="Admin")]
+    [Authorize(DefaultRoles.Admin)]
     [HttpGet("{projectName}/{incidentName}/tickets/update")]
     public async Task<IActionResult> Update(string projectName, string incidentName, long ticketId)
     {
@@ -222,7 +237,7 @@ public class TicketsController : Controller
     }
 
     [HttpPost("{projectName}/{incidentName}/tickets/create")]
-    [Authorize(Roles="Admin")]
+    [Authorize(DefaultRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TicketViewModel viewModel, string projectName, string incidentName, long projectId, long incidentId)
     {
@@ -274,7 +289,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, incidentId, projectId });
     }
 
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     [HttpPost("{projectName}/{incidentName}/tickets/update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, string incidentName, long ticketId)
@@ -324,7 +339,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
     }
 
-    [Authorize(Roles="Admin")]
+    [Authorize(Roles=DefaultRoles.Admin)]
     [HttpPost("{projectName}/{incidentName}/tickets/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(string projectName, string incidentName, long ticketId)

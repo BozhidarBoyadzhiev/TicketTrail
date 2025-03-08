@@ -172,7 +172,6 @@
             overflow: hidden;
         `;
 
-        // Create the flex container for the item content
         const flexContainer = document.createElement('div');
         flexContainer.className = 'd-flex align-items-center';
         flexContainer.style.cssText = `
@@ -180,7 +179,6 @@
             align-items: center;
         `;
 
-        // Create the icon container
         const iconContainer = document.createElement('div');
         iconContainer.style.cssText = `
             padding: 0.5rem;
@@ -191,13 +189,11 @@
             height: 50px;
         `;
 
-        // Create the icon element
         const iconElement = document.createElement('i');
         iconElement.style.cssText = `
             font-size: 1.5rem;
         `;
 
-        // Set icon class and color based on suggestion type
         switch (suggestion.type) {
             case 'Project':
                 iconElement.className = 'mdi mdi-folder-outline';
@@ -219,14 +215,12 @@
         iconContainer.appendChild(iconElement);
         flexContainer.appendChild(iconContainer);
 
-        // Create the content container
         const contentContainer = document.createElement('div');
         contentContainer.style.cssText = `
             padding: 0.5rem;
             flex-grow: 1;
         `;
 
-        // Create the title element
         const titleElement = document.createElement('div');
         titleElement.className = 'mb-1';
         titleElement.style.cssText = `
@@ -235,7 +229,6 @@
             font-weight: 500;
         `;
 
-        // Highlight matching text in title
         const query = searchInput.value.trim();
         const lowerValue = suggestion.value.toLowerCase();
         const lowerQuery = query.toLowerCase();
@@ -250,7 +243,6 @@
             titleElement.innerText = suggestion.value;
         }
 
-        // Create the description element (optional - can be removed if too tall)
         const descElement = document.createElement('div');
         descElement.className = 'text-muted';
         descElement.style.cssText = `
@@ -261,7 +253,7 @@
             text-overflow: ellipsis;
             max-width: 200px;
         `;
-        descElement.innerText = suggestion.description || 'No description available';
+        descElement.innerText = suggestion.description || 'Не може да се покаже описанеито';
 
         contentContainer.appendChild(titleElement);
         contentContainer.appendChild(descElement);

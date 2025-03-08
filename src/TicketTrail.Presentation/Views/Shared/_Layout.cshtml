@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="~/vendors/ti-icons/css/themify-icons.css">
     <link rel="stylesheet" href="~/vendors/css/vendor.bundle.base.css">
     <link rel="stylesheet" href="~/vendors/font-awesome/css/font-awesome.min.css">
-    <link rel="stylesheet" href="~/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css">
     <link rel="stylesheet" href="~/css/style.css">
     <link rel="stylesheet" href="~/css/profile.css">
     <link rel="stylesheet" href="~/css/projects.css">
@@ -27,6 +26,10 @@
         }
         .border-primary {
             border-color: #007bff !important;
+        }
+        .btn-outline-primary:hover {
+            background: #007bff !important;
+            color: white !important;
         }
     </style>
 </head>
@@ -56,6 +59,7 @@
     <script src="~/js/removeActiveClasses.js"></script>
     <script src="~/js/notifications.js"></script>
     <script src="~/js/searchSuggestions.js"></script>
+    <script src="~/js/tooltip.js" defer></script>
     <script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <partial name="_ValidationScriptsPartial"/>

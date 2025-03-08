@@ -30,6 +30,11 @@ public class InboxController : Controller
         var email = this.User.FindFirstValue(ClaimTypes.Email)!;
         var (primaryIncidents, allIncidents, pageInfo) = await this.GetIncidentDataAsync(email, paginationParams);
 
+        if ((primaryIncidents, allIncidents, pageInfo) == (null, null, default))
+        {
+            return this.NotFound();
+        }
+
         var viewModel = new InboxViewModel
         {
             PrimaryIncidents = primaryIncidents,
