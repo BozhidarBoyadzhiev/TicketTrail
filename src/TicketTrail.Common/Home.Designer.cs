@@ -141,6 +141,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Спазване на SLA (Service-level agreement).
+        /// </summary>
+        public static string ComplianceOfSLATitle {
+            get {
+                return ResourceManager.GetString("ComplianceOfSLATitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Критични проблеми.
+        /// </summary>
+        public static string CriticalIncidentsCardTitle {
+            get {
+                return ResourceManager.GetString("CriticalIncidentsCardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Последно обновен на.
         /// </summary>
         public static string IncidentLastUpdatedHeaderTable {
@@ -186,6 +204,24 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Най-засегнат: .
+        /// </summary>
+        public static string MostAffectedIncidentText {
+            get {
+                return ResourceManager.GetString("MostAffectedIncidentText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Няма критични проблеми.
+        /// </summary>
+        public static string NoCriticalIncidents {
+            get {
+                return ResourceManager.GetString("NoCriticalIncidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Скорошни проблеми.
         /// </summary>
         public static string RecentIncidentsTitle {
@@ -195,11 +231,38 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Скорошни маркирани задачи.
+        /// </summary>
+        public static string RecentMarkedTicketsTitle {
+            get {
+                return ResourceManager.GetString("RecentMarkedTicketsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Скорошни задачи.
         /// </summary>
         public static string RecentTicketsTitle {
             get {
                 return ResourceManager.GetString("RecentTicketsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to разрешени проблеми в рамките на SLA този месец.
+        /// </summary>
+        public static string ResolvedIncidentsInSLAThisMonthText {
+            get {
+                return ResourceManager.GetString("ResolvedIncidentsInSLAThisMonthText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Процент на стабилност.
+        /// </summary>
+        public static string SystemsHealthTitle {
+            get {
+                return ResourceManager.GetString("SystemsHealthTitle", resourceCulture);
             }
         }
         
@@ -227,6 +290,15 @@ namespace TicketTrail.Common {
         public static string TicketPriorityHeaderTable {
             get {
                 return ResourceManager.GetString("TicketPriorityHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to билет/а наближават крайния срок.
+        /// </summary>
+        public static string TicketsApproachingDeadlineText {
+            get {
+                return ResourceManager.GetString("TicketsApproachingDeadlineText", resourceCulture);
             }
         }
         

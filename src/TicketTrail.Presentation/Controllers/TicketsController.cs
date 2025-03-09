@@ -336,7 +336,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
     }
 
-    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
+    [Authorize]
     [HttpPost("{projectName}/{incidentName}/tickets/mark-for-review")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkForReview(string projectName, string incidentName, long ticketId)

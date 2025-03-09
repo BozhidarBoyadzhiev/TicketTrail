@@ -224,18 +224,18 @@ internal class IncidentService : IIncidentService
             return await this.dbContext.Incidents
                 .Include(i => i.Project)
                 .ThenInclude(p => p!.AssignedProjMaster)
-                .Include(i => i.Tickets.Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText))
+                .Include(i => i.Tickets)
                 .Where(p => p.Project!.AssignedProjMaster.Any(u => u.Email == user.Email))
                 .OrderByDescending(i => i.CreatedOn)
-                .Take(10)
+                .Take(8)
                 .ToListAsync();
         }
 
         return await this.dbContext.Incidents
             .Include(i => i.Project)
-            .Include(i => i.Tickets.Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText))
+            .Include(i => i.Tickets)
             .OrderByDescending(t => t.CreatedOn)
-            .Take(10)
+            .Take(8)
             .ToListAsync();
     }
 }

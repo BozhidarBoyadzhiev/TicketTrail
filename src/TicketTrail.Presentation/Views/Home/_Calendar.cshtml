@@ -3,26 +3,24 @@
 <link rel="stylesheet" href="~/css/calendar.css" />
 
 <div class="card">
-    <div class="card-body">
-        <h4 class="card-title">@Home.Calendar</h4>
-        <div class="calendar-container">
-            <div class="calendar-header">
-                <button class="btn btn-sm btn-outline-primary prev-month">&lt;</button>
-                <h5 class="month-display"></h5>
-                <button class="btn btn-sm btn-outline-primary next-month">&gt;</button>
+    <h3>@Home.Calendar</h3>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="btn btn-sm btn-outline-primary prev-month">&lt;</button>
+            <h5 class="month-display"></h5>
+            <button class="btn btn-sm btn-outline-primary next-month">&gt;</button>
+        </div>
+        <div class="calendar-body">
+            <div class="weekdays">
+                <div>@Home.CalendarSunday</div>
+                <div>@Home.CalendarMonday</div>
+                <div>@Home.CalendarTuesday</div>
+                <div>@Home.CalendarWednesday</div>
+                <div>@Home.CalendarThursday</div>
+                <div>@Home.CalendarFriday</div>
+                <div>@Home.CalendarSaturday</div>
             </div>
-            <div class="calendar-body">
-                <div class="weekdays">
-                    <div>@Home.CalendarSunday</div>
-                    <div>@Home.CalendarMonday</div>
-                    <div>@Home.CalendarTuesday</div>
-                    <div>@Home.CalendarWednesday</div>
-                    <div>@Home.CalendarThursday</div>
-                    <div>@Home.CalendarFriday</div>
-                    <div>@Home.CalendarSaturday</div>
-                </div>
-                <div class="days-grid"></div>
-            </div>
+            <div class="days-grid"></div>
         </div>
     </div>
 </div>

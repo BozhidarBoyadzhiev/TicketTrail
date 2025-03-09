@@ -4,7 +4,7 @@
     <h3>@Home.RecentIncidentsTitle</h3>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead class="table-light">
+            <thead class="table-light text-center">
             <tr>
                 <th>@Home.IncidentTitleHeaderTable</th>
                 <th>@Home.IncidentSeverityHeaderTable</th>
@@ -17,12 +17,33 @@
             <tbody>
             @foreach (var incident in Model)
             {
-                <tr>
+                var completionPercentage = incident.TicketCount > 0
+                    ? 100 - ((float)incident.UnFinishedTicketCount / incident.TicketCount * 100)
+                    : 0;
+                var progressBarClass = completionPercentage switch
+                {
+                    >= 75 => "bg-success",
+                    >= 50 => "bg-info",
+                    >= 25 => "bg-warning",
+                    _ => "bg-danger"
+                };
+
+                <tr class="text-center">
                     <td>@incident.Title</td>
                     <td>@incident.Severity</td>
                     <td>@incident.Status</td>
-                    <td>@incident.UpdatedOn?.ToString(@T.DateFormat)</td>
-                    <td class="text-center">@incident.TicketCount</td>
+                    <td>@(@incident.UpdatedOn?.ToString(@T.DateFormat) ?? "---")</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1 me-2" style="height: 10px;">
+                                <div class="progress-bar @progressBarClass" role="progressbar"
+                                     style="width: @completionPercentage%;"
+                                     aria-valuenow="@completionPercentage" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                            <small>@(incident.TicketCount - incident.UnFinishedTicketCount)/@incident.TicketCount</small>
+                        </div>
+                    </td>
                     <td>
                         <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@incident.ProjectName" asp-route-incidentId="@incident.Id"
                            class="btn btn-sm btn-read">

@@ -1,10 +1,18 @@
-﻿@model List<TicketViewModel>
+﻿@using TicketTrail.Services.Identity.Constants
+@model List<TicketViewModel>
 
 <div class="card shadow-sm">
-    <h3>@Home.RecentTicketsTitle</h3>
+    @if (User.IsInRole(DefaultRoles.User))
+    {
+        <h3>@Home.RecentTicketsTitle</h3>
+    }
+    else
+    {
+        <h3>@Home.RecentMarkedTicketsTitle</h3>
+    }
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead class="table-light">
+            <thead class="table-light text-center">
             <tr>
                 <th>@Home.TicketTitleHeaderTable</th>
                 <th>@Home.TicketPriorityHeaderTable</th>
@@ -17,11 +25,11 @@
             <tbody>
             @foreach (var ticket in Model)
             {
-                <tr>
+                <tr class="text-center">
                     <td>@ticket.Title</td>
                     <td>@ticket.Priority</td>
                     <td>@ticket.Status</td>
-                    <td>@ticket.UpdatedOn?.ToString(@T.DateFormat)</td>
+                    <td>@(ticket.UpdatedOn?.ToString(@T.DateFormat) ?? "---")</td>
                     <td>@ticket.DueTo?.ToString(@T.DateFormat)</td>
                     <td>
                         <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.Id"

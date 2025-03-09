@@ -21,12 +21,19 @@ public class HomeController : Controller
     private readonly ITicketService ticketService;
     private readonly IIncidentService incidentService;
     private readonly UserManager<ApplicationUser> userManager;
-    public HomeController(ICalendarService calendarService, ITicketService ticketService, UserManager<ApplicationUser> userManager, IIncidentService incidentService)
+    private readonly ICardsService cardsService;
+    public HomeController(
+        ICalendarService calendarService,
+        ITicketService ticketService,
+        UserManager<ApplicationUser> userManager,
+        IIncidentService incidentService,
+        ICardsService cardsService)
     {
         this.calendarService = calendarService;
         this.ticketService = ticketService;
         this.userManager = userManager;
         this.incidentService = incidentService;
+        this.cardsService = cardsService;
     }
 
     [Breadcrumb("Home")]
@@ -35,6 +42,7 @@ public class HomeController : Controller
     {
         var user = await this.userManager.GetUserAsync(this.User);
 
+        var dashboardData = await this.cardsService.GetCardsAsync();
         var tickets = await this.ticketService.GetFirstTenRecentTickets(user!);
         var incidents = await this.incidentService.GetFirstTenRecentIncidents(user!);
         var importantDates = await this.calendarService.GetImportantDatesAsync(user!);
@@ -58,12 +66,23 @@ public class HomeController : Controller
             Severity = incident.Severity,
             Status = incident.Status,
             UpdatedOn = incident.UpdatedOn,
+            UnFinishedTicketCount = incident.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText),
             TicketCount = incident.Tickets.Count,
             ProjectName = incident.Project!.Name,
-        }).ToList();
+        })
+        .Where(incident => incident.Status != TicketTrail.Common.Ticket.ClosedText)
+        .ToList();
+
+        var cardsViewModel = new CardsViewModel()
+        {
+            CriticalIncidentsCard = this.MapToViewModel(dashboardData.CriticalIncidentsCard!),
+            SlaComplianceCard = this.MapToViewModel(dashboardData.SlaComplianceCard!),
+            SystemHealthCard = this.MapToViewModel(dashboardData.SystemHealthCard!),
+        };
 
         var model = new HomeViewModel
         {
+            Cards = cardsViewModel,
             RecentTickets = recentTickets,
             RecentIncidents = recentIncidents,
             ImportantDateModel = importantDates,
@@ -72,9 +91,13 @@ public class HomeController : Controller
         return this.View(model);
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    private CardDataViewModel MapToViewModel(Services.Home.Models.CardDataModel model)
     {
-        return this.View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier });
+        return new CardDataViewModel
+        {
+            Value = model.Value,
+            SubValue = model.SubValue,
+            ColorClass = model.ColorClass,
+        };
     }
 }

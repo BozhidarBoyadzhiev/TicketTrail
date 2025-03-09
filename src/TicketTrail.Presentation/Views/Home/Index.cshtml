@@ -6,7 +6,7 @@
     var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
 }
 <div class="row">
-    <partial name="_Cards"/>
+    <partial name="_Cards" model="Model.Cards"/>
 </div>
 <div class="row">
     <div class="col-lg-5 grid-margin stretch-card">

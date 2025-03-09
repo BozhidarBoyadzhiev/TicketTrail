@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddCommonServices(configuration);
         services.AddIdentityServices();
 
+        services.AddScoped<ICardsService, CardsService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IProjectService, ProjectService>();

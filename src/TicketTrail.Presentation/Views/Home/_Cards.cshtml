@@ -1,0 +1,59 @@
+﻿@using Microsoft.IdentityModel.Tokens
+@model CardsViewModel
+
+<div class="row">
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card @Model.CriticalIncidentsCard!.ColorClass card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    @Home.CriticalIncidentsCardTitle
+                    <i class="mdi mdi-alert-circle mdi-24px float-end"></i>
+                </h4>
+                <h2 class="mb-5">@Model.CriticalIncidentsCard.Value</h2>
+                <h6 class="card-text">
+                    @Model.CriticalIncidentsCard.SubValue% @Home.ResolvedIncidentsInSLAThisMonthText
+                </h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card @Model.SlaComplianceCard!.ColorClass card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                     @Home.ComplianceOfSLATitle
+                    <i class="mdi mdi-clock-outline mdi-24px float-end"></i>
+                </h4>
+                <h2 class="mb-5">@Model.SlaComplianceCard.Value%</h2>
+                <h6 class="card-text">
+                    @Model.SlaComplianceCard.SubValue @Home.TicketsApproachingDeadlineText
+                </h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card @Model.SystemHealthCard!.ColorClass card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    @Home.SystemsHealthTitle
+                    <i class="mdi mdi-pulse mdi-24px float-end"></i>
+                </h4>
+                <h2 class="mb-5">@Model.SystemHealthCard.Value%</h2>
+                <h6 class="card-text">
+                    @if (Model.SystemHealthCard.SubValue.IsNullOrEmpty())
+                    {
+                        @Home.NoCriticalIncidents
+                    }
+                    else
+                    {
+                        @Home.MostAffectedIncidentText @Model.SystemHealthCard.SubValue
+                    }
+                </h6>
+            </div>
+        </div>
+    </div>
+</div>

@@ -308,9 +308,9 @@ internal class TicketService : ITicketService
                 .Include(t => t.Project)
                 .Include(t => t.Incident)
                 .Include(t => t.AssignedUsers)
-                .Where(t => t.Incident!.AssignedUsers.Any(u => u.Email == user.Email) && t.MarkForReview == false)
-                .OrderByDescending(t => t.CreatedOn)
-                .Take(10)
+                .Where(t => t.Incident!.AssignedUsers.Any(u => u.Email == user.Email) && t.MarkForReview == true)
+                .OrderByDescending(t => t.UpdatedOn)
+                .Take(8)
                 .ToListAsync();
         }
 
@@ -318,9 +318,9 @@ internal class TicketService : ITicketService
             .Include(t => t.Project)
             .Include(t => t.Incident)
             .Include(t => t.AssignedUsers)
-            .Where(t => t.AssignedUsers.Any(u => u.Email == user.Email))
+            .Where(t => t.AssignedUsers.Any(u => u.Email == user.Email) && t.Status != TicketTrail.Common.Ticket.ClosedText)
             .OrderByDescending(t => t.CreatedOn)
-            .Take(10)
+            .Take(8)
             .ToListAsync();
     }
 

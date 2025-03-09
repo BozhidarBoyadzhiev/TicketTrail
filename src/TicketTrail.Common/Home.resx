@@ -81,4 +81,28 @@
     <data name="IncidentUnComplatedTicketsHeaderTable" xml:space="preserve">
         <value>Незавършени задачи</value>
     </data>
+    <data name="RecentMarkedTicketsTitle" xml:space="preserve">
+        <value>Скорошни маркирани задачи</value>
+    </data>
+    <data name="CriticalIncidentsCardTitle" xml:space="preserve">
+        <value>Критични проблеми</value>
+    </data>
+    <data name="ResolvedIncidentsInSLAThisMonthText" xml:space="preserve">
+        <value>разрешени проблеми в рамките на SLA този месец</value>
+    </data>
+    <data name="ComplianceOfSLATitle" xml:space="preserve">
+        <value>Спазване на SLA (Service-level agreement)</value>
+    </data>
+    <data name="TicketsApproachingDeadlineText" xml:space="preserve">
+        <value>билет/а наближават крайния срок</value>
+    </data>
+    <data name="SystemsHealthTitle" xml:space="preserve">
+        <value>Процент на стабилност</value>
+    </data>
+    <data name="NoCriticalIncidents" xml:space="preserve">
+        <value>Няма критични проблеми</value>
+    </data>
+    <data name="MostAffectedIncidentText" xml:space="preserve">
+        <value>Най-засегнат: </value>
+    </data>
 </root>

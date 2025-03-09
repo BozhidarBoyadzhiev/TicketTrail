@@ -51,22 +51,4 @@ public class BreadcrumbService : IBreadcrumbService
 
         session.SetString(this.sessionKey.SessionKey!, JsonConvert.SerializeObject(breadcrumbs));
     }
-
-    public void ClearBreadcrumbs()
-    {
-        this.httpContextAccessor.HttpContext?.Session.Remove(this.sessionKey.SessionKey!);
-    }
-
-    public List<BreadcrumbModel> GetBreadcrumbs()
-    {
-        var session = this.httpContextAccessor.HttpContext?.Session;
-        if (session == null)
-        {
-            return new List<BreadcrumbModel>();
-        }
-
-        var breadcrumbsJson = session.GetString(this.sessionKey.SessionKey!) ?? "[]";
-        return JsonConvert.DeserializeObject<List<BreadcrumbModel>>(breadcrumbsJson)
-               ?? new List<BreadcrumbModel>();
-    }
 }

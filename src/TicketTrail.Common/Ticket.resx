@@ -46,7 +46,7 @@
         <value>В процес</value>
     </data>
     <data name="ClosedText" xml:space="preserve">
-        <value>Затворена</value>
+        <value>Затворен</value>
     </data>
     <data name="TicketPriorityFormText" xml:space="preserve">
         <value>Приоритет</value>
