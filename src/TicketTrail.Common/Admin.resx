@@ -28,7 +28,7 @@
         <value>Сигурни ли сте, че искате да изтриете този запис? Това действие не може да бъде отменено.</value>
     </data>
     <data name="UpdateOfProjectSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте проект</value>
+        <value>Успешно актулизирахте проект</value>
     </data>
     <data name="TitleConfirmationMessage" xml:space="preserve">
         <value>Сигурен ли си?</value>

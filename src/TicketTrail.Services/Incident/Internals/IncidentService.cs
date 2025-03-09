@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Incident.Contracts;
 using TicketTrail.Services.Notification.Contracts;
 
@@ -16,15 +18,18 @@ internal class IncidentService : IIncidentService
     private readonly EntityContext dbContext;
     private readonly IPaginationService<Data.Incident> paginationService;
     private readonly INotificationService notificationService;
+    private readonly UserManager<ApplicationUser> userManager;
 
     public IncidentService(
         EntityContext dbContext,
         IPaginationService<Data.Incident> paginationService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        UserManager<ApplicationUser> userManager)
     {
         this.dbContext = dbContext;
         this.paginationService = paginationService;
         this.notificationService = notificationService;
+        this.userManager = userManager;
     }
 
     public async Task<Data.Incident> CreateIncidentAsync(Data.Incident incident)
@@ -179,8 +184,10 @@ internal class IncidentService : IIncidentService
     public async Task<Data.Incident?> GetIncidentByIdAsync(long incidentId)
     {
         return await this.dbContext.Incidents
-            .Include(p => p.AssignedUsers)
-            .Include(p => p.Tickets)
+            .Include(i => i.Project)
+            .ThenInclude(p => p!.AssignedProjMaster)
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets)
             .ThenInclude(t => t.Comments)
             .FirstOrDefaultAsync(p => p.Id == incidentId);
     }
@@ -206,5 +213,29 @@ internal class IncidentService : IIncidentService
             .OrderByDescending(t => t.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
+    }
+
+    public async Task<List<Data.Incident>> GetFirstTenRecentIncidents(ApplicationUser user)
+    {
+        bool isProjManager = await this.userManager.IsInRoleAsync(user, DefaultRoles.ProjectManager);
+
+        if (isProjManager)
+        {
+            return await this.dbContext.Incidents
+                .Include(i => i.Project)
+                .ThenInclude(p => p!.AssignedProjMaster)
+                .Include(i => i.Tickets.Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText))
+                .Where(p => p.Project!.AssignedProjMaster.Any(u => u.Email == user.Email))
+                .OrderByDescending(i => i.CreatedOn)
+                .Take(10)
+                .ToListAsync();
+        }
+
+        return await this.dbContext.Incidents
+            .Include(i => i.Project)
+            .Include(i => i.Tickets.Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText))
+            .OrderByDescending(t => t.CreatedOn)
+            .Take(10)
+            .ToListAsync();
     }
 }

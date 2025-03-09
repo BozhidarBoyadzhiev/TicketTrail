@@ -28,7 +28,7 @@
         <value>Ролята не е разпозната</value>
     </data>
     <data name="UpdateUserHeaderText" xml:space="preserve">
-        <value>Обнови потребител</value>
+        <value>Актулизирай потребител</value>
     </data>
     <data name="EmailFormText" xml:space="preserve">
         <value>Имейл</value>
@@ -40,7 +40,7 @@
         <value>Този имейл се използва вече</value>
     </data>
     <data name="UpdateUserSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте потребителя</value>
+        <value>Успешно актулизирахте потребителя</value>
     </data>
     <data name="UpdatePasswordCheckboxText" xml:space="preserve">
         <value>Промени паролата</value>

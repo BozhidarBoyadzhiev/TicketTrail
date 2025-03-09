@@ -123,7 +123,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Обнови потребител.
+        ///   Looks up a localized string similar to Актулизирай потребител.
         /// </summary>
         public static string UpdateUserHeaderText {
             get {
@@ -132,7 +132,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте потребителя.
+        ///   Looks up a localized string similar to Успешно актулизирахте потребителя.
         /// </summary>
         public static string UpdateUserSuccessMessage {
             get {

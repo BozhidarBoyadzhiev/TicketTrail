@@ -97,13 +97,13 @@
         <value>Успешно създадохте проблем</value>
     </data>
     <data name="UpdateOfIncidentSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте проблема</value>
+        <value>Успешно актулизирахте проблема</value>
     </data>
     <data name="DeletionOfIncidentSuccessMessage" xml:space="preserve">
         <value>Успешно изтрихте проблема</value>
     </data>
     <data name="IncidentHeaderUpdateFormText" xml:space="preserve">
-        <value>Обнови проблем</value>
+        <value>Актулизирай проблем</value>
     </data>
     <data name="ResolutionPlaceholderText" xml:space="preserve">
         <value>Решение на проблема</value>
@@ -143,5 +143,14 @@
     </data>
     <data name="PendingResolutionMessage" xml:space="preserve">
         <value>Няма решение на проблема все още</value>
+    </data>
+    <data name="UpdateIncidentButtonText" xml:space="preserve">
+        <value>Актулизирай</value>
+    </data>
+    <data name="IncidentStatsTitleТext" xml:space="preserve">
+        <value>Статистика за проблема</value>
+    </data>
+    <data name="VisitProjectPage" xml:space="preserve">
+        <value>Към проекта</value>
     </data>
 </root>

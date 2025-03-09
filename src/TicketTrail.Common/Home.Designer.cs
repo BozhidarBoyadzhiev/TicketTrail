@@ -141,6 +141,60 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Последно обновен на.
+        /// </summary>
+        public static string IncidentLastUpdatedHeaderTable {
+            get {
+                return ResourceManager.GetString("IncidentLastUpdatedHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сериозност.
+        /// </summary>
+        public static string IncidentSeverityHeaderTable {
+            get {
+                return ResourceManager.GetString("IncidentSeverityHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Статус.
+        /// </summary>
+        public static string IncidentStatusHeaderTable {
+            get {
+                return ResourceManager.GetString("IncidentStatusHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string IncidentTitleHeaderTable {
+            get {
+                return ResourceManager.GetString("IncidentTitleHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Незавършени задачи.
+        /// </summary>
+        public static string IncidentUnComplatedTicketsHeaderTable {
+            get {
+                return ResourceManager.GetString("IncidentUnComplatedTicketsHeaderTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Скорошни проблеми.
+        /// </summary>
+        public static string RecentIncidentsTitle {
+            get {
+                return ResourceManager.GetString("RecentIncidentsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Скорошни задачи.
         /// </summary>
         public static string RecentTicketsTitle {
@@ -159,7 +213,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Последно обновен на.
+        ///   Looks up a localized string similar to Последно обновена на.
         /// </summary>
         public static string TicketLastUpdatedHeaderTable {
             get {

@@ -14,10 +14,12 @@ using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Incident.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
 
+[Authorize(Roles = "Admin,ProjectManager,QaTester")]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class IncidentController : Controller
 {
@@ -35,16 +37,12 @@ public class IncidentController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Authorize(Roles = "Admin,ProjectManager")]
     [Breadcrumb("Incidents")]
     [HttpGet("{projectName}/incidents")]
     public async Task<IActionResult> Incidents(string projectName, long projectId, [FromQuery] PaginationModel paginationParams)
     {
         var pagedProjects = await this.incidentService.GetPagedIncidentsAsync(projectId, paginationParams);
-
-        if (pagedProjects.Items == null || pagedProjects.Items.Count() == 0)
-        {
-            return this.NotFound();
-        }
 
         this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
@@ -57,8 +55,9 @@ public class IncidentController : Controller
 
     [Breadcrumb("ViewIncident")]
     [HttpGet("{projectName}/incidents/view")]
-    public async Task<IActionResult> Read(string projectName, long incidentId, [FromQuery] PaginationModel paginationParams)
+    public async Task<IActionResult> Read(string projectName, long incidentId)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
         if (incidentDb == null)
         {
@@ -75,6 +74,7 @@ public class IncidentController : Controller
 
         var incidentViewModel = new IncidentViewModel()
         {
+            Id = incidentId,
             Title = incidentDb.Title,
             Description = incidentDb.Description,
             Status = incidentDb.Status,
@@ -94,6 +94,7 @@ public class IncidentController : Controller
                 CreatedOn = t.CreatedOn,
             }).ToList(),
             ProjectName = projectName,
+            ProjectId = incidentDb.ProjectId,
         };
 
         incidentViewModel.AssignedUserEmails = (incidentDb.AssignedUsers?
@@ -101,7 +102,7 @@ public class IncidentController : Controller
             .ToList() ?? new List<string>()!)!;
         incidentViewModel.AvailableUsers = availableUsers;
 
-        return this.View(incidentViewModel);
+        return await this.CheckUserAccess(incidentViewModel, incidentDb, user!);
     }
 
     [Breadcrumb("CreateIncident")]
@@ -129,6 +130,7 @@ public class IncidentController : Controller
     [HttpGet("{projectName}/incidents/update")]
     public async Task<IActionResult> Update(string projectName, long projectId, long incidentId)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
         if (incidentDb == null)
         {
@@ -158,13 +160,14 @@ public class IncidentController : Controller
             Selected = incident.AssignedUserEmails.Contains(u.Email!),
         }).ToList();
 
-        return this.View(incident);
+        return await this.CheckUserAccess(incident, incidentDb, user!);
     }
 
     [HttpPost("{projectName}/incidents/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(string projectName, IncidentViewModel viewModel)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         if (!this.ModelState.IsValid)
         {
             return this.View(viewModel);
@@ -194,6 +197,11 @@ public class IncidentController : Controller
             {
                 incident.AssignedUsers.Add(assignedUser);
             }
+        }
+
+        if (viewModel.AssignedUserEmails == null)
+        {
+            incident.AssignedUsers.Add(user!);
         }
 
         await this.incidentService.CreateIncidentAsync(incident);
@@ -279,5 +287,38 @@ public class IncidentController : Controller
         await this.incidentService.DeleteIncidentAsync(incidentId);
 
         return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
+    }
+
+    private async Task<IActionResult> CheckUserAccess(IncidentViewModel incident, Incident incidentDb, ApplicationUser user)
+    {
+        bool isAdmin = await this.userManager.IsInRoleAsync(user!, DefaultRoles.Admin);
+        bool isAssignedToUser = incident.AssignedUserEmails!.Contains(user!.Email!);
+        bool isAssignedToQaTester = incidentDb.AssignedUsers.Contains(user);
+        bool isAssignedToProjManager = incidentDb.Project!.AssignedProjMaster.Contains(user);
+        bool isUser = await this.userManager.IsInRoleAsync(user, DefaultRoles.User);
+        bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
+        bool isProjManager = await this.userManager.IsInRoleAsync(user, DefaultRoles.ProjectManager);
+
+        if (isAdmin)
+        {
+            return this.View(incident);
+        }
+
+        if (isUser && isAssignedToUser)
+        {
+            return this.View(incident);
+        }
+
+        if (isQaTester && isAssignedToQaTester)
+        {
+            return this.View(incident);
+        }
+
+        if (isAssignedToUser || (isProjManager && isAssignedToProjManager))
+        {
+            return this.View(incident);
+        }
+
+        return this.NotFound();
     }
 }

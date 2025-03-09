@@ -20,7 +20,6 @@ using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Project.Contracts;
 using TicketTrail.Services.Ticket.Contracts;
-using Ticket = TicketTrail.Data.Ticket;
 
 namespace TicketTrail.Presentation.Controllers;
 
@@ -44,8 +43,8 @@ public class TicketsController : Controller
         this.userManager = userManager;
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("Tickets")]
-    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     [HttpGet("{projectName}/{incidentName}/tickets")]
     public async Task<IActionResult> Tickets(
         string projectName,
@@ -78,6 +77,7 @@ public class TicketsController : Controller
         return this.View(projectViewModel);
     }
 
+    [Authorize]
     [Breadcrumb("ViewTicket")]
     [HttpGet("{projectName}/{incidentName}/tickets/view")]
     public async Task<IActionResult> Read(string projectName, string incidentName, long ticketId)
@@ -123,6 +123,7 @@ public class TicketsController : Controller
             MarkedForReview = ticketDb.MarkForReview,
             ProjectName = projectName,
             IncidentName = incidentName,
+            IncidentId = ticketDb.IncidentId,
             Comments = allComments,
             AssignedUserEmails = (ticketDb.AssignedUsers?
                 .Select(u => u.Email)
@@ -139,19 +140,11 @@ public class TicketsController : Controller
             Page = "Read",
         };
 
-        bool isAssignedToUser = ticket.AssignedUserEmails.Contains(user!.Email!);
-        bool isAdmin = await this.userManager.IsInRoleAsync(user, DefaultRoles.Admin);
-
-        if (!isAssignedToUser && !isAdmin)
-        {
-            return this.NotFound();
-        }
-
-        return this.View(ticket);
+        return await this.CheckUserAccess(ticket, ticketDb, user!);
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("CreateTicket")]
-    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     [HttpGet("{projectName}/{incidentName}/tickets/create")]
     public async Task<IActionResult> Create(string projectName, string incidentName, long projectId, long incidentId)
     {
@@ -176,11 +169,13 @@ public class TicketsController : Controller
         return this.View(ticket);
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("UpdateTicket")]
     [Authorize(Policy = DefaultPolicies.AdminPolicy)]
     [HttpGet("{projectName}/{incidentName}/tickets/update")]
     public async Task<IActionResult> Update(string projectName, string incidentName, long ticketId)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
         if (ticketDb == null)
         {
@@ -219,11 +214,12 @@ public class TicketsController : Controller
             Selected = model.AssignedUserEmails.Contains(u.Email!),
         }).ToList();
 
-        return this.View(model);
+        return await this.CheckUserAccess(model, ticketDb, user!);
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpGet("uploads/{fileName}")]
-    public IActionResult GetUploadedFile(string fileName)
+    public async Task<IActionResult> GetUploadedFile(string fileName)
     {
         var filePath = Path.Combine("Uploads", fileName);
 
@@ -237,7 +233,7 @@ public class TicketsController : Controller
         return this.File(fileStream, contentType);
     }
 
-    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("{projectName}/{incidentName}/tickets/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TicketViewModel viewModel, string projectName, string incidentName, long projectId, long incidentId)
@@ -290,12 +286,12 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, incidentId, projectId });
     }
 
-    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("{projectName}/{incidentName}/tickets/update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, string incidentName, long ticketId)
     {
-        var email = this.User.FindFirstValue(ClaimTypes.Email);
+        var user = await this.userManager.GetUserAsync(this.User);
 
         var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
         if (ticket == null)
@@ -310,7 +306,7 @@ public class TicketsController : Controller
         ticket.Status = viewModel.Status!;
         ticket.Priority = viewModel.Priority!;
         ticket.DueTo = viewModel.DueTo ?? DateTime.MinValue;
-        ticket.UpdatedBy = email;
+        ticket.UpdatedBy = user!.Email;
         ticket.UpdatedOn = DateTime.Now;
 
         var selectedEmails = viewModel.AssignedUserEmails ?? new List<string>();
@@ -340,6 +336,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("{projectName}/{incidentName}/tickets/mark-for-review")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkForReview(string projectName, string incidentName, long ticketId)
@@ -357,7 +354,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
     }
 
-    [Authorize(Policy = DefaultPolicies.AdminPolicy)]
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("{projectName}/{incidentName}/tickets/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(string projectName, string incidentName, long ticketId)
@@ -379,6 +376,7 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
     }
 
+    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("{projectName}/{incidentName}/tickets/post-comment")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PostAComment(CommentViewModel viewModel, string projectName, string incidentName, long ticketId)
@@ -424,5 +422,38 @@ public class TicketsController : Controller
         }
 
         return contentType;
+    }
+
+    private async Task<IActionResult> CheckUserAccess(TicketViewModel ticket, Ticket ticketDb, ApplicationUser user)
+    {
+        bool isAdmin = await this.userManager.IsInRoleAsync(user!, DefaultRoles.Admin);
+        bool isAssignedToUser = ticket.AssignedUserEmails!.Contains(user!.Email!);
+        bool isAssignedToQaTester = ticketDb.Incident!.AssignedUsers.Contains(user);
+        bool isAssignedToProjManager = ticketDb.Project!.AssignedProjMaster.Contains(user);
+        bool isUser = await this.userManager.IsInRoleAsync(user, DefaultRoles.User);
+        bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
+        bool isProjManager = await this.userManager.IsInRoleAsync(user, DefaultRoles.ProjectManager);
+
+        if (isAdmin)
+        {
+            return this.View(ticket);
+        }
+
+        if (isUser && isAssignedToUser)
+        {
+            return this.View(ticket);
+        }
+
+        if (isQaTester && isAssignedToQaTester)
+        {
+            return this.View(ticket);
+        }
+
+        if (isProjManager && isAssignedToProjManager)
+        {
+            return this.View(ticket);
+        }
+
+        return this.NotFound();
     }
 }

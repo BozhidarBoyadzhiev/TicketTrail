@@ -1,11 +1,13 @@
 ﻿@model ProjectsViewModel
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @using TicketTrail.Presentation.Helpers
-@using TicketTrail.Services.Common.Models.Pagination
+@using TicketTrail.Services.Identity.Constants
 @{
     Layout = "_Layout";
     var badgeColors = TicketHelper.BadgeColors;
     var paginationModel = Model.Pagination;
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
 }
 
 <div class="container mt-4">
@@ -15,11 +17,23 @@
                 <h1 class="h2 mb-0 fw-light">
                     <i class="fas fa-project-diagram me-3"></i>@Model.Name
                 </h1>
-                <a onclick="window.history.back()" class="btn btn-outline-light rounded-pill">
-                    <i class="fas fa-arrow-left me-2"></i>@T.GoBackButton
-                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Update" asp-route-projectId="@Model.Id" class="btn btn-outline-light rounded-pill btn-sm px-3">
+                        <i class="fa-solid fa-location-arrow me-1"></i>@Project.UpdateProjectButtonText
+                    </a>
+                    @if (role == DefaultRoles.Admin)
+                    {
+                        <a asp-action="Projects" asp-controller="Projects" class="btn btn-outline-light rounded-pill btn-sm px-3">
+                            <i class="fa-solid fa-location-arrow me-1"></i>@Project.VisitAllProjects
+                        </a>
+                    }
+                    <a onclick="window.history.back()" class="btn btn-outline-light rounded-pill btn-sm px-3">
+                        <i class="fas fa-arrow-left me-1"></i>@T.GoBackButton
+                    </a>
+                </div>
             </div>
         </div>
+
 
         <div class="card-body p-4">
             <div class="row g-4">
@@ -119,9 +133,16 @@
             </div>
 
             <div class="mt-5">
-                <h3 class="h4 text-primary mb-4">
-                    <i class="fa-solid fa-circle-exclamation me-2"></i>@Project.IncidentsListTitleText
-                </h3>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="h4 text-primary mb-0">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>@Project.IncidentsListTitleText
+                    </h3>
+                    <a class="btn btn-primary"
+                       asp-route-projectName="@Model.Name" asp-route-projectId="@Model.ProjectId"
+                       asp-action="Create" asp-controller="Incident">
+                        <i class="fas fa-plus-circle me-2"></i>@Project.IncidentCreateButtonText
+                    </a>
+                </div>
 
                 @if (Model.IncidentCount > 0)
                 {

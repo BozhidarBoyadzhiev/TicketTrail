@@ -64,7 +64,7 @@
         <value>Описанието на проекта е задължително поле</value>
     </data>
     <data name="ProjectHeaderUpdateFormText" xml:space="preserve">
-        <value>Обнови проект</value>
+        <value>Актулизирай проект</value>
     </data>
     <data name="CreatedByHeaderTableText" xml:space="preserve">
         <value>Създаден от</value>
@@ -128,5 +128,14 @@
     </data>
     <data name="IncidentsHeaderTableText" xml:space="preserve">
         <value>Брой на проблемите</value>
+    </data>
+    <data name="IncidentCreateButtonText" xml:space="preserve">
+        <value>Създай проблем</value>
+    </data>
+    <data name="UpdateProjectButtonText" xml:space="preserve">
+        <value>Актулизирай</value>
+    </data>
+    <data name="VisitAllProjects" xml:space="preserve">
+        <value>Към всички проекти</value>
     </data>
 </root>

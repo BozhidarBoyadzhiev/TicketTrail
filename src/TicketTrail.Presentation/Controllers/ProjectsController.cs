@@ -23,7 +23,7 @@ using Project = TicketTrail.Data.Project;
 
 namespace TicketTrail.Presentation.Controllers;
 
-[Authorize(Policy = DefaultPolicies.AdminPolicy)]
+[Authorize(Roles = "Admin,ProjectManager")]
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class ProjectsController : Controller
 {
@@ -41,6 +41,7 @@ public class ProjectsController : Controller
         this.auditLogService = auditLogService;
     }
 
+    [Authorize(Roles = "Admin")]
     [Breadcrumb("Projects")]
     [HttpGet("/projects")]
     public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
@@ -63,6 +64,7 @@ public class ProjectsController : Controller
     [HttpGet("/projects/view")]
     public async Task<IActionResult> Read(long projectId, [FromQuery] PaginationModel paginationParams)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
         if (projectDb == null)
         {
@@ -100,7 +102,7 @@ public class ProjectsController : Controller
             .ToList() ?? new List<string>()!)!;
         projectViewModel.AvailableUsers = availableUsers;
 
-        return this.View(projectViewModel);
+        return await this.CheckUserAccess(projectViewModel, projectDb, user!);
     }
 
     [Breadcrumb("CreateProject")]
@@ -126,6 +128,7 @@ public class ProjectsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProjectsViewModel viewModel)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         if (!this.ModelState.IsValid)
         {
             return this.View(viewModel);
@@ -153,6 +156,11 @@ public class ProjectsController : Controller
             }
         }
 
+        if (viewModel.AssignedUserEmails == null)
+        {
+            project.AssignedProjMaster.Add(user!);
+        }
+
         await this.projectService.CreateProjectAsync(project);
 
         await this.auditLogService.RecordCreateAuditLogAsync<Project>(this, project);
@@ -167,13 +175,14 @@ public class ProjectsController : Controller
     [HttpGet("/projects/update")]
     public async Task<IActionResult> Update(int projectId)
     {
+        var user = await this.userManager.GetUserAsync(this.User);
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
         if (projectDb == null)
         {
             return this.NotFound();
         }
 
-        var projectManagers = await this.userManager.GetUsersInRoleAsync("ProjectManager");
+        var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
 
         var project = new ProjectsViewModel()
         {
@@ -192,7 +201,7 @@ public class ProjectsController : Controller
             })
             .ToList();
 
-        return this.View(project);
+        return await this.CheckUserAccess(project, projectDb, user!);
     }
 
     [HttpPost("/projects/update")]
@@ -254,5 +263,24 @@ public class ProjectsController : Controller
         await this.projectService.DeleteProjectAsync(projectId);
 
         return this.RedirectToAction(nameof(this.Projects));
+    }
+
+    private async Task<IActionResult> CheckUserAccess(ProjectsViewModel project, Project projectDb, ApplicationUser user)
+    {
+        bool isAdmin = await this.userManager.IsInRoleAsync(user!, DefaultRoles.Admin);
+        bool isAssignedToProjManager = projectDb.AssignedProjMaster.Contains(user);
+        bool isProjManager = await this.userManager.IsInRoleAsync(user, DefaultRoles.ProjectManager);
+
+        if (isAdmin)
+        {
+            return this.View(project);
+        }
+
+        if (isProjManager && isAssignedToProjManager)
+        {
+            return this.View(project);
+        }
+
+        return this.NotFound();
     }
 }

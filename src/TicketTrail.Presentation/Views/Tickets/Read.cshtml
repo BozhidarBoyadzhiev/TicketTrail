@@ -15,21 +15,28 @@
             <div>
                 <h1 class="display-6 fw-bold" id="ticket-title" contenteditable="false">@Model.Title</h1>
                 <div class="d-flex align-items-center gap-3 mt-2">
-                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
-                          class="badge fs-6 bg-@(badgeColors.ContainsKey(@Model.Status!) ? badgeColors[@Model.Status!] : "secondary") ticket-status-badge">
-                        @Model.Status
-                    </span>
+            <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
+                  class="badge fs-6 bg-@(badgeColors.ContainsKey(@Model.Status!) ? badgeColors[@Model.Status!] : "secondary") ticket-status-badge">
+                @Model.Status
+            </span>
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
                           class="badge fs-6 bg-@(badgeColors.ContainsKey(@Model.Priority!) ? badgeColors[@Model.Priority!] : "secondary") ticket-priority-badge">
-                        @Model.Priority
-                    </span>
+                @Model.Priority
+            </span>
                     <span class="badge fs-6 bg-light text-dark">#@Model.Id</span>
                 </div>
             </div>
-            <a onclick="window.history.back()"
-               class="btn btn-light rounded-pill px-4">
-                <i class="fas fa-arrow-left me-2"></i> @T.GoBackButton
-            </a>
+            <div class="d-flex gap-2">
+                @if (role != DefaultRoles.User)
+                {
+                    <a asp-action="Read" asp-controller="Incident" asp-route-incidentId="@Model.IncidentId" asp-route-projectName="@Model.ProjectName" class="btn btn-light rounded-pill btn-sm px-3">
+                        <i class="fa-solid fa-location-arrow me-1"></i> @Ticket.VisitIncidentPage
+                    </a>
+                }
+                <a onclick="window.history.back()" class="btn btn-light rounded-pill btn-sm px-3">
+                    <i class="fas fa-arrow-left me-1"></i> @T.GoBackButton
+                </a>
+            </div>
         </div>
     </div>
     
@@ -188,7 +195,7 @@
                         <i class="fas fa-bolt me-2"></i>@Ticket.QuickActionsEditTicketButtonText
                     </h3>
                     <div class="d-grid gap-2">
-                        @if (role == @DefaultRoles.Admin)
+                        @if (role != @DefaultRoles.User)
                         {
                             <button type="button" id="toggleEditMode" class="btn btn-outline-primary">
                                 <i class="fas fa-edit me-2"></i>@Ticket.TicketsQuickActionsTitleText

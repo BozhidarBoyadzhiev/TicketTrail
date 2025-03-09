@@ -5,11 +5,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Notification.Contracts;
 using TicketTrail.Services.Ticket.Contracts;
 
@@ -18,30 +20,29 @@ namespace TicketTrail.Services.TIcket.Internals;
 internal class TicketService : ITicketService
 {
     private readonly EntityContext dbContext;
-    private readonly IWebHostEnvironment environment;
-    private readonly IConfiguration configuration;
     private readonly long maxFileSize;
     private readonly string[] allowedExtensions;
     private readonly string uploadDirectory;
     private readonly IPaginationService<Data.Ticket> paginationService;
     private readonly INotificationService notificationService;
+    private readonly UserManager<ApplicationUser> userManager;
 
     public TicketService(
         EntityContext dbContext,
         IWebHostEnvironment environment,
         IConfiguration configuration,
         IPaginationService<Data.Ticket> paginationService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        UserManager<ApplicationUser> userManager)
     {
         this.dbContext = dbContext;
-        this.environment = environment;
-        this.configuration = configuration;
         this.maxFileSize = configuration.GetValue<long>("FileUpload:MaxFileSizeMB") * 1024 * 1024;
         this.allowedExtensions = configuration.GetSection("FileUpload:AllowedExtensions").Get<string[]>()!;
         this.uploadDirectory = Path.Combine(environment.ContentRootPath, "Uploads");
         Directory.CreateDirectory(this.uploadDirectory);
         this.paginationService = paginationService;
         this.notificationService = notificationService;
+        this.userManager = userManager;
     }
 
     public async Task<Data.Ticket> CreateTicketAsync(Data.Ticket ticket, List<IFormFile>? attachments)
@@ -105,7 +106,12 @@ internal class TicketService : ITicketService
         existingTicket.Description = ticket.Description;
         existingTicket.Status = ticket.Status!;
         existingTicket.Priority = ticket.Priority!;
-        existingTicket.DueTo = ticket.DueTo;
+
+        if (existingTicket.DueTo != ticket.DueTo)
+        {
+            existingTicket.DueTo = ticket.DueTo;
+        }
+
         existingTicket.UpdatedBy = ticket.UpdatedBy;
         existingTicket.UpdatedOn = ticket.UpdatedOn;
         existingTicket.AssignedUsers = ticket.AssignedUsers;
@@ -244,6 +250,10 @@ internal class TicketService : ITicketService
     public async Task<Data.Ticket?> GetTicketByIdAsync(long ticketId)
     {
         return await this.dbContext.Tickets
+            .Include(t => t.Project)
+            .ThenInclude(p => p!.AssignedProjMaster)
+            .Include(t => t.Incident)
+            .ThenInclude(i => i!.AssignedUsers)
             .Include(t => t.Comments)
             .Include(t => t.AssignedUsers)
             .Include(t => t.Attachments)
@@ -290,6 +300,20 @@ internal class TicketService : ITicketService
 
     public async Task<List<Data.Ticket>> GetFirstTenRecentTickets(ApplicationUser user)
     {
+        bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
+
+        if (isQaTester)
+        {
+            return await this.dbContext.Tickets
+                .Include(t => t.Project)
+                .Include(t => t.Incident)
+                .Include(t => t.AssignedUsers)
+                .Where(t => t.Incident!.AssignedUsers.Any(u => u.Email == user.Email) && t.MarkForReview == false)
+                .OrderByDescending(t => t.CreatedOn)
+                .Take(10)
+                .ToListAsync();
+        }
+
         return await this.dbContext.Tickets
             .Include(t => t.Project)
             .Include(t => t.Incident)

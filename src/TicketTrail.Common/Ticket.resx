@@ -109,7 +109,7 @@
         <value>Успешно изтрихте задача</value>
     </data>
     <data name="TicketHeaderUpdateFormText" xml:space="preserve">
-        <value>Обнови задачата за проблем</value>
+        <value>Актулизирай задачата за проблем</value>
     </data>
     <data name="CreatedTicketText" xml:space="preserve">
         <value>Създадена задача: {0}</value>
@@ -196,7 +196,7 @@
         <value>Прикачи нов файл</value>
     </data>
     <data name="ExistingAttachmentsText" xml:space="preserve">
-        <value>Съществуващи файлове</value>
+        <value>Файлове</value>
     </data>
     <data name="DownloadAttachmentText" xml:space="preserve">
         <value>Изтегли</value>
@@ -208,7 +208,7 @@
         <value>Отмени изтриването</value>
     </data>
     <data name="UpdateOfTicketSuccessMessage" xml:space="preserve">
-        <value>Успешно обновихте задачата</value>
+        <value>Успешно актулизирахте задачата</value>
     </data>
     <data name="UpdateFilesButtonText" xml:space="preserve">
         <value>За редакция на файловете натиснете линка</value>
@@ -227,5 +227,8 @@
     </data>
     <data name="ButtonConfirmationMessage" xml:space="preserve">
         <value>Да, маркирай я!</value>
+    </data>
+    <data name="VisitIncidentPage" xml:space="preserve">
+        <value>Към инцидента</value>
     </data>
 </root>

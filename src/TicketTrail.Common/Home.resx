@@ -55,12 +55,30 @@
         <value>Статус</value>
     </data>
     <data name="TicketLastUpdatedHeaderTable" xml:space="preserve">
-        <value>Последно обновен на</value>
+        <value>Последно обновена на</value>
     </data>
     <data name="TicketDueToHeaderTable" xml:space="preserve">
         <value>Краен срок</value>
     </data>
     <data name="RecentTicketsTitle" xml:space="preserve">
         <value>Скорошни задачи</value>
+    </data>
+    <data name="RecentIncidentsTitle" xml:space="preserve">
+        <value>Скорошни проблеми</value>
+    </data>
+    <data name="IncidentTitleHeaderTable" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="IncidentSeverityHeaderTable" xml:space="preserve">
+        <value>Сериозност</value>
+    </data>
+    <data name="IncidentStatusHeaderTable" xml:space="preserve">
+        <value>Статус</value>
+    </data>
+    <data name="IncidentLastUpdatedHeaderTable" xml:space="preserve">
+        <value>Последно обновен на</value>
+    </data>
+    <data name="IncidentUnComplatedTicketsHeaderTable" xml:space="preserve">
+        <value>Незавършени задачи</value>
     </data>
 </root>

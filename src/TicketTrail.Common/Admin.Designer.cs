@@ -114,7 +114,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте проект.
+        ///   Looks up a localized string similar to Успешно актулизирахте проект.
         /// </summary>
         public static string UpdateOfProjectSuccessMessage {
             get {

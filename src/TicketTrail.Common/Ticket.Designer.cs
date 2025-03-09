@@ -240,7 +240,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Съществуващи файлове.
+        ///   Looks up a localized string similar to Файлове.
         /// </summary>
         public static string ExistingAttachmentsText {
             get {
@@ -528,7 +528,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Обнови задачата за проблем.
+        ///   Looks up a localized string similar to Актулизирай задачата за проблем.
         /// </summary>
         public static string TicketHeaderUpdateFormText {
             get {
@@ -681,11 +681,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте задачата.
+        ///   Looks up a localized string similar to Успешно актулизирахте задачата.
         /// </summary>
         public static string UpdateOfTicketSuccessMessage {
             get {
                 return ResourceManager.GetString("UpdateOfTicketSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Към инцидента.
+        /// </summary>
+        public static string VisitIncidentPage {
+            get {
+                return ResourceManager.GetString("VisitIncidentPage", resourceCulture);
             }
         }
     }

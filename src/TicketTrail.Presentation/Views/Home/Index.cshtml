@@ -1,5 +1,10 @@
-﻿@model HomeViewModel
-
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Services.Identity.Constants
+@model HomeViewModel
+@{
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
+}
 <div class="row">
     <partial name="_Cards"/>
 </div>
@@ -7,9 +12,18 @@
     <div class="col-lg-5 grid-margin stretch-card">
         <partial name="_Calendar" model="Model.ImportantDateModel"/>
     </div>
-    <div class="col-md-7 grid-margin stretch-card">
-        <partial name="_RecentTickets" model="Model.RecentTickets"/>
-    </div>
+    @if (role == DefaultRoles.QaTester || role == DefaultRoles.User)
+    {
+        <div class="col-md-7 grid-margin stretch-card">
+            <partial name="_RecentTickets" model="Model.RecentTickets"/>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-7 grid-margin stretch-card">
+            <partial name="_RecentIncidents" model="Model.RecentIncidents"/>
+        </div>
+    }
 </div>
 
 <script src="~/js/calendar.js" defer></script>

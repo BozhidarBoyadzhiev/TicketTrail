@@ -177,7 +177,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Обнови проблем.
+        ///   Looks up a localized string similar to Актулизирай проблем.
         /// </summary>
         public static string IncidentHeaderUpdateFormText {
             get {
@@ -200,6 +200,15 @@ namespace TicketTrail.Common {
         public static string IncidentSeverityFormText {
             get {
                 return ResourceManager.GetString("IncidentSeverityFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Статистика за проблема.
+        /// </summary>
+        public static string IncidentStatsTitleТext {
+            get {
+                return ResourceManager.GetString("IncidentStatsTitleТext", resourceCulture);
             }
         }
         
@@ -429,11 +438,29 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Успешно обновихте проблема.
+        ///   Looks up a localized string similar to Актулизирай.
+        /// </summary>
+        public static string UpdateIncidentButtonText {
+            get {
+                return ResourceManager.GetString("UpdateIncidentButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Успешно актулизирахте проблема.
         /// </summary>
         public static string UpdateOfIncidentSuccessMessage {
             get {
                 return ResourceManager.GetString("UpdateOfIncidentSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Към проекта.
+        /// </summary>
+        public static string VisitProjectPage {
+            get {
+                return ResourceManager.GetString("VisitProjectPage", resourceCulture);
             }
         }
     }

@@ -9,6 +9,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.Home.Contracts;
+using TicketTrail.Services.Incident.Contracts;
 using TicketTrail.Services.Ticket.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -18,12 +19,14 @@ public class HomeController : Controller
 {
     private readonly ICalendarService calendarService;
     private readonly ITicketService ticketService;
+    private readonly IIncidentService incidentService;
     private readonly UserManager<ApplicationUser> userManager;
-    public HomeController(ICalendarService calendarService, ITicketService ticketService, UserManager<ApplicationUser> userManager)
+    public HomeController(ICalendarService calendarService, ITicketService ticketService, UserManager<ApplicationUser> userManager, IIncidentService incidentService)
     {
         this.calendarService = calendarService;
         this.ticketService = ticketService;
         this.userManager = userManager;
+        this.incidentService = incidentService;
     }
 
     [Breadcrumb("Home")]
@@ -33,6 +36,7 @@ public class HomeController : Controller
         var user = await this.userManager.GetUserAsync(this.User);
 
         var tickets = await this.ticketService.GetFirstTenRecentTickets(user!);
+        var incidents = await this.incidentService.GetFirstTenRecentIncidents(user!);
         var importantDates = await this.calendarService.GetImportantDatesAsync(user!);
 
         var recentTickets = tickets.Select(ticket => new TicketViewModel
@@ -47,9 +51,21 @@ public class HomeController : Controller
             IncidentName = ticket.Incident!.Title,
         }).ToList();
 
+        var recentIncidents = incidents.Select(incident => new IncidentViewModel
+        {
+            Id = incident.Id,
+            Title = incident.Title,
+            Severity = incident.Severity,
+            Status = incident.Status,
+            UpdatedOn = incident.UpdatedOn,
+            TicketCount = incident.Tickets.Count,
+            ProjectName = incident.Project!.Name,
+        }).ToList();
+
         var model = new HomeViewModel
         {
             RecentTickets = recentTickets,
+            RecentIncidents = recentIncidents,
             ImportantDateModel = importantDates,
         };
 

@@ -10,7 +10,7 @@ public class TicketViewModel
 {
     public long Id { get; set; }
     public long ProjectId { get; set; }
-    public long IncidentId { get; set; }
+    public long? IncidentId { get; set; }
 
     [Required(
         ErrorMessageResourceType = typeof(Common.Ticket),
