@@ -214,7 +214,7 @@
                 if (item.dueTicketCount > 0) {
                     const dueTicketEl = document.createElement('div');
                     dueTicketEl.className = 'event-item due-ticket-count';
-                    dueTicketEl.innerHTML = `<span class="event-dot due-ticket-dot"></span> ${item.dueTicketCount} Краен срок${item.dueTicketCount > 1 ? 'а' : ''}`;
+                    dueTicketEl.innerHTML = `<span class="event-dot due-ticket-dot"></span> ${item.dueTicketCount} Краен срок ${item.dueTicketCount > 1 ? 'а' : ''}`;
                     dueTicketEl.dataset.date = dateKey;
                     dueTicketEl.addEventListener('click', showEventDetails);
                     dayContent.appendChild(dueTicketEl);
@@ -361,7 +361,7 @@
                         <i class="mdi mdi-timer-outline me-2"></i><a href="${encodeURI(ticket.projectName)}/${encodeURI(ticket.incidentName)}/tickets/view?ticketId=${ticket.id}">${ticket.title}</a>
                         <span class="badge badge-${getPriorityBadge(ticket.priority)}">${ticket.priority}</span>
                         <span class="badge badge-${getStatusBadge(ticket.status)}">${ticket.status}</span>
-                        <span class="badge badge-outline-danger">Краен срок</span>
+                        <span class="badge badge-outline-danger">Краен срок ${new Date(ticket.dueTo).toLocaleString('bg-BG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                     </li>
                 `;
             });
@@ -369,17 +369,26 @@
         }
 
         document.getElementById('eventDetails').innerHTML = modalContent;
-
-        // Initialize Bootstrap tooltips after content is loaded
+        
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
+        const modalDialog = document.querySelector('#eventModal .modal-dialog');
+        if (modalDialog) {
+            // Remove any existing size classes first (if needed)
+            modalDialog.classList.remove('modal-lg', 'modal-xl');
+
+            // Add a custom width that's just a bit larger than default
+            modalDialog.style.maxWidth = '600px'; // Adjust this value as needed
+            modalDialog.style.width = '95%'; // Keep it responsive
+        }
+
+
         const modal = new bootstrap.Modal(document.getElementById('eventModal'));
         modal.show();
     }
 
-    // Extracted closeModal function to avoid code duplication
     function closeModal() {
         const modal = document.getElementById('eventModal');
         modal.style.display = 'none';

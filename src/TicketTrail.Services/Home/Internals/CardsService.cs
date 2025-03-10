@@ -5,17 +5,21 @@ using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Home.Contracts;
 using TicketTrail.Services.Home.Models;
+using TicketTrail.Services.Notification.Contracts;
+using TicketTrail.Services.Notification.Internals;
 
 namespace TicketTrail.Services.Home.Internals;
 
 public class CardsService : ICardsService
 {
     private const int SlaTimeframeHours = 24;
-    private readonly EntityContext context;
+    private readonly EntityContext dbContext;
+    private readonly INotificationService notificationService;
 
-    public CardsService(EntityContext context)
+    public CardsService(EntityContext dbContext, INotificationService notificationService)
     {
-        this.context = context;
+        this.dbContext = dbContext;
+        this.notificationService = notificationService;
     }
 
     public async Task<CardsModel> GetCardsAsync()
@@ -30,30 +34,18 @@ public class CardsService : ICardsService
 
     private async Task<CardDataModel> GetCriticalIncidentsCardAsync()
     {
-        var currentCriticalIncidents = await this.context.Incidents
+        var currentCriticalIncidents = await this.dbContext.Incidents
             .Where(i => i.Severity == TicketTrail.Common.Incident.CriticalText && i.ResolvedOn == null)
             .CountAsync();
 
-        var oneWeekAgo = DateTime.Now.AddDays(-7);
-        var previousCriticalIncidents = await this.context.Incidents
-            .Where(i => i.Severity == TicketTrail.Common.Incident.CriticalText &&
-                  (i.ResolvedOn == null || i.ResolvedOn > oneWeekAgo) &&
-                  i.CreatedOn <= oneWeekAgo)
-            .CountAsync();
-
-        if (previousCriticalIncidents > 0)
-        {
-            var change = ((float)currentCriticalIncidents - previousCriticalIncidents) / previousCriticalIncidents * 100;
-        }
-
         var thisMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-        var totalResolvedCritical = await this.context.Incidents
+        var totalResolvedCritical = await this.dbContext.Incidents
             .Where(i => i.Severity == TicketTrail.Common.Incident.CriticalText &&
                    i.ResolvedOn != null &&
                    i.CreatedOn >= thisMonth)
             .CountAsync();
 
-        var resolvedWithinSla = await this.context.Incidents
+        var resolvedWithinSla = await this.dbContext.Incidents
             .Where(i => i.Severity == TicketTrail.Common.Incident.CriticalText &&
                         i.ResolvedOn != null &&
                         i.CreatedOn.HasValue &&
@@ -78,7 +70,7 @@ public class CardsService : ICardsService
         var now = DateTime.Now;
         var oneMonthAgo = now.AddMonths(-1);
 
-        var resolvedTickets = await this.context.Tickets
+        var resolvedTickets = await this.dbContext.Tickets
             .Where(t => t.Status == TicketTrail.Common.Ticket.ClosedText)
             .Where(t => t.CreatedOn >= oneMonthAgo)
             .ToListAsync();
@@ -90,10 +82,35 @@ public class CardsService : ICardsService
             ? (int)Math.Round((double)resolvedWithinSla / totalResolved * 100)
             : 100;
 
-        var approachingBreach = await this.context.Tickets
+        var approachingBreaches = await this.dbContext.Tickets
             .Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText)
-            .Where(t => t.DueTo <= now.AddHours(1) && t.DueTo > now)
-            .CountAsync();
+            .Where(t => t.DueTo <= now.AddHours(1) && t.DueTo > now).Include(ticket => ticket.AssignedUsers)
+            .ToListAsync();
+
+        if (approachingBreaches.Count > 0)
+        {
+            foreach (var approachingBreach in approachingBreaches)
+            {
+                if (approachingBreach.NotifiedAboutDeadline)
+                {
+                    break;
+                }
+
+                foreach (var assignedUser in approachingBreach.AssignedUsers)
+                {
+                    await this.notificationService.CreateNotificationAsync(
+                        NotificationType.TicketDeadlineApproaching,
+                        assignedUser.Id,
+                        "sysalert@tickettrail.com",
+                        projectId: approachingBreach.ProjectId,
+                        incidentId: approachingBreach.IncidentId,
+                        ticketId: approachingBreach.Id);
+                }
+
+                approachingBreach.NotifiedAboutDeadline = true;
+                await this.dbContext.SaveChangesAsync();
+            }
+        }
 
         string colorClass = compliancePercentage > 90
             ? "bg-gradient-success"
@@ -104,22 +121,22 @@ public class CardsService : ICardsService
         return new CardDataModel
         {
             Value = compliancePercentage,
-            SubValue = approachingBreach.ToString(),
+            SubValue = approachingBreaches.Count.ToString(),
             ColorClass = colorClass,
         };
     }
 
     private async Task<CardDataModel> GetSystemHealthCardAsync()
     {
-        var totalActiveIncidents = await this.context.Incidents
+        var totalActiveIncidents = await this.dbContext.Incidents
             .Where(i => i.ResolvedOn == null)
             .CountAsync();
 
-        var criticalIncidents = await this.context.Incidents
+        var criticalIncidents = await this.dbContext.Incidents
             .Where(i => i.Severity == TicketTrail.Common.Incident.CriticalText && i.ResolvedOn == null)
             .CountAsync();
 
-        var highPriorityTickets = await this.context.Tickets
+        var highPriorityTickets = await this.dbContext.Tickets
             .Where(t => t.Priority == TicketTrail.Common.Ticket.HighText && t.Status != TicketTrail.Common.Ticket.ClosedText)
             .CountAsync();
 
@@ -130,7 +147,7 @@ public class CardsService : ICardsService
             incidentScore = 40 * (1 - (Math.Min(criticalRatio, 0.5) / 0.5));
         }
 
-        var tickets = await this.context.Tickets
+        var tickets = await this.dbContext.Tickets
             .Where(t => t.Status == TicketTrail.Common.Ticket.ClosedText)
             .Where(t => t.CreatedOn >= DateTime.Now.AddDays(-30))
             .ToListAsync();
@@ -143,11 +160,11 @@ public class CardsService : ICardsService
             ? 30 * ((double)resolvedWithinSla / totalResolved)
             : 30;
 
-        var totalOpenTickets = await this.context.Tickets
+        var totalOpenTickets = await this.dbContext.Tickets
             .Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText)
             .CountAsync();
 
-        var unassignedTickets = await this.context.Tickets
+        var unassignedTickets = await this.dbContext.Tickets
             .Where(t => t.Status != TicketTrail.Common.Ticket.ClosedText)
             .Where(t => !t.AssignedUsers.Any())
             .CountAsync();
@@ -161,7 +178,7 @@ public class CardsService : ICardsService
 
         int healthScore = (int)Math.Round(incidentScore + slaScore + assignmentScore);
 
-        var projectWithMostCritical = await this.context.Projects
+        var projectWithMostCritical = await this.dbContext.Projects
             .Select(p => new
             {
                 ProjectName = p.Name,

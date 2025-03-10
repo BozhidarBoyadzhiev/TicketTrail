@@ -17,6 +17,7 @@ public class Ticket : AuditableEntity
     public long ProjectId { get; set; }
     public bool MarkForReview { get; set; }
     public string? MarkedForReviewBy { get; set; }
+    public bool NotifiedAboutDeadline { get; set; }
     public Project? Project { get; set; }
     public long? IncidentId { get; set; }
     public Incident? Incident { get; set; }

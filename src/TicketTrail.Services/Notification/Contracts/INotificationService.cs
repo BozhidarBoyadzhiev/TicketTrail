@@ -12,6 +12,5 @@ public interface INotificationService
     Task<int> GetUnreadCountAsync(Guid userId);
     Task MarkAsReadAsync(long notificationId);
     Task MarkAllAsReadAsync(Guid userId);
-
     Task DeleteNotificationsForEntityAsync(NotificationType type, long entityId);
 }

@@ -538,6 +538,9 @@ namespace TicketTrail.Data.Migration
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("NotifiedAboutDeadline")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(50)

@@ -31,7 +31,7 @@
         <value>Актуализация на приоритета</value>
     </data>
     <data name="TicketDeadlineApproachingTitle" xml:space="preserve">
-        <value>Крайния срок наближава</value>
+        <value>Крайният срок наближава</value>
     </data>
     <data name="TicketCompletedTitle" xml:space="preserve">
         <value>Задачата е завършена</value>

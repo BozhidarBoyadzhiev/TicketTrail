@@ -50,10 +50,10 @@
                 <div class="col-md-6 mb-3">
                     <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
                     <input asp-for="DueTo"
-                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
                            type="date"
                            class="form-control form-input"
-                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                     <span asp-validation-for="DueTo" class="form-error"></span>
                 </div>
 

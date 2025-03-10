@@ -267,7 +267,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Крайния срок наближава.
+        ///   Looks up a localized string similar to Крайният срок наближава.
         /// </summary>
         public static string TicketDeadlineApproachingTitle {
             get {
