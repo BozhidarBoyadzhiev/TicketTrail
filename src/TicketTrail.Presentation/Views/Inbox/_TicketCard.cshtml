@@ -1,0 +1,40 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model TicketViewModel
+@{
+    var badgeColors = TicketHelper.BadgeColors;
+}
+
+<div class="card h-100 shadow-sm border-0">
+    <div class="card-body p-4">
+        <h5 class="card-title mb-3 text-truncate">@Model.Title</h5>
+        <div class="d-flex align-items-center mb-2">
+            <span class="badge bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
+                @Model.Status
+            </span>
+            <span class="badge bg-@(badgeColors.ContainsKey(Model.Priority!) ? badgeColors[Model.Priority!] : "secondary")">
+                @Model.Priority
+            </span>
+            @if (Model.MarkedForReview)
+            {
+                <span class="badge bg-warning ms-2" data-bs-toggle="tooltip" title="Marked for Review">
+                    <i class="fas fa-flag"></i>
+                </span>
+            }
+        </div>
+        <p class="small text-muted mb-0">
+            <i class="fas fa-clock me-1"></i>
+            @(Model.UpdatedOn?.ToString(T.DateFormat) ?? Model.CreatedOn?.ToString(T.DateFormat))
+        </p>
+    </div>
+    <div class="card-footer bg-transparent border-0 p-3">
+        <a asp-action="Read"
+           asp-controller="Tickets"
+           asp-route-projectName="@Model.ProjectName"
+           asp-route-incidentName="@Model.IncidentName"
+           asp-route-ticketId="@Model.Id"
+           class="btn btn-sm btn-primary w-100">
+            <i class="mdi mdi-eye me-1"></i>View Details
+        </a>
+    </div>
+</div>

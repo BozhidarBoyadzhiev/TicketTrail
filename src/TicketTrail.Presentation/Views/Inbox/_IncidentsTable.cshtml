@@ -1,0 +1,64 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model List<IncidentViewModel>
+@{
+    var badgeColors = TicketHelper.BadgeColors;
+}
+
+<table class="table mb-0 text-center">
+    <thead>
+        <tr>
+            <th>@Inbox.IncidentColumnHeaderText</th>
+            <th>@Inbox.StatusColumnHeaderText</th>
+            <th>@Inbox.SeverityColumnHeaderText</th>
+            <th>@Inbox.CreatedOnColumnHeaderText</th>
+            <th>@Inbox.LastUpdatedColumnHeaderText</th>
+            <th>@Project.ActionsHeaderTableText</th>
+        </tr>
+    </thead>
+    <tbody class="text-center">
+        @foreach (var incident in Model)
+        {
+            <tr>
+                <td>@incident.Title</td>
+                <td>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText" 
+                          class="badge bg-@(badgeColors.ContainsKey(incident.Status!) ? badgeColors[incident.Status!] : "secondary")">
+                        @incident.Status
+                    </span>
+                </td>
+                <td>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText" 
+                          class="badge bg-@(badgeColors.ContainsKey(incident.Severity!) ? badgeColors[incident.Severity!] : "secondary")">
+                        @incident.Severity
+                    </span>
+                </td>
+                <td>
+                    <i class="fas fa-clock me-1"></i>@incident.CreatedOn?.ToString(T.DateFormat)
+                </td>
+                <td>
+                    @if (incident.UpdatedOn != null)
+                    {
+                        <i class="fas fa-clock me-1"></i>@incident.UpdatedOn?.ToString(T.DateFormat)
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Read" 
+                       asp-controller="Incident"
+                       asp-route-projectName="@incident.ProjectName"
+                       asp-route-incidentId="@incident.Id"
+                       class="btn btn-sm btn-edit" 
+                       data-bs-toggle="tooltip" 
+                       data-bs-placement="top" 
+                       title="@T.ReadButtonText">
+                        <i class="mdi mdi-eye"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

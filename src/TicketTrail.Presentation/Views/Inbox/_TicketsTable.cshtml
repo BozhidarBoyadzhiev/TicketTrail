@@ -1,0 +1,66 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model List<TicketViewModel>
+@{
+    var badgeColors = TicketHelper.BadgeColors;
+}
+
+<table class="table mb-0 text-center">
+    <thead>
+        <tr>
+            <th>TicketColumnHeaderText</th>
+            <th>@Inbox.StatusColumnHeaderText</th>
+            <th>PriorityColumnHeaderText</th>
+            <th>@Inbox.LastUpdatedColumnHeaderText</th>
+            <th>ReviewColumnHeaderText</th>
+            <th>@Project.ActionsHeaderTableText</th>
+        </tr>
+    </thead>
+    <tbody class="text-center">
+        @foreach (var ticket in Model)
+        {
+            <tr>
+                <td>@ticket.Title</td>
+                <td>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText" 
+                          class="badge bg-@(badgeColors.ContainsKey(ticket.Status!) ? badgeColors[ticket.Status!] : "secondary")">
+                        @ticket.Status
+                    </span>
+                </td>
+                <td>
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText" 
+                          class="badge bg-@(badgeColors.ContainsKey(ticket.Priority!) ? badgeColors[ticket.Priority!] : "secondary")">
+                        @ticket.Priority
+                    </span>
+                </td>
+                <td>
+                    <i class="fas fa-clock me-1"></i>@(ticket.UpdatedOn?.ToString(T.DateFormat) ?? ticket.CreatedOn?.ToString(T.DateFormat))
+                </td>
+                <td>
+                    @if (ticket.MarkedForReview)
+                    {
+                        <span class="badge bg-warning" data-bs-toggle="tooltip" title="Marked for Review">
+                            <i class="fas fa-flag"></i> Review
+                        </span>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" 
+                       asp-controller="Ticket"
+                       asp-route-projectName="@ticket.ProjectName"
+                       asp-route-ticketId="@ticket.Id"
+                       class="btn btn-sm btn-edit" 
+                       data-bs-toggle="tooltip" 
+                       data-bs-placement="top" 
+                       title="@T.ReadButtonText">
+                        <i class="mdi mdi-eye"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

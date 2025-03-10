@@ -1,105 +1,72 @@
-﻿@using TicketTrail.Presentation.Helpers
-@model dynamic
+﻿@model InboxViewModel
 @{
     Layout = "_Layout";
-    var badgeColors = TicketHelper.BadgeColors;
     var paginationModel = new PaginationViewModel
     {
         CurrentPage = Model.CurrentPage,
         TotalPages = Model.TotalPages,
-        ActionName = Model.ActionName
+        ActionName = Model.ActionName,
+        RouteValues = Model.RouteValues
     };
-    
-    var incidentsRows = InboxHelper.SplitIntoRows(Model.PrimaryIncidents!);
 }
 
 <link rel="stylesheet" href="~/css/inbox.css">
 <div class="container py-5">
+    @if (Model.CanToggleView)
+    {
+        <div class="view-toggle mb-3 d-flex justify-content-end">
+            <div class="btn-group" role="group" aria-label="Toggle View">
+                <a href="@Url.Action("Inbox", "Inbox", new { viewType = "tickets" })"
+                   class="btn @(Model.ShowTickets ? "btn-primary" : "btn-outline-primary")">
+                    <i class="fa-solid fa-ticket me-1"></i> Tickets
+                </a>
+                <a href="@Url.Action("Inbox", "Inbox", new { viewType = "incidents" })"
+                   class="btn @(Model.ShowIncidents ? "btn-primary" : "btn-outline-primary")">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> Incidents
+                </a>
+            </div>
+        </div>
+    }
+
     <div class="bg-gradient-primary rounded-4 p-4 mb-4 shadow-lg">
         <h2 class="text-white mb-4">@Inbox.PrimaryTasksHeaderText</h2>
 
-        @foreach (var row in incidentsRows)
+        @if (Model.ShowTickets)
         {
-            <div class="row g-4 @(row == incidentsRows.FirstOrDefault() ? "mb-4" : "")">
-                @{
-                    var incidents = row.ToList();
-                }
-                @for (var i = 0; i < incidents.Count; i++)
-                {
-                    <div class="@InboxHelper.GetColumnClass(incidents.Count, i)">
-                        <partial name="_IncidentCard" model="incidents[i]" />
-                    </div>
-                }
-            </div>
+            <partial name="_TicketPrimaryTasks" model="Model.PrimaryTickets" />
+        }
+        else
+        {
+            <partial name="_IncidentPrimaryTasks" model="Model.PrimaryIncidents" />
         }
     </div>
 
     <div class="card border-0 glassmorphism-effect mb-4">
         <div class="card-body">
             <h3 class="card-title mb-4">
-                <i class="fa-solid fa-circle-exclamation me-2"></i>@Inbox.IncidentHeaderTableText
+                @if (Model.ShowTickets)
+                {
+                    <i class="fa-solid fa-ticket me-2"></i> @:ZADACHI
+                }
+                else
+                {
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>@Inbox.IncidentHeaderTableText
+                }
             </h3>
             <div class="table-responsive">
                 <partial name="_Pagination" model="paginationModel"/>
-                <table class="table mb-0 text-center">
-                    <thead>
-                        <tr>
-                            <th>@Inbox.IncidentColumnHeaderText</th>
-                            <th>@Inbox.StatusColumnHeaderText</th>
-                            <th>@Inbox.SeverityColumnHeaderText</th>
-                            <th>@Inbox.CreatedOnColumnHeaderText</th>
-                            <th>@Inbox.LastUpdatedColumnHeaderText</th>
-                            <th>@Project.ActionsHeaderTableText</th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-center">
-                        @foreach (var incident in Model.AllIncidents!)
-                        {
-                            <tr>
-                                <td>@incident.Title</td>
-                                <td>
-                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText" 
-                                          class="badge bg-@(badgeColors.ContainsKey(incident.Status!) ? badgeColors[incident.Status!] : "secondary")">
-                                        @incident.Status
-                                    </span>
-                                </td>
-                                <td>
-                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText" 
-                                          class="badge bg-@(badgeColors.ContainsKey(incident.Severity!) ? badgeColors[incident.Severity!] : "secondary")">
-                                        @incident.Severity
-                                    </span>
-                                </td>
-                                <td>
-                                    <i class="fas fa-clock me-1"></i>@incident.CreatedOn?.ToString(T.DateFormat)
-                                </td>
-                                <td>
-                                    @if (incident.UpdatedOn != null)
-                                    {
-                                        <i class="fas fa-clock me-1"></i>@incident.UpdatedOn?.ToString(T.DateFormat)
-                                    }
-                                    else
-                                    {
-                                        @:---
-                                    }
-                                </td>
-                                <td>
-                                    <a asp-action="Read" asp-controller="Incident" 
-                                       asp-route-projectName="@incident.ProjectName"
-                                       asp-route-incidentId="@incident.Id"
-                                       class="btn btn-sm btn-edit" 
-                                       data-bs-toggle="tooltip" 
-                                       data-bs-placement="top" 
-                                       title="@T.ReadButtonText">
-                                        <i class="mdi mdi-eye"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
 
-            <partial name="_Pagination" model="paginationModel"/>
+                @if (Model.ShowTickets)
+                {
+                    <partial name="_TicketsTable" model="Model.AllTickets" />
+                }
+                else
+                {
+                    <partial name="_IncidentsTable" model="Model.AllIncidents" />
+                }
+
+                <partial name="_Pagination" model="paginationModel"/>
+            </div>
         </div>
     </div>
 </div>

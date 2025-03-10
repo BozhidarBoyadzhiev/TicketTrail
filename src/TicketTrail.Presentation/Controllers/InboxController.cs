@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -25,7 +24,9 @@ public class InboxController : Controller
     private readonly UserManager<ApplicationUser> userManager;
 
     public InboxController(
-        IIncidentService incidentService, ITicketService ticketService, UserManager<ApplicationUser> userManager)
+        IIncidentService incidentService,
+        ITicketService ticketService,
+        UserManager<ApplicationUser> userManager)
     {
         this.incidentService = incidentService;
         this.ticketService = ticketService;
@@ -34,79 +35,87 @@ public class InboxController : Controller
 
     [Breadcrumb("Inbox")]
     [HttpGet("/inbox")]
-    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams)
+    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams, [FromQuery] string viewType = "")
     {
         var user = await this.userManager.GetUserAsync(this.User);
-        dynamic primaryItems;
-        dynamic allItems;
-        (int CurrentPage, int TotalPages) pageInfo;
-
-        bool isQaTester = await this.userManager.IsInRoleAsync(user!, DefaultRoles.QaTester);
-        bool isUser = await this.userManager.IsInRoleAsync(user!, DefaultRoles.User);
-        if (isQaTester || isUser)
+        if (user == null)
         {
-            var ticketResult = await this.GetDataAsync(
-                user!.Email!,
-                paginationParams,
-                (model, userEmail) => this.ticketService.GetPagedTicketsByAssignedUserAsync(model, userEmail),
-                items => InboxSortingHelper.GetPriorityTickets(items),
-                items => InboxSortingHelper.MapTicketsToViewModel(items));
-
-            primaryItems = ticketResult.PrimaryItems;
-            allItems = ticketResult.AllItems;
-            pageInfo = ticketResult.PageInfo;
-        }
-        else
-        {
-            var incidentResult = await this.GetDataAsync(
-                user!.Email!,
-                paginationParams,
-                (model, userEmail) => (this.incidentService.GetPagedIncidentsByAssignedUserAsync(model, userEmail) as Task<PageResult<Incident>>)!,
-                items => InboxSortingHelper.GetPriorityIncidents(items),
-                items => InboxSortingHelper.MapIncidentsToViewModels(items));
-
-            primaryItems = incidentResult.PrimaryItems;
-            allItems = incidentResult.AllItems;
-            pageInfo = incidentResult.PageInfo;
+            return this.Unauthorized();
         }
 
-        if ((primaryItems, allItems, pageInfo) == (null, null, default))
-        {
-            return this.NotFound();
-        }
+        var email = user.Email ?? string.Empty;
+        bool isUser = await this.userManager.IsInRoleAsync(user, DefaultRoles.User);
+        bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
+        bool isQaTesterOrUser = isQaTester || isUser;
 
-        var viewModel = new InboxViewModel<dynamic>
+        var viewModel = new InboxViewModel
         {
-            PrimaryTasks = primaryItems,
-            AllTasks = allItems,
-            CurrentPage = pageInfo.CurrentPage,
-            TotalPages = pageInfo.TotalPages,
-            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
+            ActionName = this.ControllerContext.RouteData.Values["action"]?.ToString() ?? "Inbox",
+            CanToggleView = !isUser,
         };
 
+        // Determine which view to show
+        bool showTickets = true;
+        if (!isUser)
+        {
+            if (!string.IsNullOrEmpty(viewType) && viewType.Equals("incidents", StringComparison.OrdinalIgnoreCase))
+            {
+                showTickets = false;
+            }
+        }
+
+        viewModel.ItemType = showTickets ? InboxItemType.Ticket : InboxItemType.Incident;
+
+        if (showTickets || isUser)
+        {
+            var allTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+                new PaginationModel { Page = 1, PageSize = int.MaxValue },
+                email);
+
+            var pagedTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+                paginationParams,
+                email);
+
+            if (allTicketsResult?.Items == null || pagedTicketsResult?.Items == null)
+            {
+                return this.NotFound();
+            }
+
+            viewModel.PrimaryTickets = InboxSortingHelper.GetPriorityTickets(allTicketsResult.Items);
+            viewModel.AllTickets = InboxSortingHelper.MapTicketsToViewModel(pagedTicketsResult.Items);
+            viewModel.CurrentPage = pagedTicketsResult.CurrentPage;
+            viewModel.TotalPages = pagedTicketsResult.TotalPages;
+        }
+
+        if (!showTickets && !isUser)
+        {
+            var allIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
+                new PaginationModel { Page = 1, PageSize = int.MaxValue },
+                email);
+
+            var pagedIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
+                paginationParams,
+                email);
+
+            if (allIncidentsResult?.Items == null || pagedIncidentsResult?.Items == null)
+            {
+                return this.NotFound();
+            }
+
+            viewModel.PrimaryIncidents = InboxSortingHelper.GetPriorityIncidents(allIncidentsResult.Items);
+            viewModel.AllIncidents = InboxSortingHelper.MapIncidentsToViewModels(pagedIncidentsResult.Items);
+            viewModel.CurrentPage = pagedIncidentsResult.CurrentPage;
+            viewModel.TotalPages = pagedIncidentsResult.TotalPages;
+        }
+
+        if (!isUser)
+        {
+            viewModel.RouteValues = new Dictionary<string, string>
+            {
+                { "viewType", showTickets ? "tickets" : "incidents" },
+            };
+        }
+
         return this.View(viewModel);
-    }
-
-    private async Task<(List<TViewModel> PrimaryItems, List<TViewModel> AllItems,
-        (int CurrentPage, int TotalPages) PageInfo)> GetDataAsync<TData, TViewModel>(
-        string email,
-        PaginationModel paginationParams,
-        Func<PaginationModel, string, Task<PageResult<TData>>> getPagedData,
-        Func<IList<TData>, List<TViewModel>> getPriorityItems,
-        Func<IEnumerable<TData>, List<TViewModel>> mapItemsToViewModel)
-    {
-        var allItemsResult = await getPagedData(
-            new PaginationModel { Page = 1, PageSize = int.MaxValue },
-            email);
-
-        var pagedItemsResult = await getPagedData(
-            paginationParams,
-            email);
-
-        var primaryItems = getPriorityItems(allItemsResult.Items!);
-        var allItems = mapItemsToViewModel(pagedItemsResult.Items!);
-        var pageInfo = (pagedItemsResult.CurrentPage, pagedItemsResult.TotalPages);
-
-        return (primaryItems, allItems, pageInfo);
     }
 }
