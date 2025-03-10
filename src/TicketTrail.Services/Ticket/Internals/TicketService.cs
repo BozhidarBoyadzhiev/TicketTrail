@@ -327,17 +327,18 @@ internal class TicketService : ITicketService
     public async Task<Data.Ticket> MarkForReview(string email, long ticketId)
     {
         var ticket = await this.dbContext.Tickets
-            .Include(t => t.AssignedUsers)
+            .Include(t => t.Incident)
+            .ThenInclude(i => i!.AssignedUsers)
             .FirstOrDefaultAsync(p => p.Id == ticketId);
 
         if (ticket != null)
         {
-            foreach (var user in ticket.AssignedUsers)
+            foreach (var user in ticket.Incident!.AssignedUsers)
             {
                 await this.notificationService.CreateNotificationAsync(
                     NotificationType.MarkedForReview,
                     user.Id,
-                    ticket.UpdatedBy ?? ticket.CreatedBy!,
+                    email,
                     ticketId: ticketId,
                     incidentId: ticket.IncidentId,
                     projectId: ticket.ProjectId);

@@ -124,6 +124,7 @@ public class NotificationsController : Controller
                     : "#",
 
             NotificationType.NewTicketCreated or
+                NotificationType.TicketDeadlineApproaching or
                 NotificationType.TicketAssigned or
                 NotificationType.TicketStatusChanged or
                 NotificationType.TicketCommentMentioned or

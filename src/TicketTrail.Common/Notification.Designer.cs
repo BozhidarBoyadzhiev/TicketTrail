@@ -114,7 +114,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Задачата ({0}) трябва да премине проверка.
+        ///   Looks up a localized string similar to Задачата ({0}) беше отбелязана от {1} за провека.
         /// </summary>
         public static string MarkedForReviewMessage {
             get {

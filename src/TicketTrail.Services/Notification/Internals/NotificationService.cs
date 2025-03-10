@@ -26,7 +26,7 @@ internal class NotificationService : INotificationService
         long? commentId = null,
         long? projectId = null)
     {
-        var (title, message) = await this.GetNotificationContentAsync(projectId, ticketId, incidentId, commentId, type);
+        var (title, message) = await this.GetNotificationContentAsync(projectId, ticketId, incidentId, commentId, type, createdBy);
 
         if (string.IsNullOrWhiteSpace(title))
         {
@@ -137,22 +137,22 @@ internal class NotificationService : INotificationService
     }
 
     private async Task<(string Title, string Message)> GetNotificationContentAsync(
-        long? projectId, long? ticketId, long? incidentId, long? commentId, NotificationType type)
+        long? projectId, long? ticketId, long? incidentId, long? commentId, NotificationType type, string email)
     {
         return (commentId, ticketId, incidentId, projectId) switch
         {
             (long cId, _, _, _) => await this.GetCommentContentAsync(cId, type),
-            (_, long tId, _, _) => await this.GetTicketContentAsync(tId, type),
+            (_, long tId, _, _) => await this.GetTicketContentAsync(tId, type, email),
             (_, _, long iId, _) => await this.GetIncidentContentAsync(iId, type),
             _ => await this.GetProjectContentAsync(projectId, type),
         };
     }
 
-    private async Task<(string Title, string Message)> GetTicketContentAsync(long ticketId, NotificationType type)
+    private async Task<(string Title, string Message)> GetTicketContentAsync(long ticketId, NotificationType type, string email)
     {
         var ticket = await this.dbContext.Tickets.FindAsync(ticketId);
         return ticket is not null
-            ? this.GetTicketNotificationContent(type, ticket.Title!)
+            ? this.GetTicketNotificationContent(type, ticket.Title!, email)
             : (string.Empty, string.Empty);
     }
 
@@ -201,7 +201,7 @@ internal class NotificationService : INotificationService
         };
     }
 
-    private (string Title, string Message) GetTicketNotificationContent(NotificationType type, string ticketTitle)
+    private (string Title, string Message) GetTicketNotificationContent(NotificationType type, string ticketTitle, string email)
     {
         return type switch
         {
@@ -214,7 +214,7 @@ internal class NotificationService : INotificationService
             NotificationType.TicketReopened => (TicketTrail.Common.Notification.TicketReopenedTitle, string.Format(TicketTrail.Common.Notification.TicketReopenedMessage, ticketTitle)),
             NotificationType.TicketReassigned => (TicketTrail.Common.Notification.TicketReassignedTitle, string.Format(TicketTrail.Common.Notification.TicketReassignedMessage, ticketTitle)),
             NotificationType.TicketDeleted => (TicketTrail.Common.Notification.TicketDeletedTitle, string.Format(TicketTrail.Common.Notification.TicketDeletedMessage, ticketTitle)),
-            NotificationType.MarkedForReview => (TicketTrail.Common.Notification.MarkedForReviewTitle, string.Format(TicketTrail.Common.Notification.MarkedForReviewMessage, ticketTitle)),
+            NotificationType.MarkedForReview => (TicketTrail.Common.Notification.MarkedForReviewTitle, string.Format(TicketTrail.Common.Notification.MarkedForReviewMessage, ticketTitle, email)),
             _ => (TicketTrail.Common.Notification.UpdatedTicketTitle, string.Format(TicketTrail.Common.Notification.UpdatedTicketMessage, ticketTitle)),
         };
     }

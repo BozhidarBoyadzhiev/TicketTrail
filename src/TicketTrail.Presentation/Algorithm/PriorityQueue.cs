@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using TicketTrail.Presentation.Models;
 
 namespace TicketTrail.Presentation.Algorithm;
 
