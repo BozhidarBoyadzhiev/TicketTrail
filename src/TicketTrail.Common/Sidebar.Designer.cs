@@ -60,24 +60,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Виж всички проекти.
-        /// </summary>
-        public static string AdminProjectsFirstButtonSeeAllProjects {
-            get {
-                return ResourceManager.GetString("AdminProjectsFirstButtonSeeAllProjects", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Създай нов проект.
-        /// </summary>
-        public static string AdminProjectsSecondButtonSeeCreateProject {
-            get {
-                return ResourceManager.GetString("AdminProjectsSecondButtonSeeCreateProject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Добави потребител.
         /// </summary>
         public static string AdminSidebarFirstOptionAddUser {
@@ -123,20 +105,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Няма приоритетни проблеми.
+        ///   Looks up a localized string similar to Виж всички проекти.
         /// </summary>
-        public static string NoPriorityIncidents {
+        public static string ProjectsFirstButtonSeeAllProjects {
             get {
-                return ResourceManager.GetString("NoPriorityIncidents", resourceCulture);
+                return ResourceManager.GetString("ProjectsFirstButtonSeeAllProjects", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Няма приоритетни задачи.
+        ///   Looks up a localized string similar to Създай нов проект.
         /// </summary>
-        public static string NoPriorityTickets {
+        public static string ProjectsSecondButtonSeeCreateProject {
             get {
-                return ResourceManager.GetString("NoPriorityTickets", resourceCulture);
+                return ResourceManager.GetString("ProjectsSecondButtonSeeCreateProject", resourceCulture);
             }
         }
         

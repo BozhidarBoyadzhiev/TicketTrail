@@ -74,6 +74,8 @@ public class TicketsController : Controller
             { "projectId", projectId.ToString() },
         };
 
+        this.TempData["TicketSourcePage"] = "Tickets";
+
         return this.View(projectViewModel);
     }
 
@@ -137,8 +139,9 @@ public class TicketsController : Controller
                     FilePath = a.FilePath!,
                     ContentType = a.ContentType!,
                 }).ToList(),
-            Page = "Read",
         };
+
+        this.TempData["TicketSourcePage"] = "Read";
 
         return await this.CheckUserAccess(ticket, ticketDb, user!);
     }
@@ -204,7 +207,6 @@ public class TicketsController : Controller
                     FilePath = a.FilePath!,
                     ContentType = a.ContentType!,
                 }).ToList(),
-            Page = "Update",
         };
 
         model.AvailableUsers = allUsers.Select(u => new SelectListItem
@@ -213,6 +215,15 @@ public class TicketsController : Controller
             Text = u.Email,
             Selected = model.AssignedUserEmails.Contains(u.Email!),
         }).ToList();
+
+        if (this.TempData.Peek("TicketSourcePage") == null)
+        {
+            this.TempData["TicketSourcePage"] = "Update";
+        }
+        else
+        {
+            this.TempData.Keep("TicketSourcePage");
+        }
 
         return await this.CheckUserAccess(model, ticketDb, user!);
     }
@@ -325,14 +336,21 @@ public class TicketsController : Controller
             viewModel.Attachments,
             viewModel.AttachmentsToDelete);
 
-        if (viewModel.Page == "Update")
+        this.TempData.Keep("TicketSourcePage");
+        if (this.TempData.ContainsKey("TicketSourcePage"))
         {
-            this.TempData["TicketMessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
-            this.TempData["TicketMessageVariant"] = "success";
-            return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
+            string sourcePage = this.TempData["TicketSourcePage"]!.ToString()!;
+            if (sourcePage == "Read")
+            {
+                this.TempData["TicketSourcePage"] = string.Empty;
+                return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+            }
         }
 
-        return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+        this.TempData["TicketSourcePage"] = string.Empty;
+        this.TempData["TicketMessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
+        this.TempData["TicketMessageVariant"] = "success";
+        return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
     }
 
     [Authorize]
@@ -371,6 +389,16 @@ public class TicketsController : Controller
         this.TempData["TicketMessageVariant"] = "success";
 
         await this.ticketService.DeleteTicketAsync(ticketId);
+
+        if (this.TempData.ContainsKey("TicketSourcePage"))
+        {
+            string sourcePage = this.TempData["TicketSourcePage"]!.ToString()!;
+            if (sourcePage == "Read")
+            {
+                this.TempData["TicketSourcePage"] = string.Empty;
+                return this.RedirectToAction("Inbox", "Inbox");
+            }
+        }
 
         return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
     }

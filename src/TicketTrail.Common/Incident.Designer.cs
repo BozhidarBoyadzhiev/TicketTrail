@@ -303,6 +303,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изтрий проблема.
+        /// </summary>
+        public static string QuickActionsDeleteIncidentButtonText {
+            get {
+                return ResourceManager.GetString("QuickActionsDeleteIncidentButtonText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Решение.
         /// </summary>
         public static string ResolutionHeaderText {

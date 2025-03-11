@@ -19,12 +19,12 @@
                     </h1>
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText"
                           class="badge rounded-pill bg-light text-primary fs-6 d-flex align-items-center bg-@(badgeColors.ContainsKey(@Model.Status!) ? badgeColors[@Model.Status!] : "secondary")">
-                <i class="fas fa-circle me-2"></i>@Model.Status
-            </span>
+                        <i class="fas fa-circle me-2"></i>@Model.Status
+                    </span>
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText"
                           class="badge rounded-pill bg-light text-primary fs-6 d-flex align-items-center bg-@(badgeColors.ContainsKey(@Model.Severity!) ? badgeColors[@Model.Severity!] : "secondary")">
-                <i class="fas fa-radiation me-2"></i>@Model.Severity
-            </span>
+                        <i class="fas fa-radiation me-2"></i>@Model.Severity
+                    </span>
                 </div>
                 <div class="d-flex gap-2">
                     <a asp-action="Update" asp-route-projectName="@Model.ProjectName" asp-route-projectId="@ViewBag.ProjectId" asp-route-incidentId="@Model.Id" class="btn btn-outline-light rounded-pill btn-sm">
@@ -98,8 +98,8 @@
                                     @if (string.IsNullOrEmpty(Model.Resolution))
                                     {
                                         <span class="badge bg-warning text-dark">
-                                        <i class="fas fa-hourglass-half me-1"></i>@Incident.PendingResolutionText
-                                    </span>
+                                            <i class="fas fa-hourglass-half me-1"></i>@Incident.PendingResolutionText
+                                        </span>
                                     }
                                     else
                                     {
@@ -162,6 +162,18 @@
                                 </li>
                             </ul>
                         </div>
+                    </div>
+                    <div class="card shadow-lg rounded-3 text-center">
+                        <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-incidentId="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post"
+                              onsubmit="return confirmDelete(event,
+                                  '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                              ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                              ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                              ,'@Html.Raw(Admin.ButtonCancelMessage)')">
+                            <button type="submit" class="btn btn-outline-behance">
+                                <i class="mdi mdi-delete me-2"></i>@Incident.QuickActionsDeleteIncidentButtonText
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -257,3 +269,5 @@
         </div>
     </div>
 </div>
+
+<script src="~/js/confirm-modal-swal.js"></script>

@@ -50,6 +50,8 @@ public class IncidentController : Controller
         this.ViewBag.TotalPages = pagedProjects.TotalPages;
         this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!;
 
+        this.TempData["IncidentSourcePage"] = "Incidents";
+
         return this.View(pagedProjects.Items);
     }
 
@@ -102,9 +104,12 @@ public class IncidentController : Controller
             .ToList() ?? new List<string>()!)!;
         incidentViewModel.AvailableUsers = availableUsers;
 
+        this.TempData["IncidentSourcePage"] = "Read";
+
         return await this.CheckUserAccess(incidentViewModel, incidentDb, user!);
     }
 
+    [Authorize(Roles = "Admin,ProjectManager")]
     [Breadcrumb("CreateIncident")]
     [HttpGet("{projectName}/incidents/create")]
     public async Task<IActionResult> Create(string projectName, long projectId)
@@ -160,9 +165,19 @@ public class IncidentController : Controller
             Selected = incident.AssignedUserEmails.Contains(u.Email!),
         }).ToList();
 
+        if (this.TempData.Peek("IncidentSourcePage") == null)
+        {
+            this.TempData["IncidentSourcePage"] = "Update";
+        }
+        else
+        {
+            this.TempData.Keep("IncidentSourcePage");
+        }
+
         return await this.CheckUserAccess(incident, incidentDb, user!);
     }
 
+    [Authorize(Roles = "Admin,ProjectManager")]
     [HttpPost("{projectName}/incidents/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(string projectName, IncidentViewModel viewModel)
@@ -264,9 +279,21 @@ public class IncidentController : Controller
         }
 
         await this.incidentService.UpdateIncidentAsync(incident);
+
+        this.TempData.Keep("IncidentSourcePage");
+        if (this.TempData.ContainsKey("IncidentSourcePage"))
+        {
+            string sourcePage = this.TempData["IncidentSourcePage"]!.ToString()!;
+            if (sourcePage == "Read")
+            {
+                this.TempData["IncidentSourcePage"] = string.Empty;
+                return this.RedirectToAction(nameof(this.Read), new { projectName, incidentId = viewModel.Id });
+            }
+        }
+
+        this.TempData["IncidentSourcePage"] = string.Empty;
         this.TempData["MessageText"] = Common.Incident.UpdateOfIncidentSuccessMessage;
         this.TempData["MessageVariant"] = "success";
-
         return this.RedirectToAction(nameof(this.Incidents), new { projectName, viewModel.ProjectId });
     }
 
@@ -286,6 +313,17 @@ public class IncidentController : Controller
 
         await this.incidentService.DeleteIncidentAsync(incidentId);
 
+        if (this.TempData.ContainsKey("IncidentSourcePage"))
+        {
+            string sourcePage = this.TempData["IncidentSourcePage"]!.ToString()!;
+            if (sourcePage == "Read")
+            {
+                this.TempData["IncidentSourcePage"] = string.Empty;
+                return this.RedirectToAction("Inbox", "Inbox");
+            }
+        }
+
+        this.TempData["IncidentSourcePage"] = string.Empty;
         return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
     }
 

@@ -18,7 +18,7 @@
                      style="max-width: 64px;"
                      data-bs-toggle="modal"
                      data-bs-target="#imageModal"
-                     z />
+                     data-src="@Url.Action("GetUploadedFile", "Tickets", new { fileName = Model.FilePath })" />
                 <div class="preview-indicator">
                     <i class="bi bi-eye"></i>
                 </div>

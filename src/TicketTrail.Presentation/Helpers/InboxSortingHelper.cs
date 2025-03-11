@@ -39,11 +39,11 @@ public static class InboxSortingHelper
             CompareIncidents);
     }
 
-    public static List<TicketViewModel> GetPriorityTickets(IList<Data.Ticket> tickets)
+    public static List<TicketViewModel> GetPriorityTickets(IList<Data.Ticket> tickets, bool excludeMarkedForReview = false)
     {
         return GetPriorityItems(
             tickets,
-            ticket => ticket.Status != Incident.ClosedText,
+            ticket => ticket.Status != Incident.ClosedText && (!excludeMarkedForReview || !ticket.MarkForReview),
             MapTicketsToViewModel,
             CompareTickets);
     }
@@ -100,6 +100,16 @@ public static class InboxSortingHelper
 
     private static int CompareTickets(TicketViewModel x, TicketViewModel y)
     {
+        if (x.MarkedForReview && !y.MarkedForReview)
+        {
+            return 1;
+        }
+
+        if (!x.MarkedForReview && y.MarkedForReview)
+        {
+            return -1;
+        }
+
         return CompareItems(
             x.Priority!,
             y.Priority!,

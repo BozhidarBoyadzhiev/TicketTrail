@@ -57,6 +57,5 @@ public class TicketViewModel
     public string? Content { get; set; }
     public bool MarkedForReview { get; set; }
     public long? TicketId { get; set; }
-    public string? Page { get; set; }
     public ICollection<CommentViewModel> Comments { get; set; } = new HashSet<CommentViewModel>();
 }

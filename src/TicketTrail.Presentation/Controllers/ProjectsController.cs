@@ -41,7 +41,6 @@ public class ProjectsController : Controller
         this.auditLogService = auditLogService;
     }
 
-    [Authorize(Roles = "Admin")]
     [Breadcrumb("Projects")]
     [HttpGet("/projects")]
     public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
@@ -163,7 +162,7 @@ public class ProjectsController : Controller
 
         await this.projectService.CreateProjectAsync(project);
 
-        await this.auditLogService.RecordCreateAuditLogAsync<Project>(this, project);
+        await this.auditLogService.RecordCreateAuditLogAsync(this, project);
 
         this.TempData["MessageText"] = Admin.CreationOfProjectSuccessMessage;
         this.TempData["MessageVariant"] = "success";

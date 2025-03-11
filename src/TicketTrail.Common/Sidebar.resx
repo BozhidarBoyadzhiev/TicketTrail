@@ -39,10 +39,10 @@
     <data name="AdminSidebarThirdOptionProjects" xml:space="preserve">
         <value>Проекти</value>
     </data>
-    <data name="AdminProjectsFirstButtonSeeAllProjects" xml:space="preserve">
+    <data name="ProjectsFirstButtonSeeAllProjects" xml:space="preserve">
         <value>Виж всички проекти</value>
     </data>
-    <data name="AdminProjectsSecondButtonSeeCreateProject" xml:space="preserve">
+    <data name="ProjectsSecondButtonSeeCreateProject" xml:space="preserve">
         <value>Създай нов проект</value>
     </data>
     <data name="AdminSidebarForthOptionAuditLog" xml:space="preserve">
@@ -51,14 +51,8 @@
     <data name="AdminSidebarSecondOptionButton" xml:space="preserve">
         <value>Потребители</value>
     </data>
-    <data name="NoPriorityTickets" xml:space="preserve">
-        <value>Няма приоритетни задачи</value>
-    </data>
     <data name="SidebarForthOptionPrimaryTickets" xml:space="preserve">
         <value>Задачи с приоритет</value>
-    </data>
-    <data name="NoPriorityIncidents" xml:space="preserve">
-        <value>Няма приоритетни проблеми</value>
     </data>
     <data name="SidebarFifthOptionPrimaryTickets" xml:space="preserve">
         <value>Проблеми с приоритет</value>

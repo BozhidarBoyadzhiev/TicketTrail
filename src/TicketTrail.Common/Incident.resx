@@ -153,4 +153,7 @@
     <data name="VisitProjectPage" xml:space="preserve">
         <value>Към проекта</value>
     </data>
+    <data name="QuickActionsDeleteIncidentButtonText" xml:space="preserve">
+        <value>Изтрий проблема</value>
+    </data>
 </root>
