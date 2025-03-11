@@ -321,6 +321,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Няма качени файлове.
+        /// </summary>
+        public static string NoFilesText {
+            get {
+                return ResourceManager.GetString("NoFilesText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Тази задача не е възложена на никого.
         /// </summary>
         public static string NoUsersAssignedText {

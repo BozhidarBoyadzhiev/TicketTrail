@@ -240,6 +240,7 @@ internal class TicketService : ITicketService
     {
         var query = this.dbContext.Tickets
             .Include(t => t.AssignedUsers)
+            .Include(t => t.Incident)
             .Include(t => t.Project)
             .Where(t => t.AssignedUsers.Any(u => u.Email == email))
             .OrderByDescending(t => t.CreatedOn);

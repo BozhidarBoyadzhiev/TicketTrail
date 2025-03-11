@@ -1,0 +1,25 @@
+﻿@model List<TicketTrail.Presentation.Models.TicketViewModel>
+
+@if (Model.Count > 0)
+{
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="collapse" href="#tickets" aria-expanded="false" aria-controls="dashboard">
+            <span class="menu-title">@Sidebar.SidebarForthOptionPrimaryTickets</span>
+            <i class="menu-arrow"></i>
+            <i class="mdi mdi-ticket menu-icon text-black"></i>
+        </a>
+        <div class="collapse" id="tickets">
+            <ul class="nav flex-column sub-menu">
+                @foreach (var ticket in Model)
+                {
+                    <li class="nav-item">
+                        <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.Id"
+                           asp-route-incidentName="@ticket.IncidentName" class="nav-link">
+                            @ticket.Title
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </li>
+}

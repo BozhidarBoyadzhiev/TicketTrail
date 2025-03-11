@@ -6,13 +6,15 @@
 }
 
 <div class="card h-100 shadow-sm border-0">
-    <div class="card-body p-4">
-        <h5 class="card-title mb-3 text-truncate">@Model.Title</h5>
-        <div class="d-flex align-items-center mb-2">
-            <span class="badge bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
+    <div class="card-body p-3">
+        <h5 class="card-title mb-2 text-truncate">@Model.Title</h5>
+        <div class="d-flex align-items-center mb-1">
+            <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.StatusHeaderText"
+                  class="badge bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
                 @Model.Status
             </span>
-            <span class="badge bg-@(badgeColors.ContainsKey(Model.Severity!) ? badgeColors[Model.Severity!] : "secondary")">
+            <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Incident.SeverityHeaderText"
+                  class="badge bg-@(badgeColors.ContainsKey(Model.Severity!) ? badgeColors[Model.Severity!] : "secondary")">
                 @Model.Severity
             </span>
         </div>
@@ -21,13 +23,10 @@
             @(Model.UpdatedOn?.ToString(T.DateFormat) ?? Model.CreatedOn?.ToString(T.DateFormat))
         </p>
     </div>
-    <div class="card-footer bg-transparent border-0 p-3">
-        <a asp-action="Read"
-           asp-controller="Incident"
-           asp-route-projectName="@Model.ProjectName"
-           asp-route-incidentId="@Model.Id"
-           class="btn btn-sm btn-primary w-100">
-            <i class="mdi mdi-eye me-1"></i>View Details
+    <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+        <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@Model.ProjectName" asp-route-incidentId="@Model.Id"
+           class="btn btn-primary btn-sm w-100">
+            <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
         </a>
     </div>
 </div>

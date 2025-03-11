@@ -35,7 +35,7 @@ public class InboxController : Controller
 
     [Breadcrumb("Inbox")]
     [HttpGet("/inbox")]
-    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams, [FromQuery] string viewType = "")
+    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams, string viewType = "")
     {
         var user = await this.userManager.GetUserAsync(this.User);
         if (user == null)
@@ -45,16 +45,13 @@ public class InboxController : Controller
 
         var email = user.Email ?? string.Empty;
         bool isUser = await this.userManager.IsInRoleAsync(user, DefaultRoles.User);
-        bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
-        bool isQaTesterOrUser = isQaTester || isUser;
 
         var viewModel = new InboxViewModel
         {
-            ActionName = this.ControllerContext.RouteData.Values["action"]?.ToString() ?? "Inbox",
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
             CanToggleView = !isUser,
         };
 
-        // Determine which view to show
         bool showTickets = true;
         if (!isUser)
         {

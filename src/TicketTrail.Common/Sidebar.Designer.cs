@@ -123,6 +123,33 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Няма приоритетни проблеми.
+        /// </summary>
+        public static string NoPriorityIncidents {
+            get {
+                return ResourceManager.GetString("NoPriorityIncidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Няма приоритетни задачи.
+        /// </summary>
+        public static string NoPriorityTickets {
+            get {
+                return ResourceManager.GetString("NoPriorityTickets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Проблеми с приоритет.
+        /// </summary>
+        public static string SidebarFifthOptionPrimaryTickets {
+            get {
+                return ResourceManager.GetString("SidebarFifthOptionPrimaryTickets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Начало.
         /// </summary>
         public static string SidebarFirstOptionHome {
@@ -132,11 +159,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Документи.
+        ///   Looks up a localized string similar to Задачи с приоритет.
         /// </summary>
-        public static string SidebarForthOptionDocs {
+        public static string SidebarForthOptionPrimaryTickets {
             get {
-                return ResourceManager.GetString("SidebarForthOptionDocs", resourceCulture);
+                return ResourceManager.GetString("SidebarForthOptionPrimaryTickets", resourceCulture);
             }
         }
         
@@ -146,6 +173,15 @@ namespace TicketTrail.Common {
         public static string SidebarSecondOptionInbox {
             get {
                 return ResourceManager.GetString("SidebarSecondOptionInbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Документи.
+        /// </summary>
+        public static string SidebarSixthOptionDocs {
+            get {
+                return ResourceManager.GetString("SidebarSixthOptionDocs", resourceCulture);
             }
         }
         

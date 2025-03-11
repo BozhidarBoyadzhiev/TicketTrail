@@ -24,9 +24,13 @@
         </ul>
     </div>
 </li>
+
+@await Component.InvokeAsync("PrimaryTickets")
+@await Component.InvokeAsync("PrimaryIncidents")
+
 <li class="nav-item">
     <a asp-controller="Home" asp-action="Documents" class="nav-link">
-        <span class="menu-title">@Sidebar.SidebarForthOptionDocs</span>
+        <span class="menu-title">@Sidebar.SidebarSixthOptionDocs</span>
         <i class="fa fa-file menu-icon text-black"></i>
     </a>
 </li>

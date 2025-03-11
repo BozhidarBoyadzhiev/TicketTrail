@@ -6,19 +6,21 @@
 }
 
 <div class="card h-100 shadow-sm border-0">
-    <div class="card-body p-4">
-        <h5 class="card-title mb-3 text-truncate">@Model.Title</h5>
-        <div class="d-flex align-items-center mb-2">
-            <span class="badge bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
+    <div class="card-body p-3">
+        <h5 class="card-title mb-2 text-truncate">@Model.Title</h5>
+        <div class="d-flex align-items-center mb-1">
+            <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.StatusHeaderText"
+                  class="badge bg-@(badgeColors.ContainsKey(Model.Status!) ? badgeColors[Model.Status!] : "secondary") me-2">
                 @Model.Status
             </span>
-            <span class="badge bg-@(badgeColors.ContainsKey(Model.Priority!) ? badgeColors[Model.Priority!] : "secondary")">
+            <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Ticket.PriorityHeaderText"
+                  class="badge bg-@(badgeColors.ContainsKey(Model.Priority!) ? badgeColors[Model.Priority!] : "secondary")">
                 @Model.Priority
             </span>
             @if (Model.MarkedForReview)
             {
-                <span class="badge bg-warning ms-2" data-bs-toggle="tooltip" title="Marked for Review">
-                    <i class="fas fa-flag"></i>
+            <span class="badge bg-success ms-2" data-bs-toggle="tooltip" title="@Inbox.MarkedForReview">
+                    <i class="fa-solid fa-check"></i> @Inbox.Marked
                 </span>
             }
         </div>
@@ -27,14 +29,11 @@
             @(Model.UpdatedOn?.ToString(T.DateFormat) ?? Model.CreatedOn?.ToString(T.DateFormat))
         </p>
     </div>
-    <div class="card-footer bg-transparent border-0 p-3">
-        <a asp-action="Read"
-           asp-controller="Tickets"
-           asp-route-projectName="@Model.ProjectName"
+    <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+        <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
            asp-route-incidentName="@Model.IncidentName"
-           asp-route-ticketId="@Model.Id"
-           class="btn btn-sm btn-primary w-100">
-            <i class="mdi mdi-eye me-1"></i>View Details
+           class="btn btn-primary btn-sm w-100">
+            <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
         </a>
     </div>
 </div>

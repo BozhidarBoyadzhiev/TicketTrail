@@ -218,7 +218,19 @@
                                         </p>
 
                                         <p class="small mb-3 text-truncate" title="@ticket.Description">
-                                            @(ticket.Description?.Length > 140 ? @Project.CannotPreviewText : Html.Raw(ticket.Description))
+                                            @if (ticket.Description != null)
+                                            {
+                                                var plainText = System.Text.RegularExpressions.Regex.Replace(ticket.Description, "<.*?>", string.Empty);
+
+                                                if (plainText.Length > 70)
+                                                { 
+                                                    @(plainText.Substring(0, 70) + "...")
+                                                }
+                                                else
+                                                {
+                                                    @plainText
+                                                }
+                                            }
                                         </p>
 
                                         <div class="mt-auto text-end">

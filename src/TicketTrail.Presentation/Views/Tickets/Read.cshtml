@@ -52,34 +52,42 @@
                     <div class="timeline-item ps-4 border-start border-primary">
                         <div class="d-flex justify-content-between mb-2">
                             <h5>@Ticket.TicketDescriptionFormText</h5>
-                            <small class="text-muted">@Model.CreatedOn?.ToString(T.DateFormat);</small>
+                            <small class="text-muted">@Model.CreatedOn?.ToString(T.DateFormat)</small>
                         </div>
                         <div id="ticket-description" contenteditable="false">
                             @Html.Raw(Model.Description)
                         </div>
                     </div>
 
-                    @if (Model.ExistingAttachments?.Any() == true)
-                    {
-                        <div class="timeline-item ps-4 border-start border-primary mt-4">
-                            <div class="card-header bg-light d-flex">
-                                <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
-                                <h5 id="edit-attachments" style="display: none;" class="mb-0 ms-auto">
-                                    <a asp-action="Update" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
-                                        @Ticket.UpdateFilesButtonText
-                                    </a>
-                                </h5>
-                            </div>
+                    <div class="timeline-item ps-4 border-start border-primary mt-4">
+                        <div class="card-header bg-light d-flex">
+                            <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
+                            <h5 id="edit-attachments" style="display: none;" class="mb-0 ms-auto">
+                                <a asp-action="Update" asp-route-incidentName="@Model.IncidentName" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
+                                    @Ticket.UpdateFilesButtonText
+                                </a>
+                            </h5>
+                        </div>
+                        @if (Model.ExistingAttachments?.Any() == true)
+                        {
                             <div class="card-body">
                                 <div class="row row-cols-5 g-4">
-                                    @foreach (var attachment in Model.ExistingAttachments)
+                                    @foreach (var attachment in Model.ExistingAttachments!)
                                     {
                                         <partial name="_AttachmentItem" model="attachment" />
                                     }
                                 </div>
                             </div>
-                        </div>
-                    }
+                        }
+                        else
+                        {
+                            <div class="card-body">
+                                <div class="row row-cols-5 g-4">
+                                    @Ticket.NoFilesText
+                                </div>
+                            </div>
+                        }
+                    </div>
                     
                     <div class="timeline-item ps-4 border-start border-primary mt-4">
                         <h5 class="mb-3">

@@ -22,7 +22,7 @@
         <value>Проблеми</value>
     </data>
     <data name="IncidentColumnHeaderText" xml:space="preserve">
-        <value>Име на проблема</value>
+        <value>Заглавие на проблема</value>
     </data>
     <data name="StatusColumnHeaderText" xml:space="preserve">
         <value>Статус</value>
@@ -33,10 +33,40 @@
     <data name="LastUpdatedColumnHeaderText" xml:space="preserve">
         <value>Последно обновен на</value>
     </data>
-    <data name="PrimaryTasksHeaderText" xml:space="preserve">
-        <value>Проблеми с приоритет</value>
-    </data>
     <data name="CreatedOnColumnHeaderText" xml:space="preserve">
         <value>Създаден на</value>
+    </data>
+    <data name="TicketColumnHeaderText" xml:space="preserve">
+        <value>Заглавие на задачата</value>
+    </data>
+    <data name="PriorityColumnHeaderText" xml:space="preserve">
+        <value>Приоритет</value>
+    </data>
+    <data name="ReviewColumnHeaderText" xml:space="preserve">
+        <value>Маркирано за преглед</value>
+    </data>
+    <data name="MarkedForReview" xml:space="preserve">
+        <value>Маркирано за преглед</value>
+    </data>
+    <data name="Marked" xml:space="preserve">
+        <value>Маркирано</value>
+    </data>
+    <data name="TicketsHeaderTableText" xml:space="preserve">
+        <value>Задачи</value>
+    </data>
+    <data name="Tickets" xml:space="preserve">
+        <value>Задачи</value>
+    </data>
+    <data name="Incidents" xml:space="preserve">
+        <value>Проблеми</value>
+    </data>
+    <data name="SwitchBetweenTicketsAndIncidents" xml:space="preserve">
+        <value>Превключване между задачи и проблеми</value>
+    </data>
+    <data name="PrimaryTicketsHeaderText" xml:space="preserve">
+        <value>Задачи с приоритет</value>
+    </data>
+    <data name="PrimaryIncidentsHeaderText" xml:space="preserve">
+        <value>Проблеми с приоритет</value>
     </data>
 </root>

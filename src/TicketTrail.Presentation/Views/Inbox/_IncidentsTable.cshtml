@@ -13,7 +13,7 @@
             <th>@Inbox.SeverityColumnHeaderText</th>
             <th>@Inbox.CreatedOnColumnHeaderText</th>
             <th>@Inbox.LastUpdatedColumnHeaderText</th>
-            <th>@Project.ActionsHeaderTableText</th>
+            <th></th>
         </tr>
     </thead>
     <tbody class="text-center">
@@ -47,15 +47,9 @@
                     }
                 </td>
                 <td>
-                    <a asp-action="Read" 
-                       asp-controller="Incident"
-                       asp-route-projectName="@incident.ProjectName"
-                       asp-route-incidentId="@incident.Id"
-                       class="btn btn-sm btn-edit" 
-                       data-bs-toggle="tooltip" 
-                       data-bs-placement="top" 
-                       title="@T.ReadButtonText">
-                        <i class="mdi mdi-eye"></i>
+                    <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@incident.ProjectName" asp-route-incidentId="@incident.Id"
+                       class="btn btn-sm btn-read">
+                        <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
                     </a>
                 </td>
             </tr>

@@ -69,7 +69,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Име на проблема.
+        ///   Looks up a localized string similar to Заглавие на проблема.
         /// </summary>
         public static string IncidentColumnHeaderText {
             get {
@@ -87,6 +87,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Проблеми.
+        /// </summary>
+        public static string Incidents {
+            get {
+                return ResourceManager.GetString("Incidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Последно обновен на.
         /// </summary>
         public static string LastUpdatedColumnHeaderText {
@@ -96,11 +105,56 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Маркирано.
+        /// </summary>
+        public static string Marked {
+            get {
+                return ResourceManager.GetString("Marked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Маркирано за преглед.
+        /// </summary>
+        public static string MarkedForReview {
+            get {
+                return ResourceManager.GetString("MarkedForReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Проблеми с приоритет.
         /// </summary>
-        public static string PrimaryTasksHeaderText {
+        public static string PrimaryIncidentsHeaderText {
             get {
-                return ResourceManager.GetString("PrimaryTasksHeaderText", resourceCulture);
+                return ResourceManager.GetString("PrimaryIncidentsHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Задачи с приоритет.
+        /// </summary>
+        public static string PrimaryTicketsHeaderText {
+            get {
+                return ResourceManager.GetString("PrimaryTicketsHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Приоритет.
+        /// </summary>
+        public static string PriorityColumnHeaderText {
+            get {
+                return ResourceManager.GetString("PriorityColumnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Маркирано за преглед.
+        /// </summary>
+        public static string ReviewColumnHeaderText {
+            get {
+                return ResourceManager.GetString("ReviewColumnHeaderText", resourceCulture);
             }
         }
         
@@ -119,6 +173,42 @@ namespace TicketTrail.Common {
         public static string StatusColumnHeaderText {
             get {
                 return ResourceManager.GetString("StatusColumnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Превключване между задачи и проблеми.
+        /// </summary>
+        public static string SwitchBetweenTicketsAndIncidents {
+            get {
+                return ResourceManager.GetString("SwitchBetweenTicketsAndIncidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие на задачата.
+        /// </summary>
+        public static string TicketColumnHeaderText {
+            get {
+                return ResourceManager.GetString("TicketColumnHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Задачи.
+        /// </summary>
+        public static string Tickets {
+            get {
+                return ResourceManager.GetString("Tickets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Задачи.
+        /// </summary>
+        public static string TicketsHeaderTableText {
+            get {
+                return ResourceManager.GetString("TicketsHeaderTableText", resourceCulture);
             }
         }
     }

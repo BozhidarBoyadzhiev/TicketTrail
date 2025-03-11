@@ -159,6 +159,7 @@ public static class InboxSortingHelper
             Id = ticket.Id,
             Title = ticket.Title,
             ProjectName = ticket.Project!.Name,
+            IncidentName = ticket.Incident!.Title,
             Priority = ticket.Priority,
             Status = ticket.Status,
             MarkedForReview = ticket.MarkForReview,

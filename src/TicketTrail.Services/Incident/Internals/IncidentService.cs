@@ -207,10 +207,10 @@ internal class IncidentService : IIncidentService
     public async Task<PageResult<Data.Incident>> GetPagedIncidentsByAssignedUserAsync(PaginationModel paginationParams, string email)
     {
         var query = this.dbContext.Incidents
-            .Include(t => t.AssignedUsers)
-            .Include(t => t.Project)
-            .Where(t => t.AssignedUsers.Any(u => u.Email == email))
-            .OrderByDescending(t => t.CreatedOn);
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Project)
+            .Where(i => i.AssignedUsers.Any(u => u.Email == email))
+            .OrderByDescending(i => i.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

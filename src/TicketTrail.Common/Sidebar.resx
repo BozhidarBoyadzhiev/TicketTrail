@@ -27,7 +27,7 @@
     <data name="SidebarThirdOptionDashboard" xml:space="preserve">
         <value>Табло за управление</value>
     </data>
-    <data name="SidebarForthOptionDocs" xml:space="preserve">
+    <data name="SidebarSixthOptionDocs" xml:space="preserve">
         <value>Документи</value>
     </data>
     <data name="AdminSidebarFirstOptionAddUser" xml:space="preserve">
@@ -50,5 +50,17 @@
     </data>
     <data name="AdminSidebarSecondOptionButton" xml:space="preserve">
         <value>Потребители</value>
+    </data>
+    <data name="NoPriorityTickets" xml:space="preserve">
+        <value>Няма приоритетни задачи</value>
+    </data>
+    <data name="SidebarForthOptionPrimaryTickets" xml:space="preserve">
+        <value>Задачи с приоритет</value>
+    </data>
+    <data name="NoPriorityIncidents" xml:space="preserve">
+        <value>Няма приоритетни проблеми</value>
+    </data>
+    <data name="SidebarFifthOptionPrimaryTickets" xml:space="preserve">
+        <value>Проблеми с приоритет</value>
     </data>
 </root>

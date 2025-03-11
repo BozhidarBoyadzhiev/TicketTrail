@@ -182,7 +182,21 @@
                                     @Project.CreatedText @incident.CreatedOn?.ToString(T.DateFormat)
                                 </p>
 
-                                @(incident.Description?.Length > 140 ? @Project.CannotPreviewText : Html.Raw(incident.Description))
+                                <p class="small mb-3 text-truncate" title="@incident.Description">
+                                    @if (incident.Description != null)
+                                    {
+                                        var plainText = System.Text.RegularExpressions.Regex.Replace(incident.Description, "<.*?>", string.Empty);
+
+                                        if (plainText.Length > 70)
+                                        {
+                                            @(plainText.Substring(0, 70) + "...")
+                                        }
+                                        else
+                                        { 
+                                            @plainText
+                                        }
+                                    }
+                                </p>
 
                                 <div class="mt-auto text-end">
                                     <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@Model.Name" asp-route-incidentId="@incident.Id"

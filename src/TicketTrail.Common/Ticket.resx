@@ -231,4 +231,7 @@
     <data name="VisitIncidentPage" xml:space="preserve">
         <value>Към инцидента</value>
     </data>
+    <data name="NoFilesText" xml:space="preserve">
+        <value>Няма качени файлове</value>
+    </data>
 </root>

@@ -217,7 +217,6 @@ public class TicketsController : Controller
         return await this.CheckUserAccess(model, ticketDb, user!);
     }
 
-    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpGet("uploads/{fileName}")]
     public async Task<IActionResult> GetUploadedFile(string fileName)
     {

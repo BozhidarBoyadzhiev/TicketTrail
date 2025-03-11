@@ -8,12 +8,12 @@
 <table class="table mb-0 text-center">
     <thead>
         <tr>
-            <th>TicketColumnHeaderText</th>
+            <th>@Inbox.TicketColumnHeaderText</th>
             <th>@Inbox.StatusColumnHeaderText</th>
-            <th>PriorityColumnHeaderText</th>
+            <th>@Inbox.PriorityColumnHeaderText</th>
             <th>@Inbox.LastUpdatedColumnHeaderText</th>
-            <th>ReviewColumnHeaderText</th>
-            <th>@Project.ActionsHeaderTableText</th>
+            <th>@Inbox.ReviewColumnHeaderText</th>
+            <th></th>
         </tr>
     </thead>
     <tbody class="text-center">
@@ -39,8 +39,8 @@
                 <td>
                     @if (ticket.MarkedForReview)
                     {
-                        <span class="badge bg-warning" data-bs-toggle="tooltip" title="Marked for Review">
-                            <i class="fas fa-flag"></i> Review
+                        <span class="badge bg-success" data-bs-toggle="tooltip" title="@Inbox.MarkedForReview">
+                            <i class="fa-solid fa-check"></i> @Inbox.Marked
                         </span>
                     }
                     else
@@ -49,15 +49,9 @@
                     }
                 </td>
                 <td>
-                    <a asp-action="Details" 
-                       asp-controller="Ticket"
-                       asp-route-projectName="@ticket.ProjectName"
-                       asp-route-ticketId="@ticket.Id"
-                       class="btn btn-sm btn-edit" 
-                       data-bs-toggle="tooltip" 
-                       data-bs-placement="top" 
-                       title="@T.ReadButtonText">
-                        <i class="mdi mdi-eye"></i>
+                    <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-incidentName="@ticket.IncidentName" asp-route-ticketId="@ticket.Id"
+                       class="btn btn-sm btn-read">
+                        <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
                     </a>
                 </td>
             </tr>
