@@ -115,7 +115,11 @@ public class IncidentController : Controller
     public async Task<IActionResult> Create(string projectName, long projectId)
     {
         var users = await this.userManager.Users.ToListAsync();
-        var userSelectList = users.Select(u => new SelectListItem
+
+        var usersWithUserRole = await this.userManager.GetUsersInRoleAsync(DefaultRoles.User);
+
+        var usersWithoutUserRole = users.Where(u => usersWithUserRole.All(ur => ur.Id != u.Id)).ToList();
+        var userSelectList = usersWithoutUserRole.Select(u => new SelectListItem
         {
             Value = u.Email,
             Text = u.Email,
@@ -144,6 +148,10 @@ public class IncidentController : Controller
 
         var allUsers = await this.userManager.Users.ToListAsync();
 
+        var usersWithUserRole = await this.userManager.GetUsersInRoleAsync(DefaultRoles.User);
+
+        var usersWithoutUserRole = allUsers.Where(u => usersWithUserRole.All(ur => ur.Id != u.Id)).ToList();
+
         var incident = new IncidentViewModel()
         {
             Id = incidentDb!.Id,
@@ -158,7 +166,7 @@ public class IncidentController : Controller
             AssignedUserEmails = (incidentDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
 
-        incident.AvailableUsers = allUsers.Select(u => new SelectListItem
+        incident.AvailableUsers = usersWithoutUserRole.Select(u => new SelectListItem
         {
             Value = u.Email,
             Text = u.Email,

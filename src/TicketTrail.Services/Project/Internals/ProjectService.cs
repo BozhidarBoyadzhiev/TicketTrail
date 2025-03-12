@@ -2,10 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models.Pagination;
+using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Notification.Contracts;
 using TicketTrail.Services.Project.Contracts;
 
@@ -16,15 +19,18 @@ internal class ProjectService : IProjectService
     private readonly EntityContext dbContext;
     private readonly IPaginationService<Data.Project> paginationService;
     private readonly INotificationService notificationService;
+    private readonly UserManager<ApplicationUser> userManager;
 
     public ProjectService(
         EntityContext dbContext,
         IPaginationService<Data.Project> paginationService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        UserManager<ApplicationUser> userManager)
     {
         this.dbContext = dbContext;
         this.paginationService = paginationService;
         this.notificationService = notificationService;
+        this.userManager = userManager;
     }
 
     public async Task<Data.Project> CreateProjectAsync(Data.Project project)
@@ -171,14 +177,24 @@ internal class ProjectService : IProjectService
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 
-    public async Task<PageResult<Data.Project>> GetPagedProjectsAsync(PaginationModel paginationParams)
+    public async Task<PageResult<Data.Project>> GetPagedProjectsAsync(PaginationModel paginationParams, ApplicationUser user)
     {
-        var query = this.dbContext.Projects
+        var roles = await this.userManager.GetRolesAsync(user);
+
+        IQueryable<Data.Project> query = this.dbContext.Projects;
+
+        query = query
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents)
             .Include(p => p.Tickets)
-            .ThenInclude(t => t.Comments)
-            .OrderByDescending(p => p.CreatedOn);
+            .ThenInclude(t => t.Comments);
+
+        if (roles.Contains(DefaultRoles.ProjectManager))
+        {
+            query = query.Where(p => p.AssignedProjMaster.Any(pm => pm.Email == user.Email));
+        }
+
+        query = query.OrderByDescending(p => p.CreatedOn);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

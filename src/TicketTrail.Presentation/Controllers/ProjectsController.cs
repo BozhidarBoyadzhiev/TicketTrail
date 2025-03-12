@@ -45,12 +45,8 @@ public class ProjectsController : Controller
     [HttpGet("/projects")]
     public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
     {
-        var pagedProjects = await this.projectService.GetPagedProjectsAsync(paginationParams);
-
-        if (pagedProjects.Items == null || pagedProjects.Items.Count() == 0)
-        {
-            return this.NotFound();
-        }
+        var user = await this.userManager.GetUserAsync(this.User);
+        var pagedProjects = await this.projectService.GetPagedProjectsAsync(paginationParams, user!);
 
         this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
         this.ViewBag.TotalPages = pagedProjects.TotalPages;
