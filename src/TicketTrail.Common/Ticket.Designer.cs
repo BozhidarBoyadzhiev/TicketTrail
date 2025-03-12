@@ -285,6 +285,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Маркирано.
+        /// </summary>
+        public static string MarkedForReviewHeaderText {
+            get {
+                return ResourceManager.GetString("MarkedForReviewHeaderText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Маркирано за проверка.
         /// </summary>
         public static string MarkedForReviewMessage {

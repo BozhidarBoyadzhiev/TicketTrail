@@ -1,4 +1,4 @@
-﻿@model ProjectsViewModel
+﻿    @model ProjectsViewModel
 @using TicketTrail.Presentation.Helpers
 @{
     Layout = "_Layout";
@@ -40,6 +40,7 @@
                     <th>@Ticket.TitleHeaderText</th>
                     <th>@Ticket.StatusHeaderText</th>
                     <th>@Ticket.PriorityHeaderText</th>
+                    <th>@Ticket.MarkedForReviewHeaderText</th>
                     <th>@Project.CreatedAtHeaderTableText</th>
                     <th>@Project.CreatedByHeaderTableText</th>
                     <th>@Project.UpdateOnByHeaderTableText</th>
@@ -61,6 +62,13 @@
                             <span class="badge bg-@(badgeColors.ContainsKey(ticket.Priority!) ? badgeColors[ticket.Priority!] : "secondary")">
                                 @ticket.Priority
                             </span>
+                        </td>
+                        <td>
+                            @if(ticket.MarkedForReview) {
+                            <i class="fa fa-check text-success"></i>
+                            } else {
+                            <i class="fa fa-times text-danger"></i>
+                            }
                         </td>
                         <td class="text-muted font-weight-bold">
                             @if (ticket.CreatedOn.HasValue)

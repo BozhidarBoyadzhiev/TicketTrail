@@ -48,6 +48,7 @@ public static class ProjectExtensions
                 Status = t.Status,
                 Priority = t.Priority,
                 DueTo = t.DueTo,
+                MarkedForReview = t.MarkForReview,
                 IncidentName = t.Incident!.Title,
                 IncidentId = t.Incident.Id,
                 CreatedOn = t.CreatedOn,

@@ -96,15 +96,6 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Проекти.
-        /// </summary>
-        public static string AdminSidebarThirdOptionProjects {
-            get {
-                return ResourceManager.GetString("AdminSidebarThirdOptionProjects", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Виж всички проекти.
         /// </summary>
         public static string ProjectsFirstButtonSeeAllProjects {
@@ -168,11 +159,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Табло за управление.
+        ///   Looks up a localized string similar to Проекти.
         /// </summary>
-        public static string SidebarThirdOptionDashboard {
+        public static string SidebarThirdOptionProjects {
             get {
-                return ResourceManager.GetString("SidebarThirdOptionDashboard", resourceCulture);
+                return ResourceManager.GetString("SidebarThirdOptionProjects", resourceCulture);
             }
         }
     }

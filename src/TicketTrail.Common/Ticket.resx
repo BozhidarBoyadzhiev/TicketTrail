@@ -234,4 +234,7 @@
     <data name="NoFilesText" xml:space="preserve">
         <value>Няма качени файлове</value>
     </data>
+    <data name="MarkedForReviewHeaderText" xml:space="preserve">
+        <value>Маркирано</value>
+    </data>
 </root>

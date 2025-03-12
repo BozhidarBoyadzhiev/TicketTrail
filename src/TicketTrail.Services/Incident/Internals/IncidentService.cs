@@ -217,25 +217,19 @@ internal class IncidentService : IIncidentService
 
     public async Task<List<Data.Incident>> GetFirstTenRecentIncidents(ApplicationUser user)
     {
-        bool isProjManager = await this.userManager.IsInRoleAsync(user, DefaultRoles.ProjectManager);
-
-        if (isProjManager)
-        {
-            return await this.dbContext.Incidents
-                .Include(i => i.Project)
-                .ThenInclude(p => p!.AssignedProjMaster)
-                .Include(i => i.Tickets)
-                .Where(p => p.Project!.AssignedProjMaster.Any(u => u.Email == user.Email))
-                .OrderByDescending(i => i.CreatedOn)
-                .Take(8)
-                .ToListAsync();
-        }
-
-        return await this.dbContext.Incidents
+        var isAdmin = await this.userManager.IsInRoleAsync(user, DefaultRoles.Admin);
+        var incidents = this.dbContext.Incidents
             .Include(i => i.Project)
             .Include(i => i.Tickets)
-            .OrderByDescending(t => t.CreatedOn)
-            .Take(8)
-            .ToListAsync();
+            .Include(i => i.AssignedUsers)
+            .OrderByDescending(i => i.CreatedOn)
+            .Take(8);
+
+        if (!isAdmin)
+        {
+            return incidents.Where(i => i.AssignedUsers.Any(u => u.Email == user.Email)).ToList();
+        }
+
+        return incidents.ToList();
     }
 }

@@ -24,9 +24,6 @@
     <data name="SidebarSecondOptionInbox" xml:space="preserve">
         <value>Входяща кутия</value>
     </data>
-    <data name="SidebarThirdOptionDashboard" xml:space="preserve">
-        <value>Табло за управление</value>
-    </data>
     <data name="SidebarSixthOptionDocs" xml:space="preserve">
         <value>Документи</value>
     </data>
@@ -36,7 +33,7 @@
     <data name="AdminSidebarSecondOptionManageUsers" xml:space="preserve">
         <value>Управлявай потребител</value>
     </data>
-    <data name="AdminSidebarThirdOptionProjects" xml:space="preserve">
+    <data name="SidebarThirdOptionProjects" xml:space="preserve">
         <value>Проекти</value>
     </data>
     <data name="ProjectsFirstButtonSeeAllProjects" xml:space="preserve">

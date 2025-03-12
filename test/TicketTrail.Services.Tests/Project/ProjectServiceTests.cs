@@ -34,11 +34,9 @@ public class ProjectServiceTests
             Mock.Of<IPaginationService<Data.Project>>(),
             Mock.Of<INotificationService>(),
             userManagerMock.Object);
-    
-        // Act
+
         var projectModel = await sub.GetProjectByIdAsync(1);
-    
-        // Assert
+
         projectModel.Should().NotBeNull();
         projectModel!.Id.Should().Be(1);
         projectModel.Name.Should().Be(project.Name);
