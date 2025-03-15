@@ -2,12 +2,7 @@
 @model IEnumerable<TicketTrail.Data.Incident>
 @{
     Layout = "_Layout";
-    var paginationModel = new PaginationViewModel
-    {
-        CurrentPage = ViewBag.CurrentPage,
-        TotalPages = ViewBag.TotalPages,
-        ActionName = ViewBag.ActionName,
-    };
+    var paginationModel = (PaginationViewModel)ViewBag.PaginationModel;
 }
 
 <div class="card shadow-sm">
@@ -20,14 +15,21 @@
             </span>
         }
 
-        <div class="d-flex justify-content-end align-items-center mb-4">
-            <a class="btn btn-primary" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@ViewBag.ProjectId" asp-action="Create" >
+        <h2 class="text-center mb-4">@Incident.IncidentHeaderText</h2>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterSection">
+                <i class="fas fa-filter me-2"></i>@Filtering.ShowHideFiltersButton
+            </button>
+            <a class="btn btn-primary" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@ViewBag.ProjectId" asp-action="Create">
                 <i class="fas fa-plus me-2"></i>@Incident.IncidentCreateButtonText
             </a>
         </div>
 
-        <h2 class="text-center mb-4">@Incident.IncidentHeaderText</h2>
-
+        <div id="filterSection" class="collapse">
+            <partial name="_IncidentFilter" model="@ViewBag.CurrentFilter" />
+        </div>
+        
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">

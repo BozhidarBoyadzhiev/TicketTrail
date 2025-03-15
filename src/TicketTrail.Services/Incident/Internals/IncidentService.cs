@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Extensions;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Incident.Contracts;
@@ -192,14 +194,17 @@ internal class IncidentService : IIncidentService
             .FirstOrDefaultAsync(p => p.Id == incidentId);
     }
 
-    public async Task<PageResult<Data.Incident>> GetPagedIncidentsAsync(long projectId, PaginationModel paginationParams)
+    public async Task<PageResult<Data.Incident>> GetFilteredPagedIncidentsAsync(long projectId, PaginationModel paginationParams, IncidentFilterModel filterModel)
     {
         var query = this.dbContext.Incidents
             .Include(p => p.AssignedUsers)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Comments)
-            .Where(i => i.ProjectId == projectId)
-            .OrderByDescending(p => p.CreatedOn);
+            .Where(i => i.ProjectId == projectId);
+
+        query = query.ApplyFilters(filterModel);
+
+        query = query.ApplySort(filterModel);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

@@ -33,14 +33,18 @@ public class BreadcrumbService : IBreadcrumbService
         var breadcrumbs = JsonConvert.DeserializeObject<List<BreadcrumbModel>>(breadcrumbsJson) ?? new List<BreadcrumbModel>();
 
         var existingIndex = breadcrumbs.FindIndex(b => b.Url == url);
+        var displayTextLocalized = Breadcrumb.ResourceManager.GetString(displayText) ?? displayText;
 
-        if (existingIndex >= 0)
+        if (breadcrumbs.Count > 0 && breadcrumbs.Last().DisplayText == displayTextLocalized)
+        {
+            breadcrumbs[breadcrumbs.Count - 1].Url = url;
+        }
+        else if (existingIndex >= 0)
         {
             breadcrumbs = breadcrumbs.Take(existingIndex + 1).ToList();
         }
         else
         {
-            var displayTextLocalized = Breadcrumb.ResourceManager.GetString(displayText) ?? displayText;
             breadcrumbs.Add(new BreadcrumbModel { Url = url, DisplayText = displayTextLocalized });
 
             if (breadcrumbs.Count > 10)

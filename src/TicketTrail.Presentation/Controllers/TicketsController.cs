@@ -16,6 +16,7 @@ using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Project.Contracts;
@@ -51,7 +52,8 @@ public class TicketsController : Controller
         string incidentName,
         long incidentId,
         long projectId,
-        [FromQuery] PaginationModel paginationParams)
+        [FromQuery] PaginationModel paginationParams,
+        [FromQuery] TicketFilterModel filterModel)
     {
         var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
         if (projectDb == null)
@@ -59,20 +61,39 @@ public class TicketsController : Controller
             return this.NotFound();
         }
 
-        var pagedResult = await this.ticketService.GetPagedTicketsByProjectIdAndIncidentIdAsync(projectId, incidentId, paginationParams);
+        var pagedResult = await this.ticketService.GetFilteredTicketsByProjectIdAndIncidentIdAsync(projectId, incidentId, paginationParams, filterModel);
+
+        var paginationViewModel = new PaginationViewModel
+        {
+            CurrentPage = pagedResult.CurrentPage,
+            TotalPages = pagedResult.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+            RouteValues = new Dictionary<string, string>
+            {
+                { "projectName", projectName },
+                { "projectId", projectId.ToString() },
+                { "incidentName", incidentName },
+                { "incidentId", incidentId.ToString() },
+            },
+        };
+
+        foreach (var prop in typeof(TicketFilterModel).GetProperties())
+        {
+            var value = prop.GetValue(filterModel);
+            if (value != null)
+            {
+                paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+            }
+        }
 
         this.ViewBag.IncidentName = incidentName;
         this.ViewBag.IncidentId = incidentId;
+        this.ViewBag.ProjectName = projectName;
+        this.ViewBag.ProjectId = projectId;
+        this.ViewBag.CurrentFilter = filterModel;
+        this.ViewBag.PaginationModel = paginationViewModel;
 
         var projectViewModel = projectDb.ToViewModel(tickets: pagedResult.Items!);
-        projectViewModel.CurrentPage = pagedResult.CurrentPage;
-        projectViewModel.TotalPages = pagedResult.TotalPages;
-        projectViewModel.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString();
-        projectViewModel.RouteValues = new Dictionary<string, string>
-        {
-            { "projectName", projectName },
-            { "projectId", projectId.ToString() },
-        };
 
         this.TempData["TicketSourcePage"] = "Tickets";
 

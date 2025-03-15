@@ -9,5 +9,5 @@ public class PaginationViewModel
     public bool HasPreviousPage => this.CurrentPage > 1;
     public bool HasNextPage => this.CurrentPage < this.TotalPages;
     public string? ActionName { get; set; }
-    public Dictionary<string, string>? RouteValues { get; set; }
+    public Dictionary<string, string> RouteValues { get; set; } = new Dictionary<string, string>();
 }

@@ -375,6 +375,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Причината за поява е задължително поле.
+        /// </summary>
+        public static string RootCauseRequiredErrorMessage {
+            get {
+                return ResourceManager.GetString("RootCauseRequiredErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Сериозност.
         /// </summary>
         public static string SeverityHeaderText {

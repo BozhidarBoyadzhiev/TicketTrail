@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Extensions;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Notification.Contracts;
@@ -290,11 +292,14 @@ internal class TicketService : ITicketService
         return comment;
     }
 
-    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams)
+    public async Task<PageResult<Data.Ticket>> GetFilteredTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams, TicketFilterModel filterModel)
     {
         var query = this.dbContext.Tickets
-            .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId)
-            .OrderByDescending(t => t.CreatedOn);
+            .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId);
+
+        query = query.ApplyFilters(filterModel);
+
+        query = query.ApplySort(filterModel);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
@@ -303,26 +308,23 @@ internal class TicketService : ITicketService
     {
         bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
 
-        if (isQaTester)
-        {
-            return await this.dbContext.Tickets
-                .Include(t => t.Project)
-                .Include(t => t.Incident)
-                .Include(t => t.AssignedUsers)
-                .Where(t => t.Incident!.AssignedUsers.Any(u => u.Email == user.Email) && t.MarkForReview == true)
-                .OrderByDescending(t => t.UpdatedOn)
-                .Take(8)
-                .ToListAsync();
-        }
-
-        return await this.dbContext.Tickets
+        var query = this.dbContext.Tickets
             .Include(t => t.Project)
             .Include(t => t.Incident)
             .Include(t => t.AssignedUsers)
-            .Where(t => t.AssignedUsers.Any(u => u.Email == user.Email) && t.Status != TicketTrail.Common.Ticket.ClosedText)
             .OrderByDescending(t => t.CreatedOn)
-            .Take(8)
-            .ToListAsync();
+            .Take(8);
+
+        if (isQaTester)
+        {
+            query = query.Where(t => t.Incident!.AssignedUsers.Any(u => u.Email == user.Email) && t.MarkForReview == true);
+        }
+        else
+        {
+            query = query.Where(t => t.AssignedUsers.Any(u => u.Email == user.Email) && t.Status != TicketTrail.Common.Ticket.ClosedText);
+        }
+
+        return await query.ToListAsync();
     }
 
     public async Task<Data.Ticket> MarkForReview(string email, long ticketId)

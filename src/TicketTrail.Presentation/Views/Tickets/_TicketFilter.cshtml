@@ -1,0 +1,112 @@
+﻿@model TicketTrail.Services.Common.Models.Filtering.TicketFilterModel
+
+<div class="card shadow mb-4 border-0 rounded-3">
+    <div class="card-header bg-primary bg-gradient text-white py-3">
+        <h5 class="mb-0"><i class="fas fa-filter me-2"></i>@Filtering.FiltersHeader</h5>
+    </div>
+    <div class="card-body bg-light">
+        <form method="get" class="row g-4">
+            <input type="hidden" name="projectName" value="@ViewBag.ProjectName" />
+            <input type="hidden" name="projectId" value="@ViewBag.ProjectId" />
+            <input type="hidden" name="incidentId" value="@ViewBag.IncidentId" />
+            <input type="hidden" name="incidentName" value="@ViewBag.IncidentName" />
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.StatusText</label>
+                <select name="Status" class="form-select border-0 shadow-sm">
+                    <option value="">@Filtering.All</option>
+                    <option value="@Ticket.OpenText" selected="@(Model?.Status == Ticket.OpenText)">@Ticket.OpenText</option>
+                    <option value="@Ticket.InProgressText" selected="@(Model?.Status == Ticket.InProgressText)">@Ticket.InProgressText</option>
+                    <option value="@Ticket.ClosedText" selected="@(Model?.Status == Ticket.ClosedText)">@Ticket.ClosedText</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.PriorityText</label>
+                <select name="Priority" class="form-select border-0 shadow-sm">
+                    <option value="">@Filtering.All</option>
+                    <option value="@Ticket.HighText" selected="@(Model?.Priority == Ticket.HighText)">@Ticket.HighText</option>
+                    <option value="@Ticket.MediumText" selected="@(Model?.Priority == Ticket.MediumText)">@Ticket.MediumText</option>
+                    <option value="@Ticket.LowText" selected="@(Model?.Priority == Ticket.LowText)">@Ticket.LowText</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.TypeOfSort</label>
+                <select name="SortBy" class="form-select border-0 shadow-sm">
+                    <option value="CreatedOn" selected="@(Model?.SortBy == "CreatedOn")">@Filtering.DateOfCreation</option>
+                    <option value="UpdatedOn" selected="@(Model?.SortBy == "UpdatedOn")">@Filtering.DateOfUpdation</option>
+                    <option value="Title" selected="@(Model?.SortBy == "Title")">@Filtering.TitleText</option>
+                    <option value="Status" selected="@(Model?.SortBy == "Status")"> @Filtering.StatusText</option>
+                    <option value="Priority" selected="@(Model?.SortBy == "Priority")">@Filtering.PriorityText</option>
+                    <option value="MarkedForReview" selected="@(Model?.SortBy == "MarkedForReview")">@Filtering.MarkedForReview</option>
+                    <option value="DueTo" selected="@(Model?.SortBy == "DueTo")">@Filtering.DateOfDueTo</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.AscDescFiltring</label>
+                <select name="Ascending" class="form-select border-0 shadow-sm">
+                    <option value="true" selected="@(Model?.Ascending == true)">@Filtering.AscendingText</option>
+                    <option value="false" selected="@(Model?.Ascending == false)">@Filtering.DesendingText</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border-0 shadow-sm p-3 rounded-3 bg-white">
+                    <label class="form-label mb-3 fw-bold">@Filtering.FromToCreationDate</label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
+                                <input type="date" class="form-control border-0 shadow-sm" name="CreatedAfter"
+                                       value="@(Model?.CreatedAfter?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
+                                <input type="date" class="form-control border-0 shadow-sm" name="CreatedBefore"
+                                       value="@(Model?.CreatedBefore?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border-0 shadow-sm p-3 rounded-3 bg-white">
+                    <label class="form-label mb-3 fw-bold">@Filtering.FromToDueDate</label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
+                                <input type="date" class="form-control border-0 shadow-sm" name="DueAfter"
+                                       value="@(Model?.DueAfter?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
+                                <input type="date" class="form-control border-0 shadow-sm" name="DueBefore"
+                                       value="@(Model?.DueBefore?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="d-flex gap-3 justify-content-end border-top pt-4">
+                    <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@ViewBag.ProjectId" asp-route-projectName="@ViewBag.ProjectName"
+                       asp-route-incidentId="@ViewBag.IncidentId" asp-route-incidentName="@ViewBag.IncidentName"
+                       class="btn btn-outline-secondary border-0 shadow-sm">
+                        <i class="fas fa-undo me-2"></i>@Filtering.ClearFilters
+                    </a>
+                    <button type="submit" class="btn btn-primary shadow">
+                        <i class="fas fa-filter me-2"></i>@Filtering.ApplyFilters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

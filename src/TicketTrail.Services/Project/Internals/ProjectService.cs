@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
+using TicketTrail.Services.Common.Extensions;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Notification.Contracts;
@@ -177,7 +179,7 @@ internal class ProjectService : IProjectService
             .FirstOrDefaultAsync(p => p.Id == ticketId);
     }
 
-    public async Task<PageResult<Data.Project>> GetPagedProjectsAsync(PaginationModel paginationParams, ApplicationUser user)
+    public async Task<PageResult<Data.Project>> GetFilteredPagedProjectsAsync(PaginationModel paginationParams, ApplicationUser user, ProjectFilterModel filterModel)
     {
         var roles = await this.userManager.GetRolesAsync(user);
 
@@ -194,7 +196,9 @@ internal class ProjectService : IProjectService
             query = query.Where(p => p.AssignedProjMaster.Any(pm => pm.Email == user.Email));
         }
 
-        query = query.OrderByDescending(p => p.CreatedOn);
+        query = query.ApplyFilters(filterModel);
+
+        query = query.ApplySort(filterModel);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

@@ -69,11 +69,137 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Приложи филтрите.
+        /// </summary>
+        public static string ApplyFilters {
+            get {
+                return ResourceManager.GetString("ApplyFilters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Посока на сортиране.
+        /// </summary>
+        public static string AscDescFiltring {
+            get {
+                return ResourceManager.GetString("AscDescFiltring", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Възходящо.
+        /// </summary>
+        public static string AscendingText {
+            get {
+                return ResourceManager.GetString("AscendingText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Изчисти филтрите.
+        /// </summary>
+        public static string ClearFilters {
+            get {
+                return ResourceManager.GetString("ClearFilters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дата на създаване.
+        /// </summary>
+        public static string DateOfCreation {
+            get {
+                return ResourceManager.GetString("DateOfCreation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дата на крайния срок.
+        /// </summary>
+        public static string DateOfDueTo {
+            get {
+                return ResourceManager.GetString("DateOfDueTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дата на разрешение.
+        /// </summary>
+        public static string DateOfResolution {
+            get {
+                return ResourceManager.GetString("DateOfResolution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Дата на актуализация.
+        /// </summary>
+        public static string DateOfUpdation {
+            get {
+                return ResourceManager.GetString("DateOfUpdation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Описание.
         /// </summary>
         public static string Description {
             get {
                 return ResourceManager.GetString("Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Низходящо.
+        /// </summary>
+        public static string DesendingText {
+            get {
+                return ResourceManager.GetString("DesendingText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Филтри.
+        /// </summary>
+        public static string FiltersHeader {
+            get {
+                return ResourceManager.GetString("FiltersHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to От.
+        /// </summary>
+        public static string From {
+            get {
+                return ResourceManager.GetString("From", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Период на създаване.
+        /// </summary>
+        public static string FromToCreationDate {
+            get {
+                return ResourceManager.GetString("FromToCreationDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Период на крайния срок.
+        /// </summary>
+        public static string FromToDueDate {
+            get {
+                return ResourceManager.GetString("FromToDueDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Период на разрешаване.
+        /// </summary>
+        public static string FromToResultionDate {
+            get {
+                return ResourceManager.GetString("FromToResultionDate", resourceCulture);
             }
         }
         
@@ -92,6 +218,24 @@ namespace TicketTrail.Common {
         public static string Incidents {
             get {
                 return ResourceManager.GetString("Incidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Брой проблеми.
+        /// </summary>
+        public static string IncidentsCount {
+            get {
+                return ResourceManager.GetString("IncidentsCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Маркирани.
+        /// </summary>
+        public static string MarkedForReview {
+            get {
+                return ResourceManager.GetString("MarkedForReview", resourceCulture);
             }
         }
         
@@ -123,6 +267,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Приоритет.
+        /// </summary>
+        public static string PriorityText {
+            get {
+                return ResourceManager.GetString("PriorityText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Проект.
         /// </summary>
         public static string Project {
@@ -150,11 +303,29 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Задача.
+        ///   Looks up a localized string similar to Сериозност.
         /// </summary>
-        public static string Ticket {
+        public static string SeverityText {
             get {
-                return ResourceManager.GetString("Ticket", resourceCulture);
+                return ResourceManager.GetString("SeverityText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Покажи/Скрий филтрите.
+        /// </summary>
+        public static string ShowHideFiltersButton {
+            get {
+                return ResourceManager.GetString("ShowHideFiltersButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Статус.
+        /// </summary>
+        public static string StatusText {
+            get {
+                return ResourceManager.GetString("StatusText", resourceCulture);
             }
         }
         
@@ -164,6 +335,42 @@ namespace TicketTrail.Common {
         public static string Tickets {
             get {
                 return ResourceManager.GetString("Tickets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Брой задачи.
+        /// </summary>
+        public static string TicketsCount {
+            get {
+                return ResourceManager.GetString("TicketsCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Заглавие.
+        /// </summary>
+        public static string TitleText {
+            get {
+                return ResourceManager.GetString("TitleText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to До.
+        /// </summary>
+        public static string To {
+            get {
+                return ResourceManager.GetString("To", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Сортиране по.
+        /// </summary>
+        public static string TypeOfSort {
+            get {
+                return ResourceManager.GetString("TypeOfSort", resourceCulture);
             }
         }
     }

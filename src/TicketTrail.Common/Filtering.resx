@@ -27,9 +27,6 @@
     <data name="Incident" xml:space="preserve">
         <value>Проблем</value>
     </data>
-    <data name="Ticket" xml:space="preserve">
-        <value>Задача</value>
-    </data>
     <data name="NoDescription" xml:space="preserve">
         <value>Няма описание</value>
     </data>
@@ -53,5 +50,77 @@
     </data>
     <data name="Description" xml:space="preserve">
         <value>Описание</value>
+    </data>
+    <data name="ShowHideFiltersButton" xml:space="preserve">
+        <value>Покажи/Скрий филтрите</value>
+    </data>
+    <data name="AscendingText" xml:space="preserve">
+        <value>Възходящо</value>
+    </data>
+    <data name="DesendingText" xml:space="preserve">
+        <value>Низходящо</value>
+    </data>
+    <data name="FromToCreationDate" xml:space="preserve">
+        <value>Период на създаване</value>
+    </data>
+    <data name="FromToResultionDate" xml:space="preserve">
+        <value>Период на разрешаване</value>
+    </data>
+    <data name="FiltersHeader" xml:space="preserve">
+        <value>Филтри</value>
+    </data>
+    <data name="DateOfCreation" xml:space="preserve">
+        <value>Дата на създаване</value>
+    </data>
+    <data name="DateOfUpdation" xml:space="preserve">
+        <value>Дата на актуализация</value>
+    </data>
+    <data name="TitleText" xml:space="preserve">
+        <value>Заглавие</value>
+    </data>
+    <data name="StatusText" xml:space="preserve">
+        <value>Статус</value>
+    </data>
+    <data name="SeverityText" xml:space="preserve">
+        <value>Сериозност</value>
+    </data>
+    <data name="DateOfResolution" xml:space="preserve">
+        <value>Дата на разрешение</value>
+    </data>
+    <data name="From" xml:space="preserve">
+        <value>От</value>
+    </data>
+    <data name="To" xml:space="preserve">
+        <value>До</value>
+    </data>
+    <data name="ClearFilters" xml:space="preserve">
+        <value>Изчисти филтрите</value>
+    </data>
+    <data name="ApplyFilters" xml:space="preserve">
+        <value>Приложи филтрите</value>
+    </data>
+    <data name="AscDescFiltring" xml:space="preserve">
+        <value>Посока на сортиране</value>
+    </data>
+    <data name="TypeOfSort" xml:space="preserve">
+        <value>Сортиране по</value>
+    </data>
+    <data name="IncidentsCount" xml:space="preserve">
+        <value>Брой проблеми</value>
+    </data>
+    <data name="TicketsCount" xml:space="preserve">
+        <value>Брой задачи</value>
+    </data>
+    <data name="PriorityText" xml:space="preserve">
+        <value>Приоритет</value>
+    </data>
+    <data name="FromToDueDate" xml:space="preserve">
+        <value>Период на крайния срок</value>
+    </data>
+    <data name="DateOfDueTo" xml:space="preserve">
+        <value>Дата на крайния срок</value>
+    </data>
+    <data name="MarkedForReview" xml:space="preserve">
+        <value>Маркирани</value>
     </data>
 </root>

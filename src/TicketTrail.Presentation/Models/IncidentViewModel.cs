@@ -30,6 +30,9 @@ public class IncidentViewModel
     public DateTime? ResolvedOn { get; set; }
     public string? Status { get; set; }
     public string? Severity { get; set; }
+    [Required(
+        ErrorMessageResourceType = typeof(Common.Incident),
+        ErrorMessageResourceName = "RootCauseRequiredErrorMessage")]
     public string? RootCause { get; set; }
     public string? Resolution { get; set; }
     public long ProjectId { get; set; }

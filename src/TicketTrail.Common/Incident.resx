@@ -156,4 +156,7 @@
     <data name="QuickActionsDeleteIncidentButtonText" xml:space="preserve">
         <value>Изтрий проблема</value>
     </data>
+    <data name="RootCauseRequiredErrorMessage" xml:space="preserve">
+        <value>Причината за поява е задължително поле</value>
+    </data>
 </root>

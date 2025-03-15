@@ -15,6 +15,7 @@ using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Project.Contracts;
@@ -43,14 +44,30 @@ public class ProjectsController : Controller
 
     [Breadcrumb("Projects")]
     [HttpGet("/projects")]
-    public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams)
+    public async Task<IActionResult> Projects([FromQuery] PaginationModel paginationParams, [FromQuery] ProjectFilterModel filterModel)
     {
         var user = await this.userManager.GetUserAsync(this.User);
-        var pagedProjects = await this.projectService.GetPagedProjectsAsync(paginationParams, user!);
+        var pagedProjects = await this.projectService.GetFilteredPagedProjectsAsync(paginationParams, user!, filterModel);
 
-        this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
-        this.ViewBag.TotalPages = pagedProjects.TotalPages;
-        this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!;
+        var paginationViewModel = new PaginationViewModel
+        {
+            CurrentPage = pagedProjects.CurrentPage,
+            TotalPages = pagedProjects.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+            RouteValues = new Dictionary<string, string>(),
+        };
+
+        foreach (var prop in typeof(ProjectFilterModel).GetProperties())
+        {
+            var value = prop.GetValue(filterModel);
+            if (value != null)
+            {
+                paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+            }
+        }
+
+        this.ViewBag.CurrentFilter = filterModel;
+        this.ViewBag.PaginationModel = paginationViewModel;
 
         return this.View(pagedProjects.Items);
     }

@@ -13,6 +13,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
 using TicketTrail.Services.AuditLog.Contracts;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Incident.Contracts;
@@ -40,19 +41,42 @@ public class IncidentController : Controller
     [Authorize(Roles = "Admin,ProjectManager")]
     [Breadcrumb("Incidents")]
     [HttpGet("{projectName}/incidents")]
-    public async Task<IActionResult> Incidents(string projectName, long projectId, [FromQuery] PaginationModel paginationParams)
+    public async Task<IActionResult> Incidents(
+        string projectName,
+        long projectId,
+        [FromQuery] PaginationModel paginationParams,
+        [FromQuery] IncidentFilterModel filterModel)
     {
-        var pagedProjects = await this.incidentService.GetPagedIncidentsAsync(projectId, paginationParams);
+        var pagedIncidents = await this.incidentService.GetFilteredPagedIncidentsAsync(projectId, paginationParams, filterModel);
+
+        var paginationViewModel = new PaginationViewModel
+        {
+            CurrentPage = pagedIncidents.CurrentPage,
+            TotalPages = pagedIncidents.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+            RouteValues = new Dictionary<string, string>(),
+        };
+
+        paginationViewModel.RouteValues.Add("projectName", projectName);
+        paginationViewModel.RouteValues.Add("projectId", projectId.ToString());
+
+        foreach (var prop in typeof(IncidentFilterModel).GetProperties())
+        {
+            var value = prop.GetValue(filterModel);
+            if (value != null)
+            {
+                paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+            }
+        }
 
         this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
-        this.ViewBag.CurrentPage = pagedProjects.CurrentPage;
-        this.ViewBag.TotalPages = pagedProjects.TotalPages;
-        this.ViewBag.ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!;
+        this.ViewBag.CurrentFilter = filterModel;
+        this.ViewBag.PaginationModel = paginationViewModel;
 
         this.TempData["IncidentSourcePage"] = "Incidents";
 
-        return this.View(pagedProjects.Items);
+        return this.View(pagedIncidents.Items);
     }
 
     [Breadcrumb("ViewIncident")]
