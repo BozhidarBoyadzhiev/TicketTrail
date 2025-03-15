@@ -201,4 +201,7 @@
     <data name="RegisteredSuccessMessage" xml:space="preserve">
         <value>Успешно регистрирахте потребител</value>
     </data>
+    <data name="ChooseDateAndTimePlaceholder" xml:space="preserve">
+        <value>Изберете дата и час</value>
+    </data>
 </root>

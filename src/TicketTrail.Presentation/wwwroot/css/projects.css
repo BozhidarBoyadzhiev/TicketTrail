@@ -319,3 +319,12 @@
 .user-option:hover {
     background-color: #f8f9fa;
 }
+
+.flatpickr-calendar.arrowTop:before,
+.flatpickr-calendar.arrowTop:after {
+    display: none;
+}
+
+.flatpickr-calendar {
+    margin-bottom: 10px !important;
+}

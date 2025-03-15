@@ -49,14 +49,19 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
-                    <input asp-for="DueTo"
-                           value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
-                           type="datetime-local"
-                           class="form-control form-input"
-                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </span>
+                        <input asp-for="DueTo"
+                               value="@DateTime.Now.ToString(T.DateFormat)"
+                               type="text"
+                               class="form-control form-input"
+                               id="dueTo-datetime"
+                               placeholder="@T.ChooseDateAndTimePlaceholder" />
+                    </div>
                     <span asp-validation-for="DueTo" class="form-error"></span>
                 </div>
-
                 <div class="col-md-6 mb-3">
                     <label asp-for="AssignedUserEmails" class="form-label fw-bold">@Ticket.AssignUserText</label>
                     <select asp-for="AssignedUserEmails"
@@ -89,6 +94,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/due-date-time-picker.js"></script>
     <script src="~/js/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/tickets/select2-setup.js"></script>

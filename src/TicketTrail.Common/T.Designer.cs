@@ -141,6 +141,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Изберете дата и час.
+        /// </summary>
+        public static string ChooseDateAndTimePlaceholder {
+            get {
+                return ResourceManager.GetString("ChooseDateAndTimePlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Потвърди новата парола.
         /// </summary>
         public static string ConfirmNewPasswordPlaceholderText {

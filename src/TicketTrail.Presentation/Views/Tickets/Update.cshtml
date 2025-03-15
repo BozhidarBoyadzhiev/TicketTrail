@@ -55,11 +55,18 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="DueTo" class="form-label fw-bold">@Ticket.TicketDueToFormText</label>
-                    <input asp-for="DueTo"
-                           value="@Model.DueTo?.ToString("yyyy-MM-ddTHH:mm")"
-                           type="datetime-local"
-                           class="form-control form-input"
-                           min="@Model.DueTo?.ToString("yyyy-MM-ddTHH:mm")" />
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </span>
+                        <input asp-for="DueTo"
+                               value="@Model.DueTo?.ToString(T.DateFormat)"
+                               type="text"
+                               class="form-control form-input"
+                               id="dueTo-datetime"
+                               min="@Model.DueTo?.ToString(T.DateFormat)"
+                               placeholder="@T.ChooseDateAndTimePlaceholder" />
+                    </div>
                     <span asp-validation-for="DueTo" class="form-error"></span>
                 </div>
                 <div class="col-md-6 mb-3">
@@ -113,6 +120,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/due-date-time-picker.js"></script>
     <script src="~/js/tickets/preview-modal.js"></script>
     <script src="~/js/tickets/file-uploading.js"></script>
     <script src="~/js/ckeditor.js"></script>

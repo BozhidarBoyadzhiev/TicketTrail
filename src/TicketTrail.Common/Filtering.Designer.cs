@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Избери дата.
+        /// </summary>
+        public static string ChooseFilteringDate {
+            get {
+                return ResourceManager.GetString("ChooseFilteringDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Изчисти филтрите.
         /// </summary>
         public static string ClearFilters {

@@ -123,4 +123,7 @@
     <data name="MarkedForReview" xml:space="preserve">
         <value>Маркирани</value>
     </data>
+    <data name="ChooseFilteringDate" xml:space="preserve">
+        <value>Избери дата</value>
+    </data>
 </root>

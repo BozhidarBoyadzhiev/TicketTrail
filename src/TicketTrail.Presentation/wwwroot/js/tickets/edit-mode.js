@@ -86,7 +86,6 @@ document.addEventListener("DOMContentLoaded", function () {
             closed: 'Затворен'
         };
 
-        // Decode each option value
         const decodedOptions = {
             open: decodeHtmlEntities(options.open),
             inProgress: decodeHtmlEntities(options.inProgress),
@@ -117,7 +116,6 @@ document.addEventListener("DOMContentLoaded", function () {
             high: 'Висок'
         };
 
-        // Decode each option value
         const decodedOptions = {
             low: decodeHtmlEntities(options.low),
             medium: decodeHtmlEntities(options.medium),
@@ -207,7 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (window.role === "Admin") {
             const dueDateDisplay = document.getElementById('due-date-display');
-            const dueDateInput = document.getElementById('due-date-input');
+            const dueDateInput = document.getElementById('dueTo-datetime');
             if (dueDateDisplay && dueDateInput) {
                 dueDateDisplay.style.display = 'none';
                 dueDateInput.style.display = 'block';
@@ -262,7 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById('editModeButtons').style.display = 'none';
 
         const dueDateDisplay = document.getElementById('due-date-display');
-        const dueDateInput = document.getElementById('due-date-input');
+        const dueDateInput = document.getElementById('dueTo-datetime');
         if (dueDateDisplay && dueDateInput) {
             dueDateDisplay.style.display = 'block';
             dueDateInput.style.display = 'none';

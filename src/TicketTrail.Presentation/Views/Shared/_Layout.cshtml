@@ -6,6 +6,7 @@
     <title>TicketTrail</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="~/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="~/vendors/ti-icons/css/themify-icons.css">
     <link rel="stylesheet" href="~/vendors/css/vendor.bundle.base.css">
@@ -34,6 +35,9 @@
         .btn-outline-primary:focus {
             background: #007bff !important;
             color: white !important;
+        }
+        .form-input {
+            border-radius: 6px !important;
         }
     </style>
 </head>
@@ -64,6 +68,8 @@
     <script src="~/js/notifications.js"></script>
     <script src="~/js/searchSuggestions.js"></script>
     <script src="~/js/tooltip.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/bg.js"></script>
     <script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <partial name="_ValidationScriptsPartial"/>
