@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Notification.Contracts;
@@ -11,10 +12,12 @@ namespace TicketTrail.Services.Notification.Internals;
 internal class NotificationService : INotificationService
 {
     private readonly EntityContext dbContext;
+    private readonly UserManager<ApplicationUser> userManager;
 
-    public NotificationService(EntityContext context)
+    public NotificationService(EntityContext context, UserManager<ApplicationUser> userManager)
     {
         this.dbContext = context;
+        this.userManager = userManager;
     }
 
     public async Task CreateNotificationAsync(
@@ -26,7 +29,13 @@ internal class NotificationService : INotificationService
         long? commentId = null,
         long? projectId = null)
     {
+        var createdById = await this.dbContext.Users.FirstOrDefaultAsync(u => u.UserName == createdBy || u.Email == createdBy);
         var (title, message) = await this.GetNotificationContentAsync(projectId, ticketId, incidentId, commentId, type, createdBy);
+
+        if (userId == createdById!.Id)
+        {
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(title))
         {

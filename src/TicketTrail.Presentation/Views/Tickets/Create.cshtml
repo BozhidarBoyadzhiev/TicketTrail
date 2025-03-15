@@ -54,10 +54,11 @@
                             <i class="fa-solid fa-calendar-days"></i>
                         </span>
                         <input asp-for="DueTo"
-                               value="@DateTime.Now.ToString(T.DateFormat)"
+                               value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
                                type="text"
                                class="form-control form-input"
                                id="dueTo-datetime"
+                               min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
                                placeholder="@T.ChooseDateAndTimePlaceholder" />
                     </div>
                     <span asp-validation-for="DueTo" class="form-error"></span>

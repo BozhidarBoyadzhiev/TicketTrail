@@ -3,39 +3,44 @@
     const hiddenContent = document.getElementById("hiddenContent");
 
     function updatePlaceholder() {
-        if (commentBox.innerText.trim() === "") {
+        if (commentBox && commentBox.innerText.trim() === "") {
             commentBox.classList.add("empty");
-        } else {
+        } else if (commentBox) {
             commentBox.classList.remove("empty");
         }
     }
 
-    commentBox.addEventListener("input", function () {
-        let content = commentBox.innerHTML;
+    if (commentBox) {
+        commentBox.addEventListener("input", function () {
+            let content = commentBox.innerHTML;
 
-        const emailPattern = /(@)([\w.-]+@[\w.-]+\.\w+)/g;
-        content = content.replace(emailPattern, (_, atSymbol, email) => {
-            return `<span class="mention"><span class="at-symbol">${atSymbol}</span><span class="email-text">${email}</span></span>`;
+            const emailPattern = /(@)([\w.-]+@[\w.-]+\.\w+)/g;
+            content = content.replace(emailPattern, (_, atSymbol, email) => {
+                return `<span class="mention"><span class="at-symbol">${atSymbol}</span><span class="email-text">${email}</span></span>`;
+            });
+
+            commentBox.innerHTML = content;
+            placeCaretAtEnd(commentBox);
+
+            if (hiddenContent) {
+                hiddenContent.value = commentBox.innerText.replace(/\u00A0/g, " ");
+            }
+
+            updatePlaceholder();
         });
 
-        commentBox.innerHTML = content;
-        placeCaretAtEnd(commentBox);
+        commentBox.addEventListener("keydown", function (e) {
+            if (e.key === " ") {
+                commentBox.innerHTML = commentBox.innerText;
+                placeCaretAtEnd(commentBox);
+            }
+        });
 
-        hiddenContent.value = commentBox.innerText.replace(/\u00A0/g, " ");
+        commentBox.addEventListener("focus", updatePlaceholder);
+        commentBox.addEventListener("blur", updatePlaceholder);
 
         updatePlaceholder();
-    });
-
-
-    commentBox.addEventListener("keydown", function (e) {
-        if (e.key === " ") {
-            commentBox.innerHTML = commentBox.innerText;
-            placeCaretAtEnd(commentBox);
-        }
-    });
-
-    commentBox.addEventListener("focus", updatePlaceholder);
-    commentBox.addEventListener("blur", updatePlaceholder);
+    }
 
     function placeCaretAtEnd(el) {
         el.focus();
@@ -47,10 +52,6 @@
         selection.addRange(range);
     }
 
-    updatePlaceholder();
-});
-
-document.addEventListener("DOMContentLoaded", function () {
     const toggleEditMode = document.getElementById('toggleEditMode');
     const saveChangesBtn = document.getElementById('saveChanges');
     const cancelEditBtn = document.getElementById('cancelEdit');
@@ -61,6 +62,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const assignedUsersList = document.querySelector('.assigned-users-list');
     const editAssignedUsers = document.getElementById('edit-assigned-users');
     const editAttachments = document.getElementById('edit-attachments');
+    const dueDateInput = document.getElementById('dueTo-datetime');
+    const dueDateDisplay = document.getElementById('due-date-display');
+    let flatpickrInstance = null;
 
     let originalValues = {
         title: titleEl?.innerText || '',
@@ -72,6 +76,53 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let editorInstance = null;
     let select2Instance = null;
+
+    function initializeFlatpickr() {
+        if (!dueDateInput) return;
+
+        if (flatpickrInstance) {
+            flatpickrInstance.destroy();
+        }
+
+        const displayDateText = dueDateDisplay ? dueDateDisplay.textContent.trim() : '';
+
+        flatpickrInstance = flatpickr(dueDateInput, {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            altInput: true,
+            altFormat: "d/m/Y в H:i",
+            time_24hr: true,
+            locale: "bg",
+            minDate: new Date().toISOString().split('T')[0],
+            position: "above",
+            allowInput: true,
+            onReady: function(selectedDates, dateStr, instance) {
+                if (instance.altInput) {
+                    instance.altInput.style.maxWidth = '150px';
+                }
+
+                const inputValue = instance.input.value;
+
+                if (inputValue && inputValue.trim() !== '') {
+                    try {
+                        instance.setDate(inputValue, false, instance.config.dateFormat);
+                    } catch (e) {
+                        console.error('Error parsing input date:', e);
+                    }
+                }
+                else if (displayDateText && displayDateText !== '') {
+                    try {
+                        const parsedDate = parseDisplayDate(displayDateText);
+                        if (parsedDate && !isNaN(parsedDate.getTime())) {
+                            instance.setDate(parsedDate, false);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing display date:', e);
+                    }
+                }
+            }
+        });
+    }
 
     function decodeHtmlEntities(text) {
         const textArea = document.createElement('textarea');
@@ -187,7 +238,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (editAttachments) {
             editAttachments.style.display = 'block';
         }
-        
+
         titleEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
         descriptionEl.classList.add('border', 'border-primary', 'p-2', 'rounded');
 
@@ -203,13 +254,10 @@ document.addEventListener("DOMContentLoaded", function () {
         toggleEditMode.style.display = 'none';
         document.getElementById('editModeButtons').style.display = 'block';
 
-        if (window.role === "Admin") {
-            const dueDateDisplay = document.getElementById('due-date-display');
-            const dueDateInput = document.getElementById('dueTo-datetime');
-            if (dueDateDisplay && dueDateInput) {
-                dueDateDisplay.style.display = 'none';
-                dueDateInput.style.display = 'block';
-            }
+        if (dueDateInput && dueDateDisplay) {
+            dueDateDisplay.style.display = 'none';
+            dueDateInput.style.display = 'block';
+            initializeFlatpickr();
         }
 
         ClassicEditor.create(descriptionEl)
@@ -236,6 +284,11 @@ document.addEventListener("DOMContentLoaded", function () {
             select2Instance = null;
         }
 
+        if (flatpickrInstance) {
+            flatpickrInstance.destroy();
+            flatpickrInstance = null;
+        }
+
         if (editAttachments) {
             editAttachments.style.display = 'none';
         }
@@ -259,8 +312,6 @@ document.addEventListener("DOMContentLoaded", function () {
         toggleEditMode.style.display = 'block';
         document.getElementById('editModeButtons').style.display = 'none';
 
-        const dueDateDisplay = document.getElementById('due-date-display');
-        const dueDateInput = document.getElementById('dueTo-datetime');
         if (dueDateDisplay && dueDateInput) {
             dueDateDisplay.style.display = 'block';
             dueDateInput.style.display = 'none';
@@ -278,7 +329,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         throw new Error('Project name could not be determined');
     }
-    
+
     function getIncidentTitle() {
         if (window.ticketData && window.ticketData.incidentTitle) {
             return window.ticketData.incidentTitle;
@@ -291,7 +342,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         throw new Error('Incident title could not be determined');
     }
-
 
     function saveChanges() {
         try {
@@ -377,6 +427,24 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function parseDisplayDate(dateStr) {
+        const parts = dateStr.split(' в ');
+        if (parts.length !== 2) return null;
+
+        const dateParts = parts[0].split('/');
+        const timeParts = parts[1].split(':');
+
+        if (dateParts.length !== 3 || timeParts.length !== 2) return null;
+
+        const day = parseInt(dateParts[0], 10);
+        const month = parseInt(dateParts[1], 10) - 1;
+        const year = parseInt(dateParts[2], 10);
+        const hour = parseInt(timeParts[0], 10);
+        const minute = parseInt(timeParts[1], 10);
+
+        return new Date(year, month, day, hour, minute);
+    }
+    
     if (toggleEditMode) {
         toggleEditMode.addEventListener('click', enableEditMode);
     }
