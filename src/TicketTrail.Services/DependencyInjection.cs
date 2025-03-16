@@ -5,6 +5,8 @@ using TicketTrail.Services.AuditLog.Internals;
 using TicketTrail.Services.Common;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Internals;
+using TicketTrail.Services.Documents.Contracts;
+using TicketTrail.Services.Documents.Internals;
 using TicketTrail.Services.Home.Contracts;
 using TicketTrail.Services.Home.Internals;
 using TicketTrail.Services.Identity;
@@ -29,6 +31,7 @@ public static class DependencyInjection
         services.AddCommonServices(configuration);
         services.AddIdentityServices();
 
+        services.AddScoped<IDocumentsService, DocumentsService>();
         services.AddScoped<ICardsService, CardsService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IProfileService, ProfileService>();
