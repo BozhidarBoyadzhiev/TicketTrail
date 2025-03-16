@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Документи.
+        /// </summary>
+        public static string Documents {
+            get {
+                return ResourceManager.GetString("Documents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Начало.
         /// </summary>
         public static string Home {

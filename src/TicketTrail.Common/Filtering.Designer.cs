@@ -60,7 +60,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Всичко.
+        ///   Looks up a localized string similar to Всички.
         /// </summary>
         public static string All {
             get {
@@ -146,6 +146,15 @@ namespace TicketTrail.Common {
         public static string DateOfUpdation {
             get {
                 return ResourceManager.GetString("DateOfUpdation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Диапазон на датите.
+        /// </summary>
+        public static string DateRange {
+            get {
+                return ResourceManager.GetString("DateRange", resourceCulture);
             }
         }
         
@@ -308,6 +317,15 @@ namespace TicketTrail.Common {
         public static string Projects {
             get {
                 return ResourceManager.GetString("Projects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Тип на отчета.
+        /// </summary>
+        public static string ReportType {
+            get {
+                return ResourceManager.GetString("ReportType", resourceCulture);
             }
         }
         

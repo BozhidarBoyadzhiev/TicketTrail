@@ -1,0 +1,134 @@
+﻿<div class="modal fade" id="pdfGenerationModal" tabindex="-1" aria-labelledby="pdfGenerationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="pdfGenerationModalLabel">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>@Documents.GenerateCustomReportHeader
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="pdfGenerationForm">
+                    <!-- Report Name Section -->
+                    <div class="mb-4">
+                        <label for="reportName" class="form-label fw-bold">@Documents.ReportName</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa fa-pencil"></i></span>
+                            <input type="text" class="form-control" id="reportName" placeholder="@Documents.EnterNameForTheReportPlaceholderText">
+                        </div>
+                    </div>
+
+                    <!-- Date Range Section -->
+                    <div class="card mb-4 border-0 shadow-sm">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fa fa-calendar-range me-2"></i>@Documents.DateRange</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="pdfStartDate" class="form-label">@Documents.StartDate</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa fa-calendar-check-o"></i></span>
+                                        <input type="date" class="form-control" id="pdfStartDate" name="DateRangeAfter"
+                                               value="@(DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")))">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="pdfEndDate" class="form-label">@Documents.EndDate</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa fa-calendar-minus-o"></i></span>
+                                        <input type="date" class="form-control" id="pdfEndDate" name="DateRangeBefore"
+                                               value="@(DateTime.Now.ToString("yyyy-MM-dd"))">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Selection Section -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fa fa-list-check me-2"></i>@Documents.ContentSelection</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="projectSummary" id="includeProjectSummary" checked>
+                                        <label class="form-check-label" for="includeProjectSummary">
+                                            @Documents.ProjectSummary
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="incidentAnalytics" id="includeIncidentAnalytics" checked>
+                                        <label class="form-check-label" for="includeIncidentAnalytics">
+                                            @Documents.IncidentAnalytics
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="ticketMetrics" id="includeTicketMetrics" checked>
+                                        <label class="form-check-label" for="includeTicketMetrics">
+                                            @Documents.TicketMetrics
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="monthlyTrends" id="includeMonthlyTrends" checked>
+                                        <label class="form-check-label" for="includeMonthlyTrends">
+                                            @Documents.MonthlyTrends
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="userAssignments" id="includeUserAssignments" checked>
+                                        <label class="form-check-label" for="includeUserAssignments">
+                                            @Documents.UserAssignments
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="resolutionTimes" id="includeResolutionTimes" checked>
+                                        <label class="form-check-label" for="includeResolutionTimes">
+                                            @Documents.ResolutionTimes
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="priorityDistribution" id="includePriorityDistribution" checked>
+                                        <label class="form-check-label" for="includePriorityDistribution">
+                                            @Documents.PriorityDistribution
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="deadlineCompliance" id="includeDeadlineCompliance" checked>
+                                        <label class="form-check-label" for="includeDeadlineCompliance">
+                                            @Documents.DeadlineCompliance
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" value="rootCauseAnalysis" id="includeRootCauseAnalysis">
+                                        <label class="form-check-label" for="includeRootCauseAnalysis">
+                                            @Documents.RootCauseAnalysis
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="detailedDataTables" id="includeDetailedDataTables">
+                                        <label class="form-check-label" for="includeDetailedDataTables">
+                                            @Documents.DetailedDataTables
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fa fa-x me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="generateReportBtn">
+                    <i class="fa fa-file-earmark-pdf me-1"></i>Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

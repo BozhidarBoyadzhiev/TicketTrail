@@ -25,7 +25,7 @@
         <value>Входяща кутия</value>
     </data>
     <data name="SidebarSixthOptionDocs" xml:space="preserve">
-        <value>Документи</value>
+        <value>Отчети и статистика</value>
     </data>
     <data name="AdminSidebarFirstOptionAddUser" xml:space="preserve">
         <value>Добави потребител</value>
@@ -43,7 +43,7 @@
         <value>Създай нов проект</value>
     </data>
     <data name="AdminSidebarForthOptionAuditLog" xml:space="preserve">
-        <value>Отчет</value>
+        <value>Одит</value>
     </data>
     <data name="AdminSidebarSecondOptionButton" xml:space="preserve">
         <value>Потребители</value>

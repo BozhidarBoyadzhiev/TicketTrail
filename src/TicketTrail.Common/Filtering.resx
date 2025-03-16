@@ -34,7 +34,7 @@
         <value>Потърси проект, проблем или задача...</value>
     </data>
     <data name="All" xml:space="preserve">
-        <value>Всичко</value>
+        <value>Всички</value>
     </data>
     <data name="Projects" xml:space="preserve">
         <value>Проекти</value>
@@ -128,5 +128,11 @@
     </data>
     <data name="FromToUpdationDate" xml:space="preserve">
         <value>Период на обновяване</value>
+    </data>
+    <data name="ReportType" xml:space="preserve">
+        <value>Тип на отчета</value>
+    </data>
+    <data name="DateRange" xml:space="preserve">
+        <value>Диапазон на датите</value>
     </data>
 </root>

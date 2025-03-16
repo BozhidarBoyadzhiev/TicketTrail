@@ -69,7 +69,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Отчет.
+        ///   Looks up a localized string similar to Одит.
         /// </summary>
         public static string AdminSidebarForthOptionAuditLog {
             get {
@@ -150,7 +150,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Документи.
+        ///   Looks up a localized string similar to Отчети и статистика.
         /// </summary>
         public static string SidebarSixthOptionDocs {
             get {

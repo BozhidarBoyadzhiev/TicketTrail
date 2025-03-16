@@ -75,4 +75,7 @@
     <data name="UpdateTicket" xml:space="preserve">
         <value>Актулизирай задача</value>
     </data>
+    <data name="Documents" xml:space="preserve">
+        <value>Документи</value>
+    </data>
 </root>
