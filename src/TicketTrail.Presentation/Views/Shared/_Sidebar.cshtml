@@ -44,21 +44,18 @@
                 </div>
             </li>
         }
-        @if (role == DefaultRoles.Admin)
-        {
-            <partial name="_AdminSidebar" />
-        }
-        else
-        {
-            @await Component.InvokeAsync("PrimaryTickets")
-            @await Component.InvokeAsync("PrimaryIncidents")
-        }
         <li class="nav-item">
             <a asp-controller="Inbox" asp-action="Inbox" class="nav-link">
                 <span class="menu-title">@Sidebar.SidebarSecondOptionInbox</span>
                 <i class="fa fa-inbox menu-icon text-black"></i>
             </a>
         </li>
+        @await Component.InvokeAsync("PrimaryTickets")
+        @await Component.InvokeAsync("PrimaryIncidents")
+        @if (role == DefaultRoles.Admin)
+        {
+            <partial name="_AdminSidebar" />
+        }
         <li class="nav-item">
             <a asp-controller="Home" asp-action="Documents" class="nav-link">
                 <span class="menu-title">@Sidebar.SidebarSixthOptionDocs</span>

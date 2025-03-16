@@ -13,6 +13,6 @@ public interface IIncidentService
     Task<Data.Incident> DeleteIncidentAsync(long incidentId);
     Task<Data.Incident?> GetIncidentByIdAsync(long incidentId);
     Task<PageResult<Data.Incident>> GetFilteredPagedIncidentsAsync(long projectId, PaginationModel paginationParams, IncidentFilterModel filterModel);
-    Task<PageResult<Data.Incident>> GetPagedIncidentsByAssignedUserAsync(PaginationModel paginationParams, string email);
+    Task<PageResult<Data.Incident>> GetFilteredIncidentsByAssignedUserAsync(PaginationModel paginationParams, string email, IncidentFilterModel? filterModel = null);
     Task<List<Data.Incident>> GetFirstTenRecentIncidents(ApplicationUser user);
 }

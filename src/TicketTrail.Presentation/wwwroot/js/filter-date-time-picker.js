@@ -63,4 +63,5 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeDatePickers("input[name='CreatedAfter']", "input[name='CreatedBefore']");
     initializeDatePickers("input[name='ResolvedAfter']", "input[name='ResolvedBefore']");
     initializeDatePickers("input[name='DueAfter']", "input[name='DueBefore']");
+    initializeDatePickers("input[name='UpdateAfter']", "input[name='UpdateBefore']");
 });

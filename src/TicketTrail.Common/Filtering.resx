@@ -126,4 +126,7 @@
     <data name="ChooseFilteringDate" xml:space="preserve">
         <value>Избери дата</value>
     </data>
+    <data name="FromToUpdationDate" xml:space="preserve">
+        <value>Период на обновяване</value>
+    </data>
 </root>

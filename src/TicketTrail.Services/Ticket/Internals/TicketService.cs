@@ -238,14 +238,17 @@ internal class TicketService : ITicketService
         return ticket!;
     }
 
-    public async Task<PageResult<Data.Ticket>> GetPagedTicketsByAssignedUserAsync(PaginationModel paginationParams, string email)
+    public async Task<PageResult<Data.Ticket>> GetFilteredTicketsByAssignedUserAsync(PaginationModel paginationParams, string email, TicketFilterModel? ticketFilterModel = null)
     {
         var query = this.dbContext.Tickets
             .Include(t => t.AssignedUsers)
             .Include(t => t.Incident)
             .Include(t => t.Project)
-            .Where(t => t.AssignedUsers.Any(u => u.Email == email))
-            .OrderByDescending(t => t.CreatedOn);
+            .Where(t => t.AssignedUsers.Any(u => u.Email == email));
+
+        query = query.ApplyFilters(ticketFilterModel!);
+
+        query = query.ApplySort(ticketFilterModel!);
 
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }

@@ -31,7 +31,7 @@ public class PrimaryTicketsViewComponent : ViewComponent
         }
 
         var email = user.Email ?? string.Empty;
-        var allTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+        var allTicketsResult = await this.ticketService.GetFilteredTicketsByAssignedUserAsync(
             new PaginationModel { Page = 1, PageSize = int.MaxValue },
             email);
 

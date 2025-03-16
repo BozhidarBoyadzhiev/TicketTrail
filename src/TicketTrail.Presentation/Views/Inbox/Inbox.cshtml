@@ -1,13 +1,7 @@
 ﻿@model InboxViewModel
 @{
     Layout = "_Layout";
-    var paginationModel = new PaginationViewModel
-    {
-        CurrentPage = Model.CurrentPage,
-        TotalPages = Model.TotalPages,
-        ActionName = Model.ActionName,
-        RouteValues = Model.RouteValues
-    };
+    var paginationModel = (PaginationViewModel)ViewBag.PaginationModel;
 }
 
 <link rel="stylesheet" href="~/css/inbox.css">
@@ -40,6 +34,7 @@
         else
         {
             <h2 class="text-white mb-4">@Inbox.PrimaryIncidentsHeaderText</h2>
+            
             <partial name="_IncidentPrimaryTasks" model="Model.PrimaryIncidents" />
         }
     </div>
@@ -57,15 +52,24 @@
                 }
             </h3>
             <div class="table-responsive">
-                <partial name="_Pagination" model="paginationModel"/>
-
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterSection">
+                        <i class="fas fa-filter me-2"></i>@Filtering.ShowHideFiltersButton
+                    </button>
+                </div>
                 @if (Model.ShowTickets)
                 {
-                    <partial name="_TicketsTable" model="Model.AllTickets" />
+                    <div id="filterSection" class="collapse">
+                        <partial name="_InboxTicketFilter" model="@ViewBag.CurrentFilter"/>
+                    </div>
+                    <partial name="_TicketsTable" model="Model.AllTickets"/>
                 }
                 else
                 {
-                    <partial name="_IncidentsTable" model="Model.AllIncidents" />
+                    <div id="filterSection" class="collapse">
+                        <partial name="_InboxIncidentFilter" model="@ViewBag.CurrentFilter"/>
+                    </div>
+                    <partial name="_IncidentsTable" model="Model.AllIncidents"/>
                 }
 
                 <partial name="_Pagination" model="paginationModel"/>

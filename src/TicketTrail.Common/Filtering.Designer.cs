@@ -213,6 +213,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Период на обновяване.
+        /// </summary>
+        public static string FromToUpdationDate {
+            get {
+                return ResourceManager.GetString("FromToUpdationDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Проблем.
         /// </summary>
         public static string Incident {

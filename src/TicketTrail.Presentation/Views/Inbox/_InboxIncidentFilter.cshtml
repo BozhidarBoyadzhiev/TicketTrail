@@ -1,0 +1,112 @@
+﻿@model TicketTrail.Services.Common.Models.Filtering.IncidentFilterModel
+
+<div class="card shadow mb-4 border-0 rounded-3">
+    <div class="card-header bg-primary bg-gradient text-white py-3">
+        <h5 class="mb-0"><i class="fas fa-filter me-2"></i>@Filtering.FiltersHeader</h5>
+    </div>
+    <div class="card-body bg-light">
+        <form method="get" class="row g-4">
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.StatusText</label>
+                <select name="Status" class="form-select border-0 shadow-sm">
+                    <option value="">@Filtering.All</option>
+                    <option value="@Incident.OpenText" selected="@(Model?.Status == Incident.OpenText)">@Incident.OpenText</option>
+                    <option value="@Incident.InProgressText" selected="@(Model?.Status == Incident.InProgressText)">@Incident.InProgressText</option>
+                    <option value="@Incident.ClosedText" selected="@(Model?.Status == Incident.ClosedText)">@Incident.ClosedText</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.SeverityText</label>
+                <select name="Severity" class="form-select border-0 shadow-sm">
+                    <option value="">@Filtering.All</option>
+                    <option value="@Incident.CriticalText" selected="@(Model?.Severity == Incident.CriticalText)">@Incident.CriticalText</option>
+                    <option value="@Incident.MediumText" selected="@(Model?.Severity == Incident.MediumText)">@Incident.MediumText</option>
+                    <option value="@Incident.LowText" selected="@(Model?.Severity == Incident.LowText)">@Incident.LowText</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.TypeOfSort</label>
+                <select name="SortBy" class="form-select border-0 shadow-sm">
+                    <option value="CreatedOn" selected="@(Model?.SortBy == "CreatedOn")">@Filtering.DateOfCreation</option>
+                    <option value="UpdatedOn" selected="@(Model?.SortBy == "UpdatedOn")">@Filtering.DateOfUpdation</option>
+                    <option value="Title" selected="@(Model?.SortBy == "Title")">@Filtering.TitleText</option>
+                    <option value="Status" selected="@(Model?.SortBy == "Status")"> @Filtering.StatusText</option>
+                    <option value="Severity" selected="@(Model?.SortBy == "Severity")">@Filtering.SeverityText</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.AscDescFiltring</label>
+                <select name="Ascending" class="form-select border-0 shadow-sm">
+                    <option value="false" selected="@(Model?.Ascending == false)">@Filtering.DesendingText</option>
+                    <option value="true" selected="@(Model?.Ascending == true)">@Filtering.AscendingText</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border-0 shadow-sm p-3 rounded-3 bg-white">
+                    <label class="form-label mb-3 fw-bold">@Filtering.FromToCreationDate</label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="CreatedAfter"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(Model?.CreatedAfter?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="CreatedBefore"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(Model?.CreatedBefore?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border-0 shadow-sm p-3 rounded-3 bg-white">
+                    <label class="form-label mb-3 fw-bold">@Filtering.FromToUpdationDate</label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="UpdatedBefore"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(Model?.UpdatedBefore?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="UpdatedAfter"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(Model?.UpdatedAfter?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="page" value="1" />
+            <input type="hidden" name="viewType" value="incidents" />
+            <div class="col-12">
+                <div class="d-flex gap-3 justify-content-end border-top pt-4">
+                    <button type="button" id="clearFiltersBtn" class="btn btn-outline-secondary border-0 shadow-sm">
+                        <i class="fas fa-undo me-2"></i>@Filtering.ClearFilters
+                    </button>
+                    <button type="submit" class="btn btn-primary shadow">
+                        <i class="fas fa-filter me-2"></i>@Filtering.ApplyFilters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="~/js/filter-date-time-picker.js"></script>

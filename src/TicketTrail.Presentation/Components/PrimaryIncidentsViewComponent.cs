@@ -33,7 +33,7 @@ public class PrimaryIncidentsViewComponent : ViewComponent
         }
 
         var email = user.Email ?? string.Empty;
-        var allTicketsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
+        var allTicketsResult = await this.incidentService.GetFilteredIncidentsByAssignedUserAsync(
             new PaginationModel { Page = 1, PageSize = int.MaxValue },
             email);
 

@@ -9,6 +9,7 @@ using TicketTrail.Data;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Helpers;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Identity.Constants;
 using TicketTrail.Services.Incident.Contracts;
@@ -35,7 +36,11 @@ public class InboxController : Controller
 
     [Breadcrumb("Inbox")]
     [HttpGet("/inbox")]
-    public async Task<IActionResult> Inbox([FromQuery] PaginationModel paginationParams, string viewType = "")
+    public async Task<IActionResult> Inbox(
+        [FromQuery] PaginationModel paginationParams,
+        string viewType = "",
+        [FromQuery] IncidentFilterModel? incidentFilter = null,
+        [FromQuery] TicketFilterModel? ticketFilter = null)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         if (user == null)
@@ -65,13 +70,34 @@ public class InboxController : Controller
 
         if (showTickets || isUser)
         {
-            var allTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+            var allTicketsResult = await this.ticketService.GetFilteredTicketsByAssignedUserAsync(
                 new PaginationModel { Page = 1, PageSize = int.MaxValue },
-                email);
+                email,
+                ticketFilter);
 
-            var pagedTicketsResult = await this.ticketService.GetPagedTicketsByAssignedUserAsync(
+            var pagedTicketsResult = await this.ticketService.GetFilteredTicketsByAssignedUserAsync(
                 paginationParams,
-                email);
+                email,
+                ticketFilter);
+
+            var paginationViewModel = new PaginationViewModel
+            {
+                CurrentPage = pagedTicketsResult.CurrentPage,
+                TotalPages = pagedTicketsResult.TotalPages,
+                ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+                RouteValues = new Dictionary<string, string>(),
+            };
+
+            paginationViewModel.RouteValues.Add("viewType", "tickets");
+
+            foreach (var prop in typeof(IncidentFilterModel).GetProperties())
+            {
+                var value = prop.GetValue(incidentFilter);
+                if (value != null)
+                {
+                    paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+                }
+            }
 
             if (allTicketsResult?.Items == null || pagedTicketsResult?.Items == null)
             {
@@ -80,19 +106,39 @@ public class InboxController : Controller
 
             viewModel.PrimaryTickets = InboxSortingHelper.GetPriorityTickets(allTicketsResult.Items);
             viewModel.AllTickets = InboxSortingHelper.MapTicketsToViewModel(pagedTicketsResult.Items);
-            viewModel.CurrentPage = pagedTicketsResult.CurrentPage;
-            viewModel.TotalPages = pagedTicketsResult.TotalPages;
+            this.ViewBag.PaginationModel = paginationViewModel;
         }
 
         if (!showTickets && !isUser)
         {
-            var allIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
+            var allIncidentsResult = await this.incidentService.GetFilteredIncidentsByAssignedUserAsync(
                 new PaginationModel { Page = 1, PageSize = int.MaxValue },
-                email);
+                email,
+                incidentFilter!);
 
-            var pagedIncidentsResult = await this.incidentService.GetPagedIncidentsByAssignedUserAsync(
+            var pagedIncidentsResult = await this.incidentService.GetFilteredIncidentsByAssignedUserAsync(
                 paginationParams,
-                email);
+                email,
+                incidentFilter!);
+
+            var paginationViewModel = new PaginationViewModel
+            {
+                CurrentPage = pagedIncidentsResult.CurrentPage,
+                TotalPages = pagedIncidentsResult.TotalPages,
+                ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+                RouteValues = new Dictionary<string, string>(),
+            };
+
+            paginationViewModel.RouteValues.Add("viewType", "incidents");
+
+            foreach (var prop in typeof(IncidentFilterModel).GetProperties())
+            {
+                var value = prop.GetValue(incidentFilter);
+                if (value != null)
+                {
+                    paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+                }
+            }
 
             if (allIncidentsResult?.Items == null || pagedIncidentsResult?.Items == null)
             {
@@ -101,16 +147,7 @@ public class InboxController : Controller
 
             viewModel.PrimaryIncidents = InboxSortingHelper.GetPriorityIncidents(allIncidentsResult.Items);
             viewModel.AllIncidents = InboxSortingHelper.MapIncidentsToViewModels(pagedIncidentsResult.Items);
-            viewModel.CurrentPage = pagedIncidentsResult.CurrentPage;
-            viewModel.TotalPages = pagedIncidentsResult.TotalPages;
-        }
-
-        if (!isUser)
-        {
-            viewModel.RouteValues = new Dictionary<string, string>
-            {
-                { "viewType", showTickets ? "tickets" : "incidents" },
-            };
+            this.ViewBag.PaginationModel = paginationViewModel;
         }
 
         return this.View(viewModel);
