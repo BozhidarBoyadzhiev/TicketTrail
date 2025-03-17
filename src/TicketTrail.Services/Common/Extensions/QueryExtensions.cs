@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Models.Filtering;
 
@@ -201,6 +202,37 @@ public static class QueryExtensions
         return query.ApplyBaseFilters(filter);
     }
 
+    public static IQueryable<Data.Project> ApplyFilters(this IQueryable<Data.Project> query, ReportFilterModel filter)
+    {
+        if (filter == null)
+        {
+            return query;
+        }
+
+        query = query.ApplyBaseFilters(filter);
+
+        if (!string.IsNullOrEmpty(filter.EntityType))
+        {
+            if (filter.EntityType.Equals(TicketTrail.Common.Filtering.Incidents, StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => p.Incidents.Any());
+            }
+            else if (filter.EntityType.Equals(TicketTrail.Common.Filtering.Tickets, StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => p.Tickets.Any());
+            }
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            query = query.Where(p =>
+                p.Tickets.Any(t => t.Status == filter.Status) ||
+                p.Incidents.Any(i => i.Status == filter.Status));
+        }
+
+        return query.ApplyBaseFilters(filter);
+    }
+
     public static IQueryable<Data.Project> ApplySort(this IQueryable<Data.Project> query, ProjectFilterModel filter)
     {
         if (filter == null || string.IsNullOrEmpty(filter.SortBy))
@@ -220,15 +252,91 @@ public static class QueryExtensions
         };
     }
 
+    public static IQueryable<Data.Project> ApplySort(this IQueryable<Data.Project> query, ReportFilterModel filter)
+    {
+        if (filter == null || string.IsNullOrEmpty(filter.SortBy))
+        {
+            return query.OrderByDescending(p => p.CreatedOn);
+        }
+
+        return filter.SortBy.ToLower() switch
+        {
+            "status" => SortByStatus(query, filter.Ascending, filter.EntityType),
+
+            "type" => SortByEntityType(query, filter.Ascending, filter.EntityType),
+
+            _ => query.ApplyBaseSort(filter),
+        };
+    }
+
     public static IQueryable<Data.Incident> OrderBySeverity(this IQueryable<Data.Incident> query, bool ascending)
     {
         if (ascending)
         {
-            return query.OrderBy(i => i.Severity == "критична" ? 3 : (i.Severity == "средна" ? 2 : 1));
+            return query.OrderBy(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
         }
         else
         {
-            return query.OrderByDescending(i => i.Severity == "критична" ? 3 : (i.Severity == "средна" ? 2 : 1));
+            return query.OrderByDescending(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
+        }
+    }
+
+    private static IQueryable<Data.Project> SortByStatus(
+        IQueryable<Data.Project> query,
+        bool ascending,
+        string? entityType)
+    {
+        bool checkTickets = string.IsNullOrEmpty(entityType) ||
+                           entityType.Equals(TicketTrail.Common.Filtering.Tickets, StringComparison.OrdinalIgnoreCase);
+
+        bool checkIncidents = string.IsNullOrEmpty(entityType) ||
+                             entityType.Equals(TicketTrail.Common.Filtering.Incidents, StringComparison.OrdinalIgnoreCase);
+
+        if (checkTickets && !checkIncidents)
+        {
+            return ascending
+                ? query.OrderBy(p => p.Tickets.Any() ?
+                    GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0)
+                : query.OrderByDescending(p => p.Tickets.Any() ?
+                    GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0);
+        }
+
+        if (checkIncidents && !checkTickets)
+        {
+            return ascending
+                ? query.OrderBy(p => p.Incidents.Any() ?
+                    GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) : 0)
+                : query.OrderByDescending(p => p.Incidents.Any() ?
+                    GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) : 0);
+        }
+
+        return ascending
+            ? query.OrderBy(p =>
+                p.Incidents.Any() ? GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) :
+                    (p.Tickets.Any() ? GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0))
+            : query.OrderByDescending(p =>
+                p.Incidents.Any() ? GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) :
+                    (p.Tickets.Any() ? GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0));
+    }
+
+    private static IQueryable<Data.Project> SortByEntityType(
+        IQueryable<Data.Project> query,
+        bool ascending,
+        string? entityType)
+    {
+        if (ascending)
+        {
+            return query.OrderBy(p =>
+                (p.Incidents.Any() && p.Tickets.Any()) ? 3 :
+                (p.Incidents.Any() ? 2 :
+                (p.Tickets.Any() ? 1 : 0)));
+        }
+        else
+        {
+            return query.OrderByDescending(p =>
+                (p.Incidents.Any() && p.Tickets.Any()) ? 3 :
+                (p.Incidents.Any() ? 2 :
+                (p.Tickets.Any() ? 1 : 0)));
         }
     }
 

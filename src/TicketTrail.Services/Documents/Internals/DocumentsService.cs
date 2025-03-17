@@ -1,6 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Extensions;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Documents.Contracts;
 using TicketTrail.Services.Documents.Models;
 
@@ -15,57 +20,118 @@ public class DocumentsService : IDocumentsService
         this.dbContext = dbContext;
     }
 
-    public SystemStatisticsModel GetSystemStatistics()
+    public async Task<SystemStatisticsModel> GetSystemStatistics(ReportFilterModel reportFilterModel)
     {
-        DateTime today = DateTime.Today;
-        DateTime firstDayOfLastMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
-        DateTime lastDayOfLastMonth = firstDayOfLastMonth.AddMonths(1).AddDays(-1);
+        var projects = await this.SystemStatistics(reportFilterModel);
 
-        var totalProjects = this.dbContext.Projects.Count();
+        int totalProjects = projects.Count;
 
-        var incidents = this.dbContext.Incidents
-            .Where(i => i.CreatedOn >= firstDayOfLastMonth && i.CreatedOn <= lastDayOfLastMonth)
-            .ToList();
+        var allIncidents = projects.SelectMany(p => p.Incidents).ToList();
+        int totalIncidents = allIncidents.Count;
+        int resolvedIncidents = allIncidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText);
+        int criticalIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.CriticalText);
+        int mediumIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.MediumText);
+        int lowIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText);
 
-        if (!incidents.Any())
+        var allTickets = projects.SelectMany(p => p.Tickets).ToList();
+        int totalTickets = allTickets.Count;
+        int openTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.OpenText || t.Status == TicketTrail.Common.Ticket.InProgressText);
+        int closedTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
+        int overdueTickets = allTickets.Count(t => t.DueTo < DateTime.Now && t.Status != TicketTrail.Common.Ticket.ClosedText);
+
+        var lastMonthFilter = new ReportFilterModel
         {
-            incidents = this.dbContext.Incidents.ToList();
-        }
+            CreatedAfter = reportFilterModel.CreatedAfter?.AddMonths(-1),
+            CreatedBefore = reportFilterModel.CreatedBefore?.AddMonths(-1),
+        };
 
-        var totalIncidents = incidents.Count;
-        var resolvedIncidents = incidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText);
-        var criticalIncidents = incidents.Count(i => i.Severity == TicketTrail.Common.Incident.CriticalText);
-        var mediumIncidents = incidents.Count(i => i.Severity == TicketTrail.Common.Incident.MediumText);
-        var lowIncidents = incidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText);
+        var lastMonthProjects = await this.SystemStatistics(lastMonthFilter);
+        var lastMonthIncidents = lastMonthProjects.SelectMany(p => p.Incidents).ToList();
+        var lastMonthTickets = lastMonthProjects.SelectMany(p => p.Tickets).ToList();
 
-        var tickets = this.dbContext.Tickets
-            .Where(t => t.CreatedOn >= firstDayOfLastMonth && t.CreatedOn <= lastDayOfLastMonth)
-            .ToList();
-
-        if (!tickets.Any())
-        {
-            tickets = this.dbContext.Tickets.ToList();
-        }
-
-        var totalTickets = tickets.Count;
-        var openTickets = tickets.Count(t => t.Status == TicketTrail.Common.Ticket.OpenText || t.Status == TicketTrail.Common.Ticket.InProgressText);
-        var closedTickets = tickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
-        var overdueTickets = tickets.Count(t => t.DueTo < today && t.Status != TicketTrail.Common.Ticket.ClosedText);
+        double projectsChange = this.CalculatePercentageChange(lastMonthProjects.Count, totalProjects);
+        double incidentsChange = this.CalculatePercentageChange(lastMonthIncidents.Count, totalIncidents);
+        double ticketsChange = this.CalculatePercentageChange(lastMonthTickets.Count, totalTickets);
 
         var model = new SystemStatisticsModel()
         {
             TotalProjects = totalProjects,
+            ProjectsChange = projectsChange,
             TotalIncidents = totalIncidents,
+            IncidentsChange = incidentsChange,
             ResolvedIncidents = resolvedIncidents,
             CriticalIncidents = criticalIncidents,
             MediumIncidents = mediumIncidents,
             LowIncidents = lowIncidents,
             TotalTickets = totalTickets,
+            TicketsChange = ticketsChange,
             OpenTickets = openTickets,
             ClosedTickets = closedTickets,
             OverdueTickets = overdueTickets,
         };
 
+        model.MonthlyTrends = await this.GetMonthlyTrends(reportFilterModel);
+
         return model;
+    }
+
+    private async Task<List<Data.Project>> SystemStatistics(ReportFilterModel reportFilterModel)
+    {
+        IQueryable<Data.Project> query = this.dbContext.Projects
+            .Include(p => p.AssignedProjMaster)
+            .Include(p => p.Incidents)
+            .ThenInclude(i => i.AssignedUsers)
+            .Include(p => p.Tickets).ThenInclude(t => t.Comments)
+            .Include(p => p.Tickets).ThenInclude(t => t.AssignedUsers);
+
+        query = query.ApplyFilters(reportFilterModel);
+
+        query = query.ApplySort(reportFilterModel);
+
+        return await query.ToListAsync();
+    }
+
+    private double CalculatePercentageChange(int oldValue, int newValue)
+    {
+        if (oldValue == 0)
+        {
+            return newValue > 0 ? 100 : 0;
+        }
+
+        return Math.Round(((double)(newValue - oldValue) / oldValue) * 100, 1);
+    }
+
+    private async Task<MonthlyTrendModel> GetMonthlyTrends(ReportFilterModel reportFilterModel)
+    {
+        var endDate = reportFilterModel.CreatedBefore ?? DateTime.Now;
+        var startDate = endDate.AddMonths(-5);
+
+        var monthlyTrends = new MonthlyTrendModel();
+        monthlyTrends.Months = new List<string>();
+        monthlyTrends.NewProjects = new List<int>();
+        monthlyTrends.NewIncidents = new List<int>();
+        monthlyTrends.NewTickets = new List<int>();
+
+        for (var date = startDate; date <= endDate; date = date.AddMonths(1))
+        {
+            var monthStart = new DateTime(date.Year, date.Month, 1);
+            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+
+            var monthFilter = new ReportFilterModel
+            {
+                CreatedAfter = monthStart,
+                CreatedBefore = monthEnd,
+            };
+
+            var monthData = await this.SystemStatistics(monthFilter);
+
+            monthlyTrends.Months.Add(date.ToString("MMM"));
+
+            monthlyTrends.NewProjects.Add(monthData.Count(p => p.CreatedOn >= monthStart && p.CreatedOn <= monthEnd));
+            monthlyTrends.NewIncidents.Add(monthData.SelectMany(p => p.Incidents).Count(i => i.CreatedOn >= monthStart && i.CreatedOn <= monthEnd));
+            monthlyTrends.NewTickets.Add(monthData.SelectMany(p => p.Tickets).Count(t => t.CreatedOn >= monthStart && t.CreatedOn <= monthEnd));
+        }
+
+        return monthlyTrends;
     }
 }

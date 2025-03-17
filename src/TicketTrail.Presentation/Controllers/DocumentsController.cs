@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Documents.Contracts;
 
 namespace TicketTrail.Presentation.Controllers;
@@ -18,9 +20,9 @@ public class DocumentsController : Controller
 
     [Breadcrumb("Documents")]
     [HttpGet("documents/")]
-    public IActionResult Documents()
+    public async Task<IActionResult> Documents([FromQuery] ReportFilterModel reportFilterModel)
     {
-        var document = this.documentsService.GetSystemStatistics();
+        var document = await this.documentsService.GetSystemStatistics(reportFilterModel);
 
         var model = new StatisticsViewModel()
         {
@@ -35,6 +37,8 @@ public class DocumentsController : Controller
             ClosedTickets = document.ClosedTickets,
             OverdueTickets = document.OverdueTickets,
         };
+
+        this.ViewBag.CurrentFilter = reportFilterModel;
 
         return this.View(model);
     }

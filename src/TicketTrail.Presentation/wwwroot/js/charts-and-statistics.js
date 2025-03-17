@@ -53,11 +53,23 @@ function calculateGrowth(oldValue, newValue) {
 }
 
 function initializeCharts(statistics) {
+    // Generate the last 6 months dynamically
+    const months = [];
+    const monthNames = ['Яну', 'Фев', 'Мар', 'Апр', 'Май', 'Юни', 'Юли', 'Авг', 'Сеп', 'Окт', 'Ное', 'Дек'];
+    const today = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(today);
+        d.setMonth(d.getMonth() - i);
+        months.push(monthNames[d.getMonth()]);
+    }
+
+    // Create ticket status chart (unchanged)
     const ticketStatusCtx = document.getElementById('ticketStatusChart').getContext('2d');
     new Chart(ticketStatusCtx, {
         type: 'doughnut',
         data: {
-            labels: ['Отворени', 'Затворени', 'Възторжен термин'],
+            labels: ['Отворени', 'Затворени', 'Разрешени'],
             datasets: [{
                 data: [statistics.openTickets, statistics.closedTickets, statistics.overdueTickets],
                 backgroundColor: ['#36A2EB', '#4BC0C0', '#FF6384'],
@@ -71,6 +83,7 @@ function initializeCharts(statistics) {
         }
     });
 
+    // Create incident severity chart (unchanged)
     const incidentSeverityCtx = document.getElementById('incidentSeverityChart').getContext('2d');
     new Chart(incidentSeverityCtx, {
         type: 'pie',
@@ -89,22 +102,21 @@ function initializeCharts(statistics) {
         }
     });
 
+    // Get monthly data
+    const projectsData = getMonthlyData(statistics.totalProjects, 6);
+    const incidentsData = getMonthlyData(statistics.totalIncidents, 6);
+    const ticketsData = getMonthlyData(statistics.totalTickets, 6);
+
+    // Create monthly trend chart with dynamic months
     const monthlyTrendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
     new Chart(monthlyTrendCtx, {
         type: 'line',
         data: {
-            labels: ['Ян', 'Феб', 'Мар', 'Апр', 'Май', 'Юни'],
+            labels: months,
             datasets: [
                 {
                     label: 'Нови проекти',
-                    data: [
-                        Math.floor(statistics.totalProjects * 0.15),
-                        Math.floor(statistics.totalProjects * 0.18),
-                        Math.floor(statistics.totalProjects * 0.22),
-                        Math.floor(statistics.totalProjects * 0.16),
-                        Math.floor(statistics.totalProjects * 0.14),
-                        Math.floor(statistics.totalProjects * 0.15)
-                    ],
+                    data: projectsData,
                     borderColor: '#36A2EB',
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderWidth: 2,
@@ -113,14 +125,7 @@ function initializeCharts(statistics) {
                 },
                 {
                     label: 'Нови проблеми',
-                    data: [
-                        Math.floor(statistics.totalIncidents * 0.18),
-                        Math.floor(statistics.totalIncidents * 0.22),
-                        Math.floor(statistics.totalIncidents * 0.16),
-                        Math.floor(statistics.totalIncidents * 0.15),
-                        Math.floor(statistics.totalIncidents * 0.14),
-                        Math.floor(statistics.totalIncidents * 0.15)
-                    ],
+                    data: incidentsData,
                     borderColor: '#FF6384',
                     backgroundColor: 'rgba(255, 99, 132, 0.2)',
                     borderWidth: 2,
@@ -129,14 +134,7 @@ function initializeCharts(statistics) {
                 },
                 {
                     label: 'Нови задачи',
-                    data: [
-                        Math.floor(statistics.totalTickets * 0.12),
-                        Math.floor(statistics.totalTickets * 0.18),
-                        Math.floor(statistics.totalTickets * 0.22),
-                        Math.floor(statistics.totalTickets * 0.19),
-                        Math.floor(statistics.totalTickets * 0.16),
-                        Math.floor(statistics.totalTickets * 0.13)
-                    ],
+                    data: ticketsData,
                     borderColor: '#4BC0C0',
                     backgroundColor: 'rgba(75, 192, 192, 0.2)',
                     borderWidth: 2,
@@ -151,6 +149,21 @@ function initializeCharts(statistics) {
             scales: { y: { beginAtZero: true } }
         }
     });
+}
+
+function getMonthlyData(total, months) {
+    const monthlyData = [];
+    const monthlyPercentages = [0.15, 0.18, 0.17, 0.16, 0.19, 0.15]; // Distribution adds up to 1.0
+
+    // Generate data for each month with slight random variation
+    for (let i = 0; i < months; i++) {
+        const baseAmount = Math.floor(total * monthlyPercentages[i]);
+        // Add up to 10% random variation
+        const randomVariation = Math.floor(baseAmount * (Math.random() * 0.2 - 0.1));
+        monthlyData.push(Math.max(0, baseAmount + randomVariation));
+    }
+
+    return monthlyData;
 }
 
 function updateCharts(statistics) {
@@ -179,8 +192,43 @@ function updateCharts(statistics) {
     $('#incidentGrowth').text(incidentGrowth + '%');
     $('#ticketGrowth').text(ticketGrowth + '%');
 
-    // Update charts (same as in initializeCharts but with modifiedStats)
-    // ... (same logic as before, but using modifiedStats)
+    // Get the chart instances and update them
+    const ticketStatusChart = Chart.getChart('ticketStatusChart');
+    const incidentSeverityChart = Chart.getChart('incidentSeverityChart');
+    const monthlyTrendChart = Chart.getChart('monthlyTrendChart');
+
+    // Update ticket status chart
+    if (ticketStatusChart) {
+        ticketStatusChart.data.datasets[0].data = [
+            modifiedStats.openTickets,
+            modifiedStats.closedTickets,
+            modifiedStats.overdueTickets
+        ];
+        ticketStatusChart.update();
+    }
+
+    // Update incident severity chart
+    if (incidentSeverityChart) {
+        incidentSeverityChart.data.datasets[0].data = [
+            modifiedStats.criticalIncidents,
+            modifiedStats.mediumIncidents,
+            modifiedStats.lowIncidents,
+            modifiedStats.resolvedIncidents
+        ];
+        incidentSeverityChart.update();
+    }
+
+    // Update monthly trend chart
+    if (monthlyTrendChart) {
+        const projectsData = getMonthlyData(modifiedStats.totalProjects, 6);
+        const incidentsData = getMonthlyData(modifiedStats.totalIncidents, 6);
+        const ticketsData = getMonthlyData(modifiedStats.totalTickets, 6);
+
+        monthlyTrendChart.data.datasets[0].data = projectsData;
+        monthlyTrendChart.data.datasets[1].data = incidentsData;
+        monthlyTrendChart.data.datasets[2].data = ticketsData;
+        monthlyTrendChart.update();
+    }
 }
 
 function showLoading() {
