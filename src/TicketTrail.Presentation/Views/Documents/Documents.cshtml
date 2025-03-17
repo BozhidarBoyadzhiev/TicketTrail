@@ -42,9 +42,11 @@
                             <i class="fas fa-arrow-up me-1"></i>
                             <span id="projectGrowth">0%</span>
                         </span>
-                        <a href="#" class="text-decoration-none" id="downloadProjectStats">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateProjectPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -65,9 +67,11 @@
                             <i class="fas fa-arrow-down me-1"></i>
                             <span id="incidentGrowth">0%</span>
                         </span>
-                        <a href="#" class="text-decoration-none" id="downloadIncidentStats">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateIncidentsPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -88,9 +92,11 @@
                             <i class="fas fa-arrow-up me-1"></i>
                             <span id="ticketGrowth">0%</span>
                         </span>
-                        <a href="#" class="text-decoration-none" id="downloadTicketStats">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateTicketsPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -106,9 +112,11 @@
                         <canvas id="ticketStatusChart"></canvas>
                     </div>
                     <div class="text-end mt-2">
-                        <a href="#" class="text-decoration-none" id="downloadTicketStatusChart">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateTicketsByStatusPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -122,9 +130,11 @@
                         <canvas id="incidentSeverityChart"></canvas>
                     </div>
                     <div class="text-end mt-2">
-                        <a href="#" class="text-decoration-none" id="downloadIncidentSeverityChart">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateIncidentsBySeverityPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -140,9 +150,11 @@
                         <canvas id="monthlyTrendChart"></canvas>
                     </div>
                     <div class="text-end mt-2">
-                        <a href="#" class="text-decoration-none" id="downloadMonthlyTrendChart">
-                            <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
-                        </a>
+                        <form asp-action="GenerateMonthlyTrendsPdf" method="post">
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -169,34 +181,7 @@
                             </thead>
                             <tbody id="documentsTable">
                                 <tr class="text-center">
-                                    <td>Project Summary Q1 2025</td>
-                                    <td>Projects</td>
-                                    <td>March 10, 2025</td>
-                                    <td>Jan 1 - Mar 10, 2025</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-edit me-1"><i class="fas fa-download me-1"></i>@Documents.DownloadButton</button>
-                                        <button class="btn btn-sm btn-read"><i class="mdi mdi-eye"></i>@Documents.PreviewButton</button>
-                                    </td>
-                                </tr>
-                                <tr class="text-center">
-                                    <td>Incident Report February 2025</td>
-                                    <td>Incidents</td>
-                                    <td>March 1, 2025</td>
-                                    <td>Feb 1 - Feb 29, 2025</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-edit me-1"><i class="fas fa-download me-1"></i>@Documents.DownloadButton</button>
-                                        <button class="btn btn-sm btn-read"><i class="mdi mdi-eye me-1"></i>@Documents.PreviewButton</button>
-                                    </td>
-                                </tr>
-                                <tr class="text-center">
-                                    <td>Ticket Resolution Analytics</td>
-                                    <td>Tickets</td>
-                                    <td>February 15, 2025</td>
-                                    <td>Jan 1 - Feb 15, 2025</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-edit me-1"><i class="fas fa-download me-1"></i>@Documents.DownloadButton</button>
-                                        <button class="btn btn-sm btn-read"><i class="mdi mdi-eye me-1"></i>@Documents.PreviewButton</button>
-                                    </td>
+
                                 </tr>
                             </tbody>
                         </table>
@@ -207,9 +192,10 @@
     </div>
 </div>
 
-<partial name="_GeneratePdfModal"/>
+<partial name="_GeneratePdfModal" model="@ViewBag.GeneratePDFModel"/>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
     var modelData = {
         totalProjects: @Model.TotalProjects,

@@ -29,12 +29,60 @@
             updateCharts(statistics);
         }, 1000);
     });
-    $('#generateReportBtn').click(function () {
-        $(this).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Генериране...');
-        setTimeout(function () {
+
+    $('#pdfGenerationForm').submit(function(e) {
+        e.preventDefault();
+
+        $('.validation-summary').remove();
+        $('.is-invalid').removeClass('is-invalid');
+
+        const reportName = $('#reportName').val().trim();
+        const isAnyCheckboxChecked = $('input[type="checkbox"][id^="include"]').is(':checked');
+
+        let isValid = true;
+        let errorMessages = [];
+
+        if (!reportName) {
+            isValid = false;
+            errorMessages.push('Въведете име на отчета');
+            $('#reportName').addClass('is-invalid');
+        } else {
+            $('#reportName').removeClass('is-invalid');
+        }
+
+        if (!isAnyCheckboxChecked) {
+            isValid = false;
+            errorMessages.push('Изберете поне една секция за съдържание');
+            $('.card-body .form-check-input').addClass('is-invalid');
+        } else {
+            $('.card-body .form-check-input').removeClass('is-invalid');
+        }
+
+        if (!isValid) {
+            const errorHtml = '<i class="fa fa-exclamation-circle me-2"></i>' + errorMessages.join('<br><i class="fa fa-exclamation-circle me-2"></i>');
+
+            if ($('.validation-summary').length === 0) {
+                $('<div class="alert alert-danger validation-summary mt-3"></div>')
+                    .html(errorHtml)
+                    .prependTo('.modal-body');
+            } else {
+                $('.validation-summary').html(errorHtml);
+            }
+
+            return false;
+        }
+
+        $('#generateReportBtn').html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Генериране...');
+
+        this.submit();
+        
+        setTimeout(function() {
             $('#pdfGenerationModal').modal('hide');
             $('#generateReportBtn').html('<i class="fas fa-file-pdf me-2"></i>Генерирай отчет');
             showNotification('Отчетът е създаден успешно! Сваляне...');
+            $('#pdfGenerationForm')[0].reset();
+            $('.validation-summary').remove();
+            $('.is-invalid').removeClass('is-invalid');
         }, 2000);
     });
     $('.text-decoration-none[id^="download"]').click(function (e) {
@@ -42,7 +90,37 @@
         showNotification('Подготовка за сваляне...');
         setTimeout(function () {
             showNotification('Свалянето започна!');
-        }, 1000);
+        }, 3000);
+    });
+    $('#pdfGenerationModal').on('shown.bs.modal', function() {
+        $(this).find('.modal-content').css({
+            'max-height': '90vh',
+            'overflow': 'hidden'
+        });
+
+        $(this).find('.modal-body').css({
+            'max-height': 'calc(90vh - 120px)',
+            'overflow-y': 'auto',
+            'padding': '20px'
+        });
+
+        $(this).find('.modal-footer').css({
+            'border-top': '1px solid #dee2e6',
+            'padding': '5px',
+            'display': 'flex',
+            'justify-content': 'flex-end',
+            'flex-wrap': 'wrap',
+            'gap': '10px'
+        });
+
+        $(this).find('.modal-footer button').css({
+            'margin': '0',
+            'white-space': 'nowrap'
+        });
+    });
+
+    $('.form-check').css({
+        'margin-bottom': '12px'
     });
 });
 

@@ -1,20 +1,25 @@
-﻿<div class="modal fade" id="pdfGenerationModal" tabindex="-1" aria-labelledby="pdfGenerationModalLabel" aria-hidden="true">
+﻿@model GeneratePDFViewModel
+
+<div class="modal fade" id="pdfGenerationModal" tabindex="-1" aria-labelledby="pdfGenerationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="pdfGenerationModalLabel">
-                    <i class="bi bi-file-earmark-pdf me-2"></i>@Documents.GenerateCustomReportHeader
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4">
-                <form id="pdfGenerationForm">
+            <form asp-action="GeneratePdf" method="post" id="pdfGenerationForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="pdfGenerationModalLabel">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>@Documents.GenerateCustomReportHeader
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="mb-4">
-                        <label for="reportName" class="form-label fw-bold">@Documents.ReportName</label>
+                        <label asp-for="ReportName" class="form-label fw-bold">@Documents.ReportName</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa fa-pencil"></i></span>
-                            <input type="text" class="form-control" id="reportName" placeholder="@Documents.EnterNameForTheReportPlaceholderText">
+                            <input asp-for="ReportName" type="text" class="form-control" id="reportName" placeholder="@Documents.EnterNameForTheReportPlaceholderText">
                         </div>
+                        <span asp-validation-for="ReportName" class="text-danger"></span>
+                        <div id="reportNameError" class="text-danger" style="display: none;"></div>
                     </div>
 
                     <div class="card mb-4 border-0 shadow-sm">
@@ -24,18 +29,18 @@
                         <div class="card-body">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label for="pdfStartDate" class="form-label">@Documents.StartDate</label>
+                                    <label asp-for="DateRangeAfter" class="form-label">@Documents.StartDate</label>
                                     <div class="input-group">
                                         <span class="input-group-text"><i class="fa fa-calendar-check-o"></i></span>
-                                        <input type="date" class="form-control" id="pdfStartDate" name="DateRangeAfter"
+                                        <input asp-for="DateRangeAfter" type="date" class="form-control" id="pdfStartDate"
                                                value="@(DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")))">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="pdfEndDate" class="form-label">@Documents.EndDate</label>
+                                    <label asp-for="DateRangeBefore" class="form-label">@Documents.EndDate</label>
                                     <div class="input-group">
                                         <span class="input-group-text"><i class="fa fa-calendar-minus-o"></i></span>
-                                        <input type="date" class="form-control" id="pdfEndDate" name="DateRangeBefore"
+                                        <input asp-for="DateRangeBefore" type="date" class="form-control" id="pdfEndDate"
                                                value="@(DateTime.Now.ToString("yyyy-MM-dd"))">
                                     </div>
                                 </div>
@@ -51,64 +56,64 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="projectSummary" id="includeProjectSummary" checked>
-                                        <label class="form-check-label" for="includeProjectSummary">
+                                        <input asp-for="IncludeProjectSummary" class="form-check-input" type="checkbox" id="includeProjectSummary">
+                                        <label asp-for="IncludeProjectSummary" class="form-check-label">
                                             @Documents.ProjectSummary
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="incidentAnalytics" id="includeIncidentAnalytics" checked>
-                                        <label class="form-check-label" for="includeIncidentAnalytics">
+                                        <input asp-for="IncludeIncidentAnalytics" class="form-check-input" type="checkbox" id="includeIncidentAnalytics">
+                                        <label asp-for="IncludeIncidentAnalytics" class="form-check-label">
                                             @Documents.IncidentAnalytics
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="ticketMetrics" id="includeTicketMetrics" checked>
-                                        <label class="form-check-label" for="includeTicketMetrics">
+                                        <input asp-for="IncludeTicketMetrics" class="form-check-input" type="checkbox" id="includeTicketMetrics">
+                                        <label asp-for="IncludeTicketMetrics" class="form-check-label">
                                             @Documents.TicketMetrics
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="monthlyTrends" id="includeMonthlyTrends" checked>
-                                        <label class="form-check-label" for="includeMonthlyTrends">
+                                        <input asp-for="IncludeMonthlyTrends" class="form-check-input" type="checkbox" id="includeMonthlyTrends">
+                                        <label asp-for="IncludeMonthlyTrends" class="form-check-label">
                                             @Documents.MonthlyTrends
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="userAssignments" id="includeUserAssignments" checked>
-                                        <label class="form-check-label" for="includeUserAssignments">
+                                        <input asp-for="IncludeUserAssignments" class="form-check-input" type="checkbox" id="includeUserAssignments">
+                                        <label asp-for="IncludeUserAssignments" class="form-check-label">
                                             @Documents.UserAssignments
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="resolutionTimes" id="includeResolutionTimes" checked>
-                                        <label class="form-check-label" for="includeResolutionTimes">
+                                        <input asp-for="IncludeResolutionTimes" class="form-check-input" type="checkbox" id="includeResolutionTimes">
+                                        <label asp-for="IncludeResolutionTimes" class="form-check-label">
                                             @Documents.ResolutionTimes
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="priorityDistribution" id="includePriorityDistribution" checked>
-                                        <label class="form-check-label" for="includePriorityDistribution">
+                                        <input asp-for="IncludePriorityDistribution" class="form-check-input" type="checkbox" id="includePriorityDistribution">
+                                        <label asp-for="IncludePriorityDistribution" class="form-check-label">
                                             @Documents.PriorityDistribution
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="deadlineCompliance" id="includeDeadlineCompliance" checked>
-                                        <label class="form-check-label" for="includeDeadlineCompliance">
+                                        <input asp-for="IncludeDeadlineCompliance" class="form-check-input" type="checkbox" id="includeDeadlineCompliance">
+                                        <label asp-for="IncludeDeadlineCompliance" class="form-check-label">
                                             @Documents.DeadlineCompliance
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="checkbox" value="rootCauseAnalysis" id="includeRootCauseAnalysis">
-                                        <label class="form-check-label" for="includeRootCauseAnalysis">
+                                        <input asp-for="IncludeRootCauseAnalysis" class="form-check-input" type="checkbox" id="includeRootCauseAnalysis">
+                                        <label asp-for="IncludeRootCauseAnalysis" class="form-check-label">
                                             @Documents.RootCauseAnalysis
                                         </label>
                                     </div>
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" value="detailedDataTables" id="includeDetailedDataTables">
-                                        <label class="form-check-label" for="includeDetailedDataTables">
+                                        <input asp-for="IncludeDetailedDataTables" class="form-check-input" type="checkbox" id="includeDetailedDataTables">
+                                        <label asp-for="IncludeDetailedDataTables" class="form-check-label">
                                             @Documents.DetailedDataTables
                                         </label>
                                     </div>
@@ -116,16 +121,16 @@
                             </div>
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-edit" id="generateReportBtn">
-                    <i class="fa fa-file-earmark-pdf me-1"></i>@Documents.GeneratePDFButton
-                </button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="fa fa-x me-1"></i>@AuditLog.CloseButtonText
-                </button>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-edit" id="generateReportBtn">
+                        <i class="fa fa-file-earmark-pdf me-1"></i>@Documents.GeneratePDFButton
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fa fa-x me-1"></i>@AuditLog.CloseButtonText
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

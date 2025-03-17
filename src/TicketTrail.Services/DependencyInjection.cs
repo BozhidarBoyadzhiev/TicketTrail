@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using QuestPDF.Infrastructure;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.AuditLog.Internals;
 using TicketTrail.Services.Common;
@@ -31,6 +32,9 @@ public static class DependencyInjection
         services.AddCommonServices(configuration);
         services.AddIdentityServices();
 
+        QuestPDF.Settings.License = LicenseType.Community;
+
+        services.AddScoped<IPDFGeneratorService, PDFGeneratorService>();
         services.AddScoped<IDocumentsService, DocumentsService>();
         services.AddScoped<ICardsService, CardsService>();
         services.AddScoped<ICalendarService, CalendarService>();
