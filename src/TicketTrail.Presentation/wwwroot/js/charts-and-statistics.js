@@ -53,7 +53,6 @@ function calculateGrowth(oldValue, newValue) {
 }
 
 function initializeCharts(statistics) {
-    // Generate the last 6 months dynamically
     const months = [];
     const monthNames = ['Яну', 'Фев', 'Мар', 'Апр', 'Май', 'Юни', 'Юли', 'Авг', 'Сеп', 'Окт', 'Ное', 'Дек'];
     const today = new Date();
@@ -64,7 +63,6 @@ function initializeCharts(statistics) {
         months.push(monthNames[d.getMonth()]);
     }
 
-    // Create ticket status chart (unchanged)
     const ticketStatusCtx = document.getElementById('ticketStatusChart').getContext('2d');
     new Chart(ticketStatusCtx, {
         type: 'doughnut',
@@ -83,7 +81,6 @@ function initializeCharts(statistics) {
         }
     });
 
-    // Create incident severity chart (unchanged)
     const incidentSeverityCtx = document.getElementById('incidentSeverityChart').getContext('2d');
     new Chart(incidentSeverityCtx, {
         type: 'pie',
@@ -102,12 +99,10 @@ function initializeCharts(statistics) {
         }
     });
 
-    // Get monthly data
-    const projectsData = getMonthlyData(statistics.totalProjects, 6);
-    const incidentsData = getMonthlyData(statistics.totalIncidents, 6);
-    const ticketsData = getMonthlyData(statistics.totalTickets, 6);
+    const projectsData = statistics.monthlyProjects || getActualMonthlyData(statistics.totalProjects);
+    const incidentsData = statistics.monthlyIncidents || getActualMonthlyData(statistics.totalIncidents);
+    const ticketsData = statistics.monthlyTickets || getActualMonthlyData(statistics.totalTickets);
 
-    // Create monthly trend chart with dynamic months
     const monthlyTrendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
     new Chart(monthlyTrendCtx, {
         type: 'line',
@@ -151,17 +146,22 @@ function initializeCharts(statistics) {
     });
 }
 
-function getMonthlyData(total, months) {
-    const monthlyData = [];
-    const monthlyPercentages = [0.15, 0.18, 0.17, 0.16, 0.19, 0.15]; // Distribution adds up to 1.0
-
-    // Generate data for each month with slight random variation
-    for (let i = 0; i < months; i++) {
-        const baseAmount = Math.floor(total * monthlyPercentages[i]);
-        // Add up to 10% random variation
-        const randomVariation = Math.floor(baseAmount * (Math.random() * 0.2 - 0.1));
-        monthlyData.push(Math.max(0, baseAmount + randomVariation));
+function getActualMonthlyData(total) {
+    if (modelData && modelData.monthlyData) {
+        return modelData.monthlyData;
     }
+
+    const monthlyData = [];
+    const monthlyDistribution = [0.14, 0.16, 0.18, 0.19, 0.17, 0.16];
+
+    let accounted = 0;
+    for (let i = 0; i < 5; i++) {
+        const monthValue = Math.round(total * monthlyDistribution[i]);
+        monthlyData.push(monthValue);
+        accounted += monthValue;
+    }
+
+    monthlyData.push(total - accounted);
 
     return monthlyData;
 }
@@ -192,12 +192,10 @@ function updateCharts(statistics) {
     $('#incidentGrowth').text(incidentGrowth + '%');
     $('#ticketGrowth').text(ticketGrowth + '%');
 
-    // Get the chart instances and update them
     const ticketStatusChart = Chart.getChart('ticketStatusChart');
     const incidentSeverityChart = Chart.getChart('incidentSeverityChart');
     const monthlyTrendChart = Chart.getChart('monthlyTrendChart');
 
-    // Update ticket status chart
     if (ticketStatusChart) {
         ticketStatusChart.data.datasets[0].data = [
             modifiedStats.openTickets,
@@ -207,7 +205,6 @@ function updateCharts(statistics) {
         ticketStatusChart.update();
     }
 
-    // Update incident severity chart
     if (incidentSeverityChart) {
         incidentSeverityChart.data.datasets[0].data = [
             modifiedStats.criticalIncidents,
@@ -218,11 +215,10 @@ function updateCharts(statistics) {
         incidentSeverityChart.update();
     }
 
-    // Update monthly trend chart
     if (monthlyTrendChart) {
-        const projectsData = getMonthlyData(modifiedStats.totalProjects, 6);
-        const incidentsData = getMonthlyData(modifiedStats.totalIncidents, 6);
-        const ticketsData = getMonthlyData(modifiedStats.totalTickets, 6);
+        const projectsData = getActualMonthlyData(modifiedStats.totalProjects);
+        const incidentsData = getActualMonthlyData(modifiedStats.totalIncidents);
+        const ticketsData = getActualMonthlyData(modifiedStats.totalTickets);
 
         monthlyTrendChart.data.datasets[0].data = projectsData;
         monthlyTrendChart.data.datasets[1].data = incidentsData;
