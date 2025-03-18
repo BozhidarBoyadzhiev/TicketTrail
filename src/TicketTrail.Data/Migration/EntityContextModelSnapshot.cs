@@ -284,8 +284,7 @@ namespace TicketTrail.Data.Migration
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Changes")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("text");
 
                     b.Property<string>("TargetedId")
                         .HasMaxLength(450)
@@ -356,6 +355,9 @@ namespace TicketTrail.Data.Migration
 
                     b.Property<DateTime?>("CreatedOn")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasMaxLength(2000)

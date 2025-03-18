@@ -24,7 +24,7 @@
                 <i class="fa fa-home menu-icon text-black"></i>
             </a>
         </li>
-        @if (role == DefaultRoles.ProjectManager)
+        @if (role == T.ProjectManagerText)
         {
             <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="collapse" href="#dashboard" aria-expanded="false" aria-controls="dashboard">
@@ -52,7 +52,7 @@
         </li>
         @await Component.InvokeAsync("PrimaryTickets")
         @await Component.InvokeAsync("PrimaryIncidents")
-        @if (role == DefaultRoles.Admin)
+        @if (role == T.AdminText)
         {
             <partial name="_AdminSidebar" />
         }

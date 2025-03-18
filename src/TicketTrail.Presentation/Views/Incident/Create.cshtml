@@ -27,6 +27,13 @@
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
 
+            <div class="form-group">
+                <label asp-for="Data" class="form-label fw-bold">Incident.DataFormText</label>
+                <div id="code-editor" class="code-editor-container"></div>
+                <input type="hidden" asp-for="Data" id="Data" />
+                <span asp-validation-for="Data" class="form-error"></span>
+            </div>
+
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="Status" class="form-label fw-bold">@Ticket.TicketStatusFormText</label>
@@ -85,5 +92,7 @@
 @section Scripts {
 <script src="~/js/ckeditor.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<partial name="_HighlightLibraries"/>
+<script src="~/js/highlight-code.js"></script>
 <script src="~/js/tickets/select2-setup.js"></script>
 }

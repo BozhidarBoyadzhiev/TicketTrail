@@ -227,6 +227,7 @@ public class IncidentController : Controller
         {
             Title = viewModel.Title!,
             Description = viewModel.Description,
+            Data = viewModel.Data,
             Status = viewModel.Status,
             Severity = viewModel.Severity,
             RootCause = viewModel.RootCause,
@@ -273,7 +274,7 @@ public class IncidentController : Controller
 
         var email = this.User.FindFirstValue(ClaimTypes.Email);
 
-        if (string.IsNullOrWhiteSpace(viewModel.Resolution))
+        if (!string.IsNullOrWhiteSpace(viewModel.Resolution))
         {
             viewModel.ResolvedOn = DateTime.Now;
             viewModel.Status = Common.Incident.ClosedText;
@@ -288,6 +289,7 @@ public class IncidentController : Controller
             Id = viewModel.Id,
             Title = viewModel.Title!,
             Description = viewModel.Description,
+            Data = viewModel.Data,
             Status = viewModel.Status,
             Severity = viewModel.Severity,
             RootCause = viewModel.RootCause,

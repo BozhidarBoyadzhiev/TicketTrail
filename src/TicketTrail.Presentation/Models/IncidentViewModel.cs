@@ -27,6 +27,7 @@ public class IncidentViewModel
         ErrorMessageResourceType = typeof(Common.Project),
         ErrorMessageResourceName = "DescriptionStringLengthErrorMessage")]
     public string? Description { get; set; }
+    public string? Data { get; set; }
     public DateTime? ResolvedOn { get; set; }
     public string? Status { get; set; }
     public string? Severity { get; set; }

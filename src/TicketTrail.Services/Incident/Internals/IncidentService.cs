@@ -106,6 +106,7 @@ internal class IncidentService : IIncidentService
 
         existingIncident.Title = incident.Title;
         existingIncident.Description = incident.Description;
+        existingIncident.Data = incident.Data;
         existingIncident.Status = incident.Status;
         existingIncident.Severity = incident.Severity;
         existingIncident.RootCause = incident.RootCause;

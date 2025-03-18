@@ -1,4 +1,6 @@
-﻿@model IEnumerable<UsersTableViewModel>
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model IEnumerable<UsersTableViewModel>
 
 @{
     Layout = "_Layout";
@@ -44,7 +46,7 @@
                 {
                     <tr>
                         <td class="text-muted">@user.Email</td>
-                        <td class="text-muted">@user.Role</td>
+                        <td class="text-muted">@RoleTranslator.TranslateRole(user.Role!)</td>
                         <td class="text-muted font-weight-bold">@user.CreatedOn</td>
                         <td class="text-muted font-weight-bold">@user.LastLogin</td>
                         <td>

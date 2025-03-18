@@ -34,6 +34,6 @@ public class CommonHelper
 
     public string GetUserRole()
     {
-        return this.user.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage;
+        return RoleTranslator.TranslateRole(this.user.FindFirst(ClaimTypes.Role)?.Value ?? @Profile.RoleIsNotRecognizedErrorMessage);
     }
 }

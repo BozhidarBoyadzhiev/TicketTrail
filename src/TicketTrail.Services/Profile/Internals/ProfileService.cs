@@ -115,16 +115,6 @@ internal class ProfileService : IProfileService
         return await this.paginationService.GetPagedAsync(query, paginationParams);
     }
 
-    public async Task<DateTime?> GetUserCreationDateAsync(string email)
-    {
-        return await this.auditLogService.GetFirstActionTimestampAsync(email, "Register");
-    }
-
-    public async Task<DateTime?> GetUserLastLoginAsync(string email)
-    {
-        return await this.auditLogService.GetLastActionTimestampAsync(email, "Login");
-    }
-
     public async Task<(bool Success, string ErrorMessage)> UpdateUserAsync(Guid userId, string? newEmail, string? newPassword, string? newRole)
     {
         var user = await this.dbContext.Users.FindAsync(userId);

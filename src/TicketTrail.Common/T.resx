@@ -124,7 +124,7 @@
         <value>Новата парола не може да бъде като текущата</value>
     </data>
     <data name="AdminText" xml:space="preserve">
-        <value>Admin</value>
+        <value>Админ</value>
     </data>
     <data name="ConfirmNewPasswordPlaceholderText" xml:space="preserve">
         <value>Потвърди новата парола</value>
@@ -169,13 +169,13 @@
         <value>Роля</value>
     </data>
     <data name="ProjectManagerText" xml:space="preserve">
-        <value>Project Manager</value>
+        <value>Ръководител на проекти</value>
     </data>
     <data name="QATesterText" xml:space="preserve">
-        <value>Qa Tester</value>
+        <value>QA тестер</value>
     </data>
     <data name="DeveloperText" xml:space="preserve">
-        <value>Developer</value>
+        <value>Разработчик</value>
     </data>
     <data name="FailedErrorMessage" xml:space="preserve">
         <value>Възникна проблем</value>
@@ -209,5 +209,11 @@
     </data>
     <data name="QATesterValue" xml:space="preserve">
         <value>QaTester</value>
+    </data>
+    <data name="AdminValue" xml:space="preserve">
+        <value>Admin</value>
+    </data>
+    <data name="DeveloperValue" xml:space="preserve">
+        <value>Developer</value>
     </data>
 </root>

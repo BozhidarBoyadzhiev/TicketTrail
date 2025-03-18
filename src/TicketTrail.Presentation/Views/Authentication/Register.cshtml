@@ -34,10 +34,10 @@
             <div class="form-group">
                 <label asp-for="Role" class="form-label fw-bold">@T.RoleText</label>
                 <select asp-for="Role" class="form-control form-select">
-                    <option value="@T.AdminText">@T.AdminText</option>
+                    <option value="@T.AdminValue">@T.AdminText</option>
                     <option value="@T.ProjectManagerValue">@T.ProjectManagerText</option>
                     <option value="@T.QATesterValue">@T.QATesterText</option>
-                    <option selected="selected" value="@T.DeveloperText">@T.DeveloperText</option>
+                    <option selected="selected" value="@T.DeveloperValue">@T.DeveloperText</option>
                 </select>
                 <span asp-validation-for="Role" class="form-error"></span>
             </div>

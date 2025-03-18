@@ -69,11 +69,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Admin.
+        ///   Looks up a localized string similar to Админ.
         /// </summary>
         public static string AdminText {
             get {
                 return ResourceManager.GetString("AdminText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Admin.
+        /// </summary>
+        public static string AdminValue {
+            get {
+                return ResourceManager.GetString("AdminValue", resourceCulture);
             }
         }
         
@@ -222,11 +231,20 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Developer.
+        ///   Looks up a localized string similar to Разработчик.
         /// </summary>
         public static string DeveloperText {
             get {
                 return ResourceManager.GetString("DeveloperText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Developer.
+        /// </summary>
+        public static string DeveloperValue {
+            get {
+                return ResourceManager.GetString("DeveloperValue", resourceCulture);
             }
         }
         
@@ -501,7 +519,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Project Manager.
+        ///   Looks up a localized string similar to Ръководител на проекти.
         /// </summary>
         public static string ProjectManagerText {
             get {
@@ -519,7 +537,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Qa Tester.
+        ///   Looks up a localized string similar to QA тестер.
         /// </summary>
         public static string QATesterText {
             get {

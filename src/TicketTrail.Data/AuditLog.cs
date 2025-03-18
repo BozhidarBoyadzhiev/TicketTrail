@@ -35,7 +35,7 @@ public class AuditLog : Entity
                 .IsRequired();
 
             builder.Property(x => x.Changes)
-                .HasMaxLength(4000);
+                .HasColumnType("text");
         }
     }
 }

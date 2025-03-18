@@ -9,6 +9,7 @@ public class Incident : AuditableEntity
 {
     public required string Title { get; set; }
     public string? Description { get; set; }
+    public string? Data { get; set; }
     public DateTime? ResolvedOn { get; set; }
     public string? Status { get; set; }
     public string? Severity { get; set; }
@@ -29,6 +30,9 @@ public class Incident : AuditableEntity
 
             builder.Property(x => x.Description)
                 .HasMaxLength(2000);
+
+            builder.Property(i => i.Data)
+                .HasColumnType("text");
 
             builder.Property(x => x.Status)
                 .IsRequired()
