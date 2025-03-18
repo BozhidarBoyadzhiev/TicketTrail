@@ -128,6 +128,7 @@ public class AuthenticationController : Controller
             {
                 UserName = model.Email,
                 Email = model.Email,
+                CreatedOn = DateTime.Now,
             };
 
             model.Password = this.GeneratePassword();
@@ -149,7 +150,7 @@ public class AuthenticationController : Controller
                     actionName,
                     currentUrl,
                     user.Id.ToString(),
-                    new { user.Email });
+                    new { user.Email, model.Role });
 
                 this.TempData["MessageText"] = T.RegisteredSuccessMessage;
                 this.TempData["MessageVariant"] = "success";

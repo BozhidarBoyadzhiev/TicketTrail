@@ -138,12 +138,13 @@ public class IncidentController : Controller
     [HttpGet("{projectName}/incidents/create")]
     public async Task<IActionResult> Create(string projectName, long projectId)
     {
-        var users = await this.userManager.Users.ToListAsync();
+        var admins = await this.userManager.GetUsersInRoleAsync(DefaultRoles.Admin);
+        var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
+        var qaTesters = await this.userManager.GetUsersInRoleAsync(DefaultRoles.QaTester);
 
-        var usersWithUserRole = await this.userManager.GetUsersInRoleAsync(DefaultRoles.User);
+        var combinedUsers = admins.Union(projectManagers).Union(qaTesters).ToList();
 
-        var usersWithoutUserRole = users.Where(u => usersWithUserRole.All(ur => ur.Id != u.Id)).ToList();
-        var userSelectList = usersWithoutUserRole.Select(u => new SelectListItem
+        var userSelectList = combinedUsers.Select(u => new SelectListItem
         {
             Value = u.Email,
             Text = u.Email,
@@ -170,11 +171,11 @@ public class IncidentController : Controller
             return this.NotFound();
         }
 
-        var allUsers = await this.userManager.Users.ToListAsync();
+        var admins = await this.userManager.GetUsersInRoleAsync(DefaultRoles.Admin);
+        var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
+        var qaTesters = await this.userManager.GetUsersInRoleAsync(DefaultRoles.QaTester);
 
-        var usersWithUserRole = await this.userManager.GetUsersInRoleAsync(DefaultRoles.User);
-
-        var usersWithoutUserRole = allUsers.Where(u => usersWithUserRole.All(ur => ur.Id != u.Id)).ToList();
+        var combinedUsers = admins.Union(projectManagers).Union(qaTesters).ToList();
 
         var incident = new IncidentViewModel()
         {
@@ -190,7 +191,7 @@ public class IncidentController : Controller
             AssignedUserEmails = (incidentDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
 
-        incident.AvailableUsers = usersWithoutUserRole.Select(u => new SelectListItem
+        incident.AvailableUsers = combinedUsers.Select(u => new SelectListItem
         {
             Value = u.Email,
             Text = u.Email,

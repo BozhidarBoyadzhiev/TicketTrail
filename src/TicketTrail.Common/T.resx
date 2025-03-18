@@ -169,10 +169,10 @@
         <value>Роля</value>
     </data>
     <data name="ProjectManagerText" xml:space="preserve">
-        <value>QaTester</value>
+        <value>Project Manager</value>
     </data>
     <data name="QATesterText" xml:space="preserve">
-        <value>ProjectManager</value>
+        <value>Qa Tester</value>
     </data>
     <data name="DeveloperText" xml:space="preserve">
         <value>Developer</value>
@@ -203,5 +203,11 @@
     </data>
     <data name="ChooseDateAndTimePlaceholder" xml:space="preserve">
         <value>Изберете дата и час</value>
+    </data>
+    <data name="ProjectManagerValue" xml:space="preserve">
+        <value>ProjectManager</value>
+    </data>
+    <data name="QATesterValue" xml:space="preserve">
+        <value>QaTester</value>
     </data>
 </root>

@@ -22,8 +22,8 @@
                 <label asp-for="Role" class="form-label fw-bold">@T.RoleText</label>
                 <select asp-for="Role" class="form-control form-select">
                     <option value="@T.AdminText">@T.AdminText</option>
-                    <option value="@T.ProjectManagerText">@T.ProjectManagerText</option>
-                    <option value="@T.QATesterText">@T.QATesterText</option>
+                    <option value="@T.ProjectManagerValue">@T.ProjectManagerText</option>
+                    <option value="@T.QATesterValue">@T.QATesterText</option>
                     <option value="@T.DeveloperText">@T.DeveloperText</option>
                 </select>
                 <span asp-validation-for="Role" class="form-error"></span>

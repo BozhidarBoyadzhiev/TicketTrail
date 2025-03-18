@@ -121,8 +121,12 @@ public class ProjectsController : Controller
     [HttpGet("/projects/create")]
     public async Task<IActionResult> Create()
     {
-        var users = await this.userManager.Users.ToListAsync();
-        var userSelectList = users.Select(u => new SelectListItem
+        var admins = await this.userManager.GetUsersInRoleAsync(DefaultRoles.Admin);
+        var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
+
+        var combinedUsers = admins.Union(projectManagers).ToList();
+
+        var userSelectList = combinedUsers.Select(u => new SelectListItem
         {
             Value = u.Email,
             Text = u.Email,
@@ -194,6 +198,7 @@ public class ProjectsController : Controller
             return this.NotFound();
         }
 
+        var admins = await this.userManager.GetUsersInRoleAsync(DefaultRoles.Admin);
         var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
 
         var project = new ProjectsViewModel()
@@ -204,14 +209,16 @@ public class ProjectsController : Controller
             AssignedUserEmails = (projectDb.AssignedProjMaster?.Select(u => u.Email).ToList() ?? new List<string?>())!,
         };
 
-        project.AvailableUsers = projectManagers
-            .Select(u => new SelectListItem
-            {
-                Value = u.Email,
-                Text = u.Email,
-                Selected = project.AssignedUserEmails.Contains(u.Email!),
-            })
-            .ToList();
+        var combinedUsers = admins.Union(projectManagers).ToList();
+
+        var userSelectList = combinedUsers.Select(u => new SelectListItem
+        {
+            Value = u.Email,
+            Text = u.Email,
+            Selected = project.AssignedUserEmails.Contains(u.Email!),
+        }).ToList();
+
+        project.AvailableUsers = userSelectList;
 
         return await this.CheckUserAccess(project, projectDb, user!);
     }

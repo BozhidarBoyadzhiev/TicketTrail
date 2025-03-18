@@ -176,12 +176,8 @@ public static class QueryExtensions
             "title" => filter.Ascending
                 ? query.OrderBy(t => t.Title)
                 : query.OrderByDescending(t => t.Title),
-            "status" => filter.Ascending
-                ? query.OrderBy(t => GetStatusOrder(t.Status!))
-                : query.OrderByDescending(t => GetStatusOrder(t.Status!)),
-            "priority" => filter.Ascending
-                ? query.OrderBy(t => GetPriorityOrder(t.Priority!))
-                : query.OrderByDescending(t => GetPriorityOrder(t.Priority!)),
+            "status" => query.OrderByStatus(filter.Ascending),
+            "priority" => query.OrderByPriority(filter.Ascending),
             "markedforreview" => filter.Ascending
                 ? query.OrderBy(t => t.MarkForReview)
                 : query.OrderByDescending(t => t.MarkForReview),
@@ -263,28 +259,16 @@ public static class QueryExtensions
         {
             "status" => SortByStatus(query, filter.Ascending, filter.EntityType),
 
-            "type" => SortByEntityType(query, filter.Ascending, filter.EntityType),
+            "type" => SortByEntityType(query, filter.Ascending),
 
             _ => query.ApplyBaseSort(filter),
         };
     }
 
-    public static IQueryable<Data.Incident> OrderBySeverity(this IQueryable<Data.Incident> query, bool ascending)
-    {
-        if (ascending)
-        {
-            return query.OrderBy(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
-        }
-        else
-        {
-            return query.OrderByDescending(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
-        }
-    }
-
     private static IQueryable<Data.Project> SortByStatus(
-        IQueryable<Data.Project> query,
-        bool ascending,
-        string? entityType)
+    IQueryable<Data.Project> query,
+    bool ascending,
+    string? entityType)
     {
         bool checkTickets = string.IsNullOrEmpty(entityType) ||
                            entityType.Equals(TicketTrail.Common.Filtering.Tickets, StringComparison.OrdinalIgnoreCase);
@@ -296,33 +280,44 @@ public static class QueryExtensions
         {
             return ascending
                 ? query.OrderBy(p => p.Tickets.Any() ?
-                    GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0)
+                    (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0)
                 : query.OrderByDescending(p => p.Tickets.Any() ?
-                    GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0);
+                    (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0);
         }
 
         if (checkIncidents && !checkTickets)
         {
             return ascending
                 ? query.OrderBy(p => p.Incidents.Any() ?
-                    GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) : 0)
+                    (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0)
                 : query.OrderByDescending(p => p.Incidents.Any() ?
-                    GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) : 0);
+                    (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0);
         }
 
         return ascending
             ? query.OrderBy(p =>
-                p.Incidents.Any() ? GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) :
-                    (p.Tickets.Any() ? GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0))
+                p.Incidents.Any() ?
+                    (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) :
+                    (p.Tickets.Any() ?
+                        (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                         (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0))
             : query.OrderByDescending(p =>
-                p.Incidents.Any() ? GetStatusOrder(p.Incidents.FirstOrDefault()!.Status!) :
-                    (p.Tickets.Any() ? GetStatusOrder(p.Tickets.FirstOrDefault()!.Status!) : 0));
+                p.Incidents.Any() ?
+                    (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                     (p.Incidents.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) :
+                    (p.Tickets.Any() ?
+                        (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.OpenText ? 3 :
+                         (p.Tickets.FirstOrDefault()!.Status!.ToLower() == TicketTrail.Common.Ticket.InProgressText ? 2 : 1)) : 0));
     }
 
     private static IQueryable<Data.Project> SortByEntityType(
         IQueryable<Data.Project> query,
-        bool ascending,
-        string? entityType)
+        bool ascending)
     {
         if (ascending)
         {
@@ -331,32 +326,40 @@ public static class QueryExtensions
                 (p.Incidents.Any() ? 2 :
                 (p.Tickets.Any() ? 1 : 0)));
         }
-        else
+
+        return query.OrderByDescending(p =>
+            (p.Incidents.Any() && p.Tickets.Any()) ? 3 :
+            (p.Incidents.Any() ? 2 :
+            (p.Tickets.Any() ? 1 : 0)));
+    }
+
+    private static IQueryable<Data.Incident> OrderBySeverity(this IQueryable<Data.Incident> query, bool ascending)
+    {
+        if (ascending)
         {
-            return query.OrderByDescending(p =>
-                (p.Incidents.Any() && p.Tickets.Any()) ? 3 :
-                (p.Incidents.Any() ? 2 :
-                (p.Tickets.Any() ? 1 : 0)));
+            return query.OrderBy(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
         }
+
+        return query.OrderByDescending(i => i.Severity == TicketTrail.Common.Incident.CriticalText ? 3 : (i.Severity == TicketTrail.Common.Incident.MediumText ? 2 : 1));
     }
 
-    private static int GetStatusOrder(string status)
+    private static IQueryable<Data.Ticket> OrderByStatus(this IQueryable<Data.Ticket> query, bool ascending)
     {
-        return status?.ToLower() switch
+        if (ascending)
         {
-            "отворен" => 3,
-            "в процес" => 2,
-            _ => 1,
-        };
+            return query.OrderBy(t => t.Status == TicketTrail.Common.Ticket.OpenText ? 3 : (t.Status == TicketTrail.Common.Ticket.InProgressText ? 2 : 1));
+        }
+
+        return query.OrderByDescending(t => t.Status == TicketTrail.Common.Ticket.OpenText ? 3 : (t.Status == TicketTrail.Common.Ticket.InProgressText ? 2 : 1));
     }
 
-    private static int GetPriorityOrder(string priority)
+    private static IQueryable<Data.Ticket> OrderByPriority(this IQueryable<Data.Ticket> query, bool ascending)
     {
-        return priority?.ToLower() switch
+        if (ascending)
         {
-            "висок" => 3,
-            "среден" => 2,
-            _ => 1,
-        };
+            return query.OrderBy(t => t.Priority == TicketTrail.Common.Ticket.HighText ? 3 : (t.Priority == TicketTrail.Common.Ticket.MediumText ? 2 : 1));
+        }
+
+        return query.OrderByDescending(t => t.Priority == TicketTrail.Common.Ticket.HighText ? 3 : (t.Priority == TicketTrail.Common.Ticket.MediumText ? 2 : 1));
     }
 }

@@ -93,7 +93,6 @@ internal class ProfileService : IProfileService
         foreach (var user in users)
         {
             var role = await this.userManager.GetRolesAsync(user);
-            var createdOn = await this.auditLogService.GetFirstActionTimestampAsync(user.Email!, "Register");
             var lastLogin = await this.auditLogService.GetLastActionTimestampAsync(user.Email!, "Login");
 
             userDtos.Add(new UserDto
@@ -101,7 +100,7 @@ internal class ProfileService : IProfileService
                 Id = user.Id,
                 Email = user.Email,
                 Role = role,
-                CreatedOn = createdOn,
+                CreatedOn = user.CreatedOn,
                 LastLogin = lastLogin,
             });
         }

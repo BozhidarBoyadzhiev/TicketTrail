@@ -501,7 +501,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to QaTester.
+        ///   Looks up a localized string similar to Project Manager.
         /// </summary>
         public static string ProjectManagerText {
             get {
@@ -512,9 +512,27 @@ namespace TicketTrail.Common {
         /// <summary>
         ///   Looks up a localized string similar to ProjectManager.
         /// </summary>
+        public static string ProjectManagerValue {
+            get {
+                return ResourceManager.GetString("ProjectManagerValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Qa Tester.
+        /// </summary>
         public static string QATesterText {
             get {
                 return ResourceManager.GetString("QATesterText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to QaTester.
+        /// </summary>
+        public static string QATesterValue {
+            get {
+                return ResourceManager.GetString("QATesterValue", resourceCulture);
             }
         }
         

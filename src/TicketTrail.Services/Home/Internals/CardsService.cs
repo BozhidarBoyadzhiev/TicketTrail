@@ -61,7 +61,7 @@ public class CardsService : ICardsService
         {
             Value = currentCriticalIncidents,
             SubValue = slaCompliancePercent.ToString(),
-            ColorClass = "bg-gradient-danger",
+            ColorClass = "bg-gradient-info",
         };
     }
 

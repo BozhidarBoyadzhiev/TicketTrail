@@ -50,6 +50,7 @@ public static class AppPreparation
                         UserName = email,
                         Email = email,
                         EmailConfirmed = true,
+                        CreatedOn = DateTime.Now,
                     };
 
                     var result = await userManager.CreateAsync(user, password);
