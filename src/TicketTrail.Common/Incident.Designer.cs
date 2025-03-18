@@ -96,6 +96,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Проблемен лог/код.
+        /// </summary>
+        public static string DataFormText {
+            get {
+                return ResourceManager.GetString("DataFormText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Изтрит проблем: {0}.
         /// </summary>
         public static string DeletedIncidentText {
@@ -245,6 +254,15 @@ namespace TicketTrail.Common {
         public static string InProgressText {
             get {
                 return ResourceManager.GetString("InProgressText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Логове/Код.
+        /// </summary>
+        public static string LogsOrCodeHeader {
+            get {
+                return ResourceManager.GetString("LogsOrCodeHeader", resourceCulture);
             }
         }
         
@@ -470,6 +488,15 @@ namespace TicketTrail.Common {
         public static string UpdateOfIncidentSuccessMessage {
             get {
                 return ResourceManager.GetString("UpdateOfIncidentSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Прегледай лог/код.
+        /// </summary>
+        public static string ViewLogsOrCodeButton {
+            get {
+                return ResourceManager.GetString("ViewLogsOrCodeButton", resourceCulture);
             }
         }
         

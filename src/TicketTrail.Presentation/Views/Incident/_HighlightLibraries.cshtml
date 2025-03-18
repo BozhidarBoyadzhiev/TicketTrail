@@ -1,57 +1,7 @@
-﻿<style>
-    .code-editor-container {
-        border: 1px solid #ced4da;
-        border-radius: 0.25rem;
-        margin-bottom: 1rem;
-        overflow: hidden;
-        position: relative;
-    }
-    .CodeMirror {
-        height: 60vh;
-        border-radius: 0.25rem;
-        font-family: 'Roboto Mono', monospace;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-    .editor-info-bar {
-        background: #2F3129;
-        color: #ccc;
-        font-size: 12px;
-        padding: 5px 10px;
-        border-top: 1px solid #555;
-        display: flex;
-        justify-content: space-between;
-    }
-    .editor-toolbar {
-        background: #2F3129;
-        border-bottom: 1px solid #555;
-        padding: 5px 10px;
-        display: flex;
-        align-items: center;
-    }
-    .editor-toolbar select {
-        background: #444;
-        color: #eee;
-        border: 1px solid #666;
-        border-radius: 3px;
-        padding: 2px 8px;
-        margin-left: 10px;
-        font-size: 12px;
-    }
-    .editor-toolbar select:focus {
-        outline: none;
-        border-color: #aaa;
-    }
-    .backup-mode-select {
-        display: inline-block;
-    }
-</style>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+﻿<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/monokai.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
 
-<!-- Core modes for auto-detection -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
@@ -68,11 +18,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/properties/properties.min.js"></script>
 
-<!-- Add-ons -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/selection/active-line.min.js"></script>
 
-<!-- Mode detection addon -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/mode/simple.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/mode/multiplex.min.js"></script>
+
+<style>
+    .dropdown-item:hover {
+        color: black !important;
+    }
+</style>

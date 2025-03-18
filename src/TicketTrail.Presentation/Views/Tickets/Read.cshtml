@@ -278,7 +278,6 @@
             },
             availableUsers: @Html.Raw(Json.Serialize(Model.AvailableUsers.Select(u => new { value = u.Value, text = u.Text })))
         };
-    
     </script>
     <script src="~/js/confirm-modal-swal.js"></script>
     <script src="~/js/tickets/preview-modal.js"></script>

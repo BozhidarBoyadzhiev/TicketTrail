@@ -159,4 +159,13 @@
     <data name="RootCauseRequiredErrorMessage" xml:space="preserve">
         <value>Причината за поява е задължително поле</value>
     </data>
+    <data name="DataFormText" xml:space="preserve">
+        <value>Проблемен лог/код</value>
+    </data>
+    <data name="ViewLogsOrCodeButton" xml:space="preserve">
+        <value>Прегледай лог/код</value>
+    </data>
+    <data name="LogsOrCodeHeader" xml:space="preserve">
+        <value>Логове/Код</value>
+    </data>
 </root>

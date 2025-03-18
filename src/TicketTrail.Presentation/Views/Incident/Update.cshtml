@@ -3,7 +3,6 @@
 @{
     Layout = "_Layout";
 }
-
 <div class="project-form col-lg-8 mx-auto">
     <div class="form-container">
 
@@ -35,6 +34,13 @@
                 <label asp-for="Description" class="form-label fw-bold">@Incident.IncidentDescriptionFormText</label>
                 <textarea asp-for="Description" id="description-editor" class="form-control form-textarea" rows="4" placeholder="@Incident.IncidentDescriptionPlaceHolderText"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Data" class="form-label fw-bold">@Incident.DataFormText</label>
+                <div id="code-editor" class="code-editor-container"></div>
+                <input type="hidden" asp-for="Data" id="Data" />
+                <span asp-validation-for="Data" class="form-error"></span>
             </div>
 
             <div class="row">
@@ -95,5 +101,7 @@
 @section Scripts {
     <script src="~/js/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <partial name="_HighlightLibraries"/>
+    <script src="~/js/highlight-code.js"></script>
     <script src="~/js/tickets/select2-setup.js"></script>
 }
