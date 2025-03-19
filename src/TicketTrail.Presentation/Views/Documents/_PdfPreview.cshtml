@@ -1,0 +1,17 @@
+﻿@model TicketTrail.Services.Documents.Models.ReportsDataModel
+
+<div class="modal fade" id="pdfModal-@Model.ReportName!.GetHashCode()" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Model.ReportName</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body d-flex justify-content-center align-items-center p-0">
+                <iframe src="@Url.Action("GetUploadedFile", "Documents", new { fileName = Model.FilePath })"
+                        style="width: 100%; height: 80vh; border: none;">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>

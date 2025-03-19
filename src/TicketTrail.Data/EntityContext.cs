@@ -18,6 +18,7 @@ namespace TicketTrail.Data
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<TicketAttachment> TicketAttachments { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<GenerateReport> GenerateReports { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

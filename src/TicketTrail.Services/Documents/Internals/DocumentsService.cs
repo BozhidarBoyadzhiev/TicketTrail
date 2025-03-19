@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -71,8 +72,29 @@ public class DocumentsService : IDocumentsService
         };
 
         model.MonthlyTrends = await this.GetMonthlyTrends(reportFilterModel);
+        model.ReportData = await this.GetReportsData();
 
         return model;
+    }
+
+    public async Task<Data.GenerateReport?> GetReportById(long reportId)
+    {
+        return await this.dbContext.GenerateReports.FirstOrDefaultAsync(r => r.Id == reportId);
+    }
+
+    public async Task DeleteReportAsync(long ticketId)
+    {
+        var attachments = this.dbContext.GenerateReports.Where(r => r.Id == ticketId).ToList();
+        foreach (var attachment in attachments)
+        {
+            if (File.Exists(attachment.FilePath))
+            {
+                File.Delete(attachment.FilePath);
+            }
+        }
+
+        this.dbContext.GenerateReports.RemoveRange(attachments);
+        await this.dbContext.SaveChangesAsync();
     }
 
     private async Task<List<Data.Project>> SystemStatistics(ReportFilterModel reportFilterModel)
@@ -133,5 +155,21 @@ public class DocumentsService : IDocumentsService
         }
 
         return monthlyTrends;
+    }
+
+    private async Task<List<ReportsDataModel>> GetReportsData()
+    {
+        var reports = await this.dbContext.GenerateReports.ToListAsync();
+
+        return reports.Select(r => new ReportsDataModel
+        {
+            Id = r.Id,
+            ReportName = r.ReportName,
+            CreatedOn = r.CreatedOn,
+            DateRangeAfter = r.DateRangeAfter,
+            DateRangeBefore = r.DateRangeBefore,
+            FilePath = r.FilePath,
+        }).OrderByDescending(r => r.CreatedOn)
+            .ToList();
     }
 }

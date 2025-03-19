@@ -29,10 +29,10 @@ internal class NotificationService : INotificationService
         long? commentId = null,
         long? projectId = null)
     {
-        var createdById = await this.dbContext.Users.FirstOrDefaultAsync(u => u.UserName == createdBy || u.Email == createdBy);
+        var createdByUser = await this.dbContext.Users.FirstOrDefaultAsync(u => u.UserName == createdBy || u.Email == createdBy);
         var (title, message) = await this.GetNotificationContentAsync(projectId, ticketId, incidentId, commentId, type, createdBy);
 
-        if (userId == createdById!.Id)
+        if (createdByUser != null && userId == createdByUser.Id)
         {
             return;
         }

@@ -233,6 +233,8 @@ internal class TicketService : ITicketService
             }
         }
 
+        await this.DeleteAttachmentsAsync(ticketId);
+
         this.dbContext.Tickets.Remove(ticket!);
         await this.dbContext.SaveChangesAsync();
         return ticket!;
@@ -355,6 +357,21 @@ internal class TicketService : ITicketService
         ticket!.MarkedForReviewBy = email;
         await this.dbContext.SaveChangesAsync();
         return ticket!;
+    }
+
+    private async Task DeleteAttachmentsAsync(long ticketId)
+    {
+        var attachments = this.dbContext.TicketAttachments.Where(a => a.TicketId == ticketId).ToList();
+        foreach (var attachment in attachments)
+        {
+            if (File.Exists(attachment.FilePath))
+            {
+                File.Delete(attachment.FilePath);
+            }
+        }
+
+        this.dbContext.TicketAttachments.RemoveRange(attachments);
+        await this.dbContext.SaveChangesAsync();
     }
 
     private async Task<TicketAttachment?> SaveFileAsync(IFormFile file, long ticketId, string safeTicketName)

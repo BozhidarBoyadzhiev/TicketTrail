@@ -18,6 +18,9 @@
     "AllowedExtensions": [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt"],
     "UploadDirectory": {FolderName}
   },
+  "GenerateReport": {
+    "Path": "{FolderName}"
+  },
   "Logging": {
     "LogLevel": {
       "Default": "Information",

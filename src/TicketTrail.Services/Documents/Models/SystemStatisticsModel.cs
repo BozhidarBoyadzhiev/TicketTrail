@@ -20,4 +20,5 @@ public class SystemStatisticsModel
     public int OverdueTickets { get; set; }
 
     public MonthlyTrendModel? MonthlyTrends { get; set; }
+    public List<ReportsDataModel>? ReportData { get; set; }
 }

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Extensions;
 using TicketTrail.Presentation.Filters;
@@ -31,16 +32,19 @@ public class TicketsController : Controller
     private readonly ITicketService ticketService;
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuditLogService auditLogService;
+    private readonly IConfiguration configuration;
 
     public TicketsController(
         IProjectService projectService,
         ITicketService ticketService,
         UserManager<ApplicationUser> userManager,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IConfiguration configuration)
     {
         this.projectService = projectService;
         this.ticketService = ticketService;
         this.auditLogService = auditLogService;
+        this.configuration = configuration;
         this.userManager = userManager;
     }
 
@@ -252,7 +256,8 @@ public class TicketsController : Controller
     [HttpGet("uploads/{fileName}")]
     public async Task<IActionResult> GetUploadedFile(string fileName)
     {
-        var filePath = Path.Combine("Uploads", fileName);
+        var folder = this.configuration["FileUpload:UploadDirectory"];
+        var filePath = Path.Combine(folder!, fileName);
 
         if (!System.IO.File.Exists(filePath))
         {

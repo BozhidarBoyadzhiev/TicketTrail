@@ -1,6 +1,10 @@
-﻿@model StatisticsViewModel
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TicketTrail.Presentation.Helpers
+@model StatisticsViewModel
 @{
     Layout = "_Layout";
+    var claimsHelper = new CommonHelper(User);
+    var role = claimsHelper.GetUserRole();
 }
 
 <div class="container-fluid mt-4">
@@ -14,9 +18,12 @@
                             <p class="mb-0 opacity-75">@Documents.ViewAndGenerateReportHeaderSubText</p>
                         </div>
                         <div>
-                            <button id="generatePdfBtn" class="btn btn-light text-primary">
-                                <i class="fas fa-file-pdf me-2"></i>@Documents.GeneratePDFButton
-                            </button>
+                            @if (role == T.ProjectManagerText || role == T.AdminText)
+                            {
+                                <button id="generatePdfBtn" class="btn btn-light text-primary">
+                                    <i class="fas fa-file-pdf me-2"></i>@Documents.GeneratePDFButton
+                                </button>
+                            }
                         </div>
                     </div>
                 </div>
@@ -167,26 +174,49 @@
                 <div class="card-header bg-primary text-white py-3">
                     <h5 class="mb-0">@Documents.AvailableReportsHeader</h5>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>@Documents.Name</th>
-                                    <th>@Documents.Type</th>
-                                    <th>@Documents.GeneratedOn</th>
-                                    <th>@Documents.DateRange</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="documentsTable">
-                                <tr class="text-center">
-
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <table class="table mb-0 text-center">
+                    <thead>
+                    <tr>
+                        <th>@Documents.Name</th>
+                        <th>@Documents.CreatedOn</th>
+                        <th>@Documents.DateRange</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody class="text-center">
+                    @foreach (var report in Model.Reports!) {
+                        <tr>
+                            <td>@report.ReportName</td>
+                            <td>@report.CreatedOn</td>
+                            <td>
+                                @string.Format(Documents.ReportDateRange, @report.DateRangeAfter.ToString("dd/MM/yyyy"), @report.DateRangeBefore.ToString("dd/MM/yyyy"))
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-read me-1" data-bs-toggle="modal"
+                                   data-bs-target="#pdfModal-@report.ReportName!.GetHashCode()">
+                                    <i class="mdi mdi-eye"></i> @Documents.PreviewButton
+                                </a>
+                                <a asp-action="GetUploadedFile" asp-route-fileName="@report.FilePath" class="btn btn-sm btn-edit">
+                                    <i class="mdi mdi-download"></i> @Documents.DownloadButton
+                                </a>
+                                @if (role == T.ProjectManagerText || role == T.AdminText)
+                                {
+                                    <a asp-action="Delete" asp-route-reportId="@report.Id" class="btn btn-sm btn-delete"
+                                       onsubmit="return confirmDelete(event,
+                                           '@Html.Raw(Admin.DeleteConfirmationMessage)'
+                                           ,'@Html.Raw(Admin.TitleConfirmationMessage)'
+                                           ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
+                                           ,'@Html.Raw(Admin.ButtonCancelMessage)')">
+                                        <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                        
+                        <partial name="_PdfPreview" model="@report"/>
+                    }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -195,6 +225,7 @@
 <partial name="_GeneratePdfModal" model="@ViewBag.GeneratePDFModel"/>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="~/js/confirm-modal-swal.js"></script>
 
 <script>
     var modelData = {

@@ -79,18 +79,11 @@
         setTimeout(function() {
             $('#pdfGenerationModal').modal('hide');
             $('#generateReportBtn').html('<i class="fas fa-file-pdf me-2"></i>Генерирай отчет');
-            showNotification('Отчетът е създаден успешно! Сваляне...');
+            showNotification('Отчетът е създаден успешно!');
             $('#pdfGenerationForm')[0].reset();
             $('.validation-summary').remove();
             $('.is-invalid').removeClass('is-invalid');
         }, 2000);
-    });
-    $('.text-decoration-none[id^="download"]').click(function (e) {
-        e.preventDefault();
-        showNotification('Подготовка за сваляне...');
-        setTimeout(function () {
-            showNotification('Свалянето започна!');
-        }, 3000);
     });
     $('#pdfGenerationModal').on('shown.bs.modal', function() {
         $(this).find('.modal-content').css({

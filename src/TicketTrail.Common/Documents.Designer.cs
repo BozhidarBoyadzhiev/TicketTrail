@@ -78,7 +78,16 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to От-До.
+        ///   Looks up a localized string similar to Създаден на.
+        /// </summary>
+        public static string CreatedOn {
+            get {
+                return ResourceManager.GetString("CreatedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Обхват на отчета.
         /// </summary>
         public static string DateRange {
             get {
@@ -141,29 +150,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Филтър.
-        /// </summary>
-        public static string Filters {
-            get {
-                return ResourceManager.GetString("Filters", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Генерирай отчет.
         /// </summary>
         public static string GenerateCustomReportHeader {
             get {
                 return ResourceManager.GetString("GenerateCustomReportHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Генериран на.
-        /// </summary>
-        public static string GeneratedOn {
-            get {
-                return ResourceManager.GetString("GeneratedOn", resourceCulture);
             }
         }
         
@@ -249,6 +240,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to от {0} до {1}.
+        /// </summary>
+        public static string ReportDateRange {
+            get {
+                return ResourceManager.GetString("ReportDateRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Име на отчета.
         /// </summary>
         public static string ReportName {
@@ -285,29 +285,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Разбивка по сериозност.
-        /// </summary>
-        public static string SeverityBreakdown {
-            get {
-                return ResourceManager.GetString("SeverityBreakdown", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Начална дата.
         /// </summary>
         public static string StartDate {
             get {
                 return ResourceManager.GetString("StartDate", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Разпределение по статус.
-        /// </summary>
-        public static string StatusDistribution {
-            get {
-                return ResourceManager.GetString("StatusDistribution", resourceCulture);
             }
         }
         
@@ -326,15 +308,6 @@ namespace TicketTrail.Common {
         public static string TicketsByStatusHeader {
             get {
                 return ResourceManager.GetString("TicketsByStatusHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Тип.
-        /// </summary>
-        public static string Type {
-            get {
-                return ResourceManager.GetString("Type", resourceCulture);
             }
         }
         
