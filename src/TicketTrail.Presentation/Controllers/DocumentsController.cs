@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -9,7 +10,9 @@ using Microsoft.Extensions.Configuration;
 using TicketTrail.Data;
 using TicketTrail.Presentation.Filters;
 using TicketTrail.Presentation.Models;
+using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Models.Filtering;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Documents.Contracts;
 using TicketTrail.Services.Documents.Models;
 
@@ -22,25 +25,29 @@ public class DocumentsController : Controller
     private readonly IDocumentsService documentsService;
     private readonly IPDFGeneratorService pdfGeneratorService;
     private readonly UserManager<ApplicationUser> userManager;
-    private readonly IConfiguration configuration;
+    private readonly IAuditLogService auditLogService;
     public DocumentsController(
         IConfiguration configuration,
         IDocumentsService documentsService,
         IPDFGeneratorService pdfGeneratorService,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IAuditLogService auditLogService)
     {
         this.reportsDirectory = Path.Combine(configuration.GetValue<string>("FileUpload:UploadDirectory")!);
-        this.configuration = configuration;
         this.documentsService = documentsService;
         this.pdfGeneratorService = pdfGeneratorService;
         this.userManager = userManager;
+        this.auditLogService = auditLogService;
     }
 
     [Breadcrumb("Documents")]
     [HttpGet("documents/")]
-    public async Task<IActionResult> Documents([FromQuery] ReportFilterModel reportFilterModel)
+    public async Task<IActionResult> Documents(
+        [FromQuery] PaginationModel paginationParams,
+        [FromQuery] ReportFilterModel reportFilterModel,
+        [FromQuery] GeneratedReportsFilterModel generatedReportsFilterModel)
     {
-        var document = await this.documentsService.GetSystemStatistics(reportFilterModel);
+        var document = await this.documentsService.GetSystemStatistics(paginationParams, reportFilterModel, generatedReportsFilterModel);
 
         var model = new StatisticsViewModel()
         {
@@ -57,13 +64,31 @@ public class DocumentsController : Controller
             Reports = document.ReportData,
         };
 
-        this.ViewBag.CurrentFilter = reportFilterModel;
+        var paginationViewModel = new PaginationViewModel
+        {
+            CurrentPage = document.ReportData.CurrentPage,
+            TotalPages = document.ReportData.TotalPages,
+            ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
+            RouteValues = new Dictionary<string, string>(),
+        };
 
+        foreach (var prop in typeof(GeneratedReportsFilterModel).GetProperties())
+        {
+            var value = prop.GetValue(generatedReportsFilterModel);
+            if (value != null)
+            {
+                paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
+            }
+        }
+
+        this.ViewBag.CurrentFilterDocuments = reportFilterModel;
+        this.ViewBag.CurrentFilterGeneratedReports = generatedReportsFilterModel;
         this.ViewBag.GeneratePDFModel = new GeneratePDFViewModel
         {
             DateRangeAfter = DateTime.Now.AddMonths(-1),
             DateRangeBefore = DateTime.Now,
         };
+        this.ViewBag.PaginationModel = paginationViewModel;
 
         return this.View(model);
     }
@@ -81,10 +106,10 @@ public class DocumentsController : Controller
         return this.File(fileStream, contentType);
     }
 
-    [HttpGet("report/delete")]
+    [HttpPost("report/delete")]
     public async Task<IActionResult> Delete(long reportId)
     {
-        var ticket = await this.documentsService.GetReportById(reportId);
+        var report = await this.documentsService.GetReportById(reportId);
 
         if (!this.ModelState.IsValid)
         {
@@ -94,6 +119,7 @@ public class DocumentsController : Controller
         this.TempData["TicketMessageText"] = Common.Ticket.DeletionOfTicketSuccessMessage;
         this.TempData["TicketMessageVariant"] = "success";
 
+        await this.auditLogService.RecordCreateAuditLogAsync<Data.GenerateReport>(this, report!);
         await this.documentsService.DeleteReportAsync(reportId);
 
         return this.RedirectToAction(nameof(this.Documents));
@@ -119,6 +145,8 @@ public class DocumentsController : Controller
             IncludeRootCauseAnalysis = model.IncludeRootCauseAnalysis,
             IncludeDetailedDataTables = model.IncludeDetailedDataTables,
         };
+
+        await this.auditLogService.RecordCreateAuditLogAsync<ReportGenerationOptionsModel>(this, options);
 
         await this.pdfGeneratorService.GenerateReport(options, user!.Id);
         return this.RedirectToAction(nameof(this.Documents));

@@ -1,0 +1,64 @@
+﻿@model TicketTrail.Services.Common.Models.Filtering.GeneratedReportsFilterModel
+<div class="card shadow border-0 rounded-3">
+    <div class="card-header bg-primary bg-gradient text-white py-3">
+        <h5 class="mb-0"><i class="fas fa-filter me-2"></i>@Filtering.FiltersHeader</h5>
+    </div>
+    <div class="card-body bg-light">
+        <form method="get" class="row g-4">
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.TypeOfSort</label>
+                <select name="SortBy" class="form-select border-0 shadow-sm">
+                    <option value="CreatedOn" selected="@(Model?.SortBy == "CreatedOn")">@Filtering.DateOfCreation</option>
+                    <option value="Title" selected="@(Model?.SortBy == "Title")">@Filtering.TitleText</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label fw-bold">@Filtering.AscDescFiltring</label>
+                <select name="Ascending" class="form-select border-0 shadow-sm">
+                    <option value="false" selected="@(Model?.Ascending == false)">@Filtering.DesendingText</option>
+                    <option value="true" selected="@(Model?.Ascending == true)">@Filtering.AscendingText</option>
+                </select>
+            </div>
+
+
+            <div class="col-md-6">
+                <div class="border-0 shadow-sm p-3 rounded-3 bg-white">
+                    <label class="form-label mb-3 fw-bold">@Filtering.DateRange</label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="DateRangeStart"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
+                                <input type="text" class="form-control border-0 shadow-sm" name="DateRangeEnd"
+                                       placeholder="@Filtering.ChooseFilteringDate"
+                                       value="@(DateTime.Now.ToString("yyyy-MM-dd"))" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="d-flex gap-3 justify-content-end border-top pt-4">
+                    <button type="button" id="clearFiltersBtnReport" class="btn btn-outline-secondary border-0 shadow-sm">
+                        <i class="fas fa-undo me-2"></i>@Filtering.ClearFilters
+                    </button>
+                    <button type="submit" class="btn btn-primary shadow">
+                        <i class="fas fa-filter me-2"></i>@Filtering.ApplyFilters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="~/js/filter-date-time-picker.js"></script>

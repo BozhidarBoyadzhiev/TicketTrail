@@ -5,8 +5,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Extensions;
+using TicketTrail.Services.Common.Internals;
 using TicketTrail.Services.Common.Models.Filtering;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Documents.Contracts;
 using TicketTrail.Services.Documents.Models;
 
@@ -15,13 +18,15 @@ namespace TicketTrail.Services.Documents.Internals;
 public class DocumentsService : IDocumentsService
 {
     private readonly EntityContext dbContext;
+    private readonly IPaginationService<GenerateReport> paginationService;
 
-    public DocumentsService(EntityContext dbContext)
+    public DocumentsService(EntityContext dbContext, IPaginationService<GenerateReport> paginationService)
     {
         this.dbContext = dbContext;
+        this.paginationService = paginationService;
     }
 
-    public async Task<SystemStatisticsModel> GetSystemStatistics(ReportFilterModel reportFilterModel)
+    public async Task<SystemStatisticsModel> GetSystemStatistics(PaginationModel paginationModel, ReportFilterModel reportFilterModel, GeneratedReportsFilterModel generatedReportsFilterModel)
     {
         var projects = await this.SystemStatistics(reportFilterModel);
 
@@ -72,7 +77,7 @@ public class DocumentsService : IDocumentsService
         };
 
         model.MonthlyTrends = await this.GetMonthlyTrends(reportFilterModel);
-        model.ReportData = await this.GetReportsData();
+        model.ReportData = await this.GetReportsData(paginationModel, generatedReportsFilterModel);
 
         return model;
     }
@@ -111,6 +116,34 @@ public class DocumentsService : IDocumentsService
         query = query.ApplySort(reportFilterModel);
 
         return await query.ToListAsync();
+    }
+
+    private async Task<PageResult<ReportsDataModel>> GetReportsData(PaginationModel paginationModel, GeneratedReportsFilterModel generatedReportsFilterModel)
+    {
+        IQueryable<GenerateReport> query = this.dbContext.GenerateReports
+            .ApplyBasicFilters(generatedReportsFilterModel)
+            .ApplySort(generatedReportsFilterModel);
+
+        var pagedResult = await this.paginationService.GetPagedAsync(query, paginationModel);
+
+        var mappedItems = pagedResult.Items!.Select(r => new ReportsDataModel
+        {
+            Id = r.Id,
+            ReportName = r.ReportName,
+            CreatedOn = r.CreatedOn,
+            DateRangeAfter = r.DateRangeAfter,
+            DateRangeBefore = r.DateRangeBefore,
+            FilePath = r.FilePath,
+        }).ToList();
+
+        return new PageResult<ReportsDataModel>
+        {
+            Items = mappedItems,
+            TotalItems = pagedResult.TotalItems,
+            TotalPages = pagedResult.TotalPages,
+            CurrentPage = pagedResult.CurrentPage,
+            PageSize = pagedResult.PageSize,
+        };
     }
 
     private double CalculatePercentageChange(int oldValue, int newValue)
@@ -155,21 +188,5 @@ public class DocumentsService : IDocumentsService
         }
 
         return monthlyTrends;
-    }
-
-    private async Task<List<ReportsDataModel>> GetReportsData()
-    {
-        var reports = await this.dbContext.GenerateReports.ToListAsync();
-
-        return reports.Select(r => new ReportsDataModel
-        {
-            Id = r.Id,
-            ReportName = r.ReportName,
-            CreatedOn = r.CreatedOn,
-            DateRangeAfter = r.DateRangeAfter,
-            DateRangeBefore = r.DateRangeBefore,
-            FilePath = r.FilePath,
-        }).OrderByDescending(r => r.CreatedOn)
-            .ToList();
     }
 }

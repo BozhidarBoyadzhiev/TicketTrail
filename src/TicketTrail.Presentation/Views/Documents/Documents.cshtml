@@ -5,6 +5,7 @@
     Layout = "_Layout";
     var claimsHelper = new CommonHelper(User);
     var role = claimsHelper.GetUserRole();
+    var paginationModel = (PaginationViewModel)ViewBag.PaginationModel;
 }
 
 <div class="container-fluid mt-4">
@@ -31,7 +32,7 @@
         </div>
     </div>
     
-    <partial name="_DocumentsFiltering" model="@ViewBag.CurrentFilter"/>
+    <partial name="_DocumentsFiltering" model="@ViewBag.CurrentFilterDocuments"/>
 
     <div class="row mb-4">
         <div class="col-md-4">
@@ -174,6 +175,15 @@
                 <div class="card-header bg-primary text-white py-3">
                     <h5 class="mb-0">@Documents.AvailableReportsHeader</h5>
                 </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <button class="btn btn-outline-primary mt-4" type="button" data-bs-toggle="collapse" data-bs-target="#filterSection">
+                        <i class="fas fa-filter me-2"></i>@Filtering.ShowHideFiltersButton
+                    </button>
+                </div>
+
+                <div id="filterSection" class="collapse">
+                    <partial name="_GeneratedReportsFilter" model="@ViewBag.CurrentFilterGeneratedReports" />
+                </div>
                 <table class="table mb-0 text-center">
                     <thead>
                     <tr>
@@ -184,7 +194,8 @@
                     </tr>
                     </thead>
                     <tbody class="text-center">
-                    @foreach (var report in Model.Reports!) {
+                    @foreach (var report in Model.Reports!.Items!)
+                    {
                         <tr>
                             <td>@report.ReportName</td>
                             <td>@report.CreatedOn</td>
@@ -201,31 +212,34 @@
                                 </a>
                                 @if (role == T.ProjectManagerText || role == T.AdminText)
                                 {
-                                    <a asp-action="Delete" asp-route-reportId="@report.Id" class="btn btn-sm btn-delete"
-                                       onsubmit="return confirmDelete(event,
-                                           '@Html.Raw(Admin.DeleteConfirmationMessage)'
-                                           ,'@Html.Raw(Admin.TitleConfirmationMessage)'
-                                           ,'@Html.Raw(Admin.ButtonConfirmationMessage)'
-                                           ,'@Html.Raw(Admin.ButtonCancelMessage)')">
-                                        <i class="mdi mdi-delete"></i> @T.DeleteButtonText
-                                    </a>
+                                    <form asp-action="Delete" asp-route-reportId="@report.Id" 
+                                          onsubmit="return confirmDelete(event,
+                                              '@Html.Raw(Admin.DeleteConfirmationMessage)',
+                                          '@Html.Raw(Admin.TitleConfirmationMessage)',
+                                          '@Html.Raw(Admin.ButtonConfirmationMessage)',
+                                          '@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-delete">
+                                            <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                        </button>
+                                    </form>
                                 }
                             </td>
                         </tr>
-                        
+
                         <partial name="_PdfPreview" model="@report"/>
                     }
                     </tbody>
                 </table>
+                <partial name="_Pagination" model="paginationModel"/>
             </div>
         </div>
     </div>
 </div>
 
+<script src="~/js/confirm-modal-swal.js" defer></script>
 <partial name="_GeneratePdfModal" model="@ViewBag.GeneratePDFModel"/>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="~/js/confirm-modal-swal.js"></script>
 
 <script>
     var modelData = {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Documents.Models;
 
 namespace TicketTrail.Presentation.Models;
@@ -23,5 +24,5 @@ public class StatisticsViewModel
     public int OpenTickets { get; set; }
     public int ClosedTickets { get; set; }
     public int OverdueTickets { get; set; }
-    public List<ReportsDataModel>? Reports { get; set; }
+    public PageResult<ReportsDataModel>? Reports { get; set; }
 }

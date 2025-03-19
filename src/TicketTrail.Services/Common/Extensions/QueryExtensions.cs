@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Globalization;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Models.Filtering;
 
@@ -7,6 +9,40 @@ namespace TicketTrail.Services.Common.Extensions;
 
 public static class QueryExtensions
 {
+    public static IQueryable<T> ApplyBasicFilters<T>(this IQueryable<T> query, BasicFilterSortModel filter)
+        where T : Entity
+    {
+        if (filter == null)
+        {
+            return query;
+        }
+
+        if (filter.CreatedAfter.HasValue && typeof(T).GetProperty("CreatedOn") != null)
+        {
+            query = query.Where(e => EF.Property<DateTime>(e, "CreatedOn") >= filter.CreatedAfter);
+        }
+
+        return query;
+    }
+
+    public static IQueryable<T> ApplyBasicSort<T>(this IQueryable<T> query, BasicFilterSortModel filter)
+        where T : Entity
+    {
+        if (filter == null || string.IsNullOrEmpty(filter.SortBy))
+        {
+            return query;
+        }
+
+        if (filter.SortBy.Equals("createdon", StringComparison.OrdinalIgnoreCase) && typeof(T).GetProperty("CreatedOn") != null)
+        {
+            return filter.Ascending
+                ? query.OrderBy(e => EF.Property<DateTime>(e, "CreatedOn"))
+                : query.OrderByDescending(e => EF.Property<DateTime>(e, "CreatedOn"));
+        }
+
+        return query;
+    }
+
     public static IQueryable<T> ApplyBaseFilters<T>(this IQueryable<T> query, FilterSortModel filter)
         where T : AuditableEntity
     {
@@ -198,6 +234,74 @@ public static class QueryExtensions
         return query.ApplyBaseFilters(filter);
     }
 
+    public static IQueryable<Data.Project> ApplySort(this IQueryable<Data.Project> query, ProjectFilterModel filter)
+    {
+        if (filter == null || string.IsNullOrEmpty(filter.SortBy))
+        {
+            return query.OrderByDescending(p => p.CreatedOn);
+        }
+
+        return filter.SortBy.ToLower() switch
+        {
+            "title" => filter.Ascending
+                ? query.OrderBy(p => p.Name)
+                : query.OrderByDescending(p => p.Name),
+            "incidentscount" => filter.Ascending
+                ? query.OrderBy(t => t.Incidents.Count)
+                : query.OrderByDescending(t => t.Incidents.Count),
+            _ => query.ApplyBaseSort(filter),
+        };
+    }
+
+    public static IQueryable<Data.GenerateReport> ApplyFilters(this IQueryable<Data.GenerateReport> query, GeneratedReportsFilterModel filter)
+    {
+        if (filter == null)
+        {
+            return query;
+        }
+
+        query = query.ApplyBasicFilters(filter);
+
+        if (filter.DateRangeStart.HasValue && filter.DateRangeEnd.HasValue)
+        {
+            query = query.Where(r =>
+                r.DateRangeAfter >= filter.DateRangeStart &&
+                r.DateRangeBefore <= filter.DateRangeEnd);
+        }
+        else if (filter.DateRangeStart.HasValue)
+        {
+            query = query.Where(r => r.DateRangeAfter >= filter.DateRangeStart);
+        }
+        else if (filter.DateRangeEnd.HasValue)
+        {
+            query = query.Where(r => r.DateRangeBefore <= filter.DateRangeEnd);
+        }
+
+        return query;
+    }
+
+    public static IQueryable<GenerateReport> ApplySort(this IQueryable<GenerateReport> query, GeneratedReportsFilterModel filter)
+    {
+        if (filter == null || string.IsNullOrEmpty(filter.SortBy))
+        {
+            return query.OrderByDescending(r => r.CreatedOn);
+        }
+
+        query = query.ApplyBasicSort(new BasicFilterSortModel
+        {
+            SortBy = filter.SortBy,
+            Ascending = filter.Ascending,
+        });
+
+        return filter.SortBy.ToLower() switch
+        {
+            "title" => filter.Ascending
+                ? query.OrderBy(r => r.ReportName)
+                : query.OrderByDescending(r => r.ReportName),
+            _ => query.ApplyBasicSort(filter),
+        };
+    }
+
     public static IQueryable<Data.Project> ApplyFilters(this IQueryable<Data.Project> query, ReportFilterModel filter)
     {
         if (filter == null)
@@ -227,25 +331,6 @@ public static class QueryExtensions
         }
 
         return query.ApplyBaseFilters(filter);
-    }
-
-    public static IQueryable<Data.Project> ApplySort(this IQueryable<Data.Project> query, ProjectFilterModel filter)
-    {
-        if (filter == null || string.IsNullOrEmpty(filter.SortBy))
-        {
-            return query.OrderByDescending(p => p.CreatedOn);
-        }
-
-        return filter.SortBy.ToLower() switch
-        {
-            "title" => filter.Ascending
-                ? query.OrderBy(p => p.Name)
-                : query.OrderByDescending(p => p.Name),
-            "incidentscount" => filter.Ascending
-                ? query.OrderBy(t => t.Incidents.Count)
-                : query.OrderByDescending(t => t.Incidents.Count),
-            _ => query.ApplyBaseSort(filter),
-        };
     }
 
     public static IQueryable<Data.Project> ApplySort(this IQueryable<Data.Project> query, ReportFilterModel filter)

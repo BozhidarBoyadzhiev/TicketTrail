@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using TicketTrail.Data;
+using TicketTrail.Services.Common.Models.Pagination;
 
 namespace TicketTrail.Services.Documents.Models;
 
-public class SystemStatisticsModel
+public class SystemStatisticsModel : PaginationModel
 {
     public int TotalProjects { get; set; }
     public double ProjectsChange { get; set; }
@@ -20,5 +22,5 @@ public class SystemStatisticsModel
     public int OverdueTickets { get; set; }
 
     public MonthlyTrendModel? MonthlyTrends { get; set; }
-    public List<ReportsDataModel>? ReportData { get; set; }
+    public PageResult<ReportsDataModel> ReportData { get; set; } = null!;
 }

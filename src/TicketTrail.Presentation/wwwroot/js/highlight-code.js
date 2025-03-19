@@ -387,7 +387,6 @@
             if (content.length > 10) {
                 const detectedMode = detectLanguage(content);
                 dataEditor.setOption('mode', detectedMode);
-                document.getElementById('data-detected-language').textContent = getModeDisplayName(detectedMode);
                 document.getElementById('data-current-language').textContent = getModeDisplayName(detectedMode);
                 document.getElementById('Data').value = dataEditor.getValue();
             }

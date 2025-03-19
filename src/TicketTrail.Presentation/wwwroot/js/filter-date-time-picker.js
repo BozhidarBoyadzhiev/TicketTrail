@@ -1,7 +1,22 @@
 ﻿document.addEventListener('DOMContentLoaded', function() {
     const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    const clearFiltersBtnReport = document.getElementById('clearFiltersBtnReport');
 
     clearFiltersBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        const inputs = document.querySelectorAll('form select, form input:not([type="hidden"])');
+
+        inputs.forEach(function(input) {
+            if (input.tagName === 'SELECT') {
+                input.selectedIndex = 0;
+            } else {
+                input.value = '';
+            }
+        });
+    });
+
+    clearFiltersBtnReport.addEventListener('click', function(e) {
         e.preventDefault();
 
         const inputs = document.querySelectorAll('form select, form input:not([type="hidden"])');
@@ -66,4 +81,5 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeDatePickers("input[name='UpdateAfter']", "input[name='UpdateBefore']");
     initializeDatePickers("input[name='ReportAfter']", "input[name='ReportBefore']");
     initializeDatePickers("input[name='DateRangeAfter']", "input[name='DateRangeBefore']");
+    initializeDatePickers("input[name='DateRangeStart']", "input[name='DateRangeEnd']");
 });
