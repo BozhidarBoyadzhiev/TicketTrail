@@ -207,7 +207,7 @@
                                    data-bs-target="#pdfModal-@report.ReportName!.GetHashCode()">
                                     <i class="mdi mdi-eye"></i> @Documents.PreviewButton
                                 </a>
-                                <a asp-action="GetUploadedFile" asp-route-fileName="@report.FilePath" class="btn btn-sm btn-edit">
+                                <a asp-action="GetUploadedFile" asp-route-fileName="@report.FilePath" class="btn btn-sm btn-edit" download>
                                     <i class="mdi mdi-download"></i> @Documents.DownloadButton
                                 </a>
                                 @if (role == T.ProjectManagerText || role == T.AdminText)
