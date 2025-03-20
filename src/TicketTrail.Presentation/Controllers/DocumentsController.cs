@@ -153,44 +153,48 @@ public class DocumentsController : Controller
     }
 
     [HttpPost("documents/generate-projects-pdf")]
-    public async Task<IActionResult> GenerateProjectPdf()
+    public async Task<IActionResult> GenerateProjectPdf(ReportFilterModel filter)
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateProjectPdf();
+        var pdfModel = await this.pdfGeneratorService.GenerateProjectPdf(filter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-incidents-pdf")]
-    public async Task<IActionResult> GenerateIncidentsPdf()
+    public async Task<IActionResult> GenerateIncidentsPdf(ReportFilterModel filter)
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsPdf();
+        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsPdf(filter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-tickets-pdf")]
     public async Task<IActionResult> GenerateTicketsPdf()
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateTicketsPdf();
+        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
+        var pdfModel = await this.pdfGeneratorService.GenerateTicketsPdf(currentFilter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-tickets-by-status-pdf")]
     public async Task<IActionResult> GenerateTicketsByStatusPdf()
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateTicketsByStatusPdf();
+        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
+        var pdfModel = await this.pdfGeneratorService.GenerateTicketsByStatusPdf(currentFilter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-incidents-by-severity-pdf")]
     public async Task<IActionResult> GenerateIncidentsBySeverityPdf()
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsBySeverityPdf();
+        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
+        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsBySeverityPdf(currentFilter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-monthly-trends-pdf")]
     public async Task<IActionResult> GenerateMonthlyTrendsPdf()
     {
-        var pdfModel = await this.pdfGeneratorService.GenerateMonthlyTrendsPdf();
+        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
+        var pdfModel = await this.pdfGeneratorService.GenerateMonthlyTrendsPdf(currentFilter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 

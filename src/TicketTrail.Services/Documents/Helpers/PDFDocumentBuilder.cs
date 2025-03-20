@@ -1,12 +1,34 @@
-﻿using QuestPDF.Fluent;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using TicketTrail.Common;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Documents.Models;
 
 namespace TicketTrail.Services.Documents.Helpers;
 
 public class PDFDocumentBuilder
 {
+    private static SvgImage? waveBottom;
+    private static SvgImage? waveTop;
+    private static SvgImage? ticketsOpen;
+    private static SvgImage? ticketsClosed;
+    private static SvgImage? incidentsOpened;
+    private static SvgImage? incidentsClosed;
+
+    public PDFDocumentBuilder()
+    {
+        waveBottom = SvgImage.FromFile("PDFAssets/SVGs/wave-bottom.svg");
+        waveTop = SvgImage.FromFile("PDFAssets/SVGs/wave-top.svg");
+        ticketsOpen = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-open.svg");
+        ticketsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-closed.svg");
+        incidentsOpened = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-open.svg");
+        incidentsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-closed.svg");
+    }
+
     public void CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder)
     {
         container.Page(page =>
@@ -67,7 +89,8 @@ public class PDFDocumentBuilder
         });
     }
 
-    public Document CreateSingleSectionDocument(string title)
+    public Document CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query)
+        where TEntity : class
     {
         return Document.Create(container =>
         {
@@ -75,12 +98,91 @@ public class PDFDocumentBuilder
             container.Page(page =>
             {
                 page.Size(PageSizes.A4);
-                page.Margin(2.5f, Unit.Centimetre);
+                page.PageColor(Colors.White);
+                page.DefaultTextStyle(x => x.FontSize(20));
+
+                page.MarginLeft(0);
+                page.MarginRight(0);
+                page.MarginTop(0);
+                page.MarginBottom(0);
+
                 page.Header()
-                    .Text(title)
-                    .AlignCenter()
-                    .Bold()
-                    .FontSize(18);
+                .AlignCenter()
+                .Column(column =>
+                {
+                    column.Item().Svg(waveTop!);
+                });
+
+                if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                {
+                    this.CreateIncidentSection(page, incidents);
+                }
+                else if (query is IQueryable<TicketTrail.Data.Project> projects)
+                {
+                    this.CreateProjectSection(page, projects);
+                }
+                else
+                {
+                    throw new InvalidOperationException("Unsupported entity type.");
+                }
+
+                page.Footer()
+                .AlignBottom()
+                .Column(column =>
+                {
+                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
+                    {
+                        row.RelativeItem().Column(col =>
+                        {
+                            col.Item().Width(16).Svg(ticketsOpen!);
+                            col.Item().Text("Отворени\nзадачи")
+                                .FontSize(12)
+                                .FontColor(Colors.Black)
+                                .FontFamily("Helvetica Light");
+                        });
+
+                        row.RelativeItem().Column(col =>
+                        {
+                            col.Item().Width(16).Svg(ticketsClosed!);
+                            col.Item().Text("Затворени\nзадачи")
+                                .FontSize(12)
+                                .FontColor(Colors.Black)
+                                .FontFamily("Helvetica Light");
+                        });
+
+                        row.RelativeItem().Column(col =>
+                        {
+                            col.Item().Width(16).Svg(incidentsOpened!);
+                            col.Item().Text("Отворени\nпроблеми")
+                                .FontSize(12)
+                                .FontColor(Colors.Black)
+                                .FontFamily("Helvetica Light");
+                        });
+
+                        row.RelativeItem().Column(col =>
+                        {
+                            col.Item().Width(16).Svg(incidentsClosed!);
+                            col.Item().Text("Затворени\nпроблеми")
+                                .FontSize(12)
+                                .FontColor(Colors.Black)
+                                .FontFamily("Helvetica Light");
+                        });
+
+                        row.RelativeItem().Column(col =>
+                        {
+                            col.Item().PaddingLeft(60).PaddingTop(15)
+                            .Text(text =>
+                            {
+                                text.CurrentPageNumber().Format(FormatWithLeadingZeros)
+                                    .FontSize(20)
+                                    .FontColor(Colors.Black)
+                                    .FontFamily("Helvetica");
+                            });
+                        });
+                    });
+
+                    column.Item().Svg(waveBottom!);
+                });
             });
         });
     }
@@ -123,22 +225,98 @@ public class PDFDocumentBuilder
                 });
 
             page.Footer()
-                .AlignBottom()
-                .PaddingBottom(-30)
-                .Column(column =>
-                {
-                    column.Item().PaddingBottom(-50)
-                        .Text("25\u202F2025\u202F202")
-                        .FontSize(112)
-                        .FontColor(Colors.Transparent)
-                        .FontFamily("Helvetica");
+            .AlignBottom()
+            .PaddingBottom(-30)
+            .Column(column =>
+            {
+                column.Item().PaddingBottom(-50)
+                    .Text("25\u202F2025\u202F202")
+                    .FontSize(112)
+                    .FontColor(Colors.Transparent)
+                    .FontFamily("Helvetica");
 
-                    column.Item()
-                        .Text("025\u202F2025\u202F20")
-                        .FontSize(112)
-                        .FontColor(Colors.Transparent)
-                        .FontFamily("Helvetica");
+                column.Item()
+                    .Text("025\u202F2025\u202F20")
+                    .FontSize(112)
+                    .FontColor(Colors.Transparent)
+                    .FontFamily("Helvetica");
+            });
+        });
+    }
+
+    private static string FormatWithLeadingZeros(int? pageNumber)
+    {
+        const int expectedLength = 2;
+        pageNumber ??= 1;
+        return pageNumber.Value.ToString($"D{expectedLength}");
+    }
+
+    private void CreateProjectSection<TEntity>(PageDescriptor page, IQueryable<TEntity> projects)
+        where TEntity : Data.Project
+    {
+        page.Content()
+        .PaddingLeft(45)
+        .PaddingBottom(10)
+        .PaddingRight(45)
+        .PaddingTop(25)
+        .Column(column =>
+        {
+            column.Item().Text("Проекти").Bold()
+                .FontSize(42)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica");
+
+            column.Item().Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.ConstantColumn(45);
+                    columns.RelativeColumn();
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
                 });
+
+                table.Header(header =>
+                {
+                    header.Cell().BorderBottom(2).AlignRight().Padding(8).Text("#");
+                    header.Cell().BorderBottom(2).Padding(8).Text("Име");
+                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsOpen!);
+                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsClosed!);
+                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsOpened!);
+                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsClosed!);
+                });
+
+                var counter = 1;
+                foreach (var project in projects)
+                {
+                    table.Cell().AlignRight().Padding(8).Text($"{counter}");
+                    table.Cell().ShowEntire().Padding(8).Text(project.Name);
+                    table.Cell().Padding(8).AlignRight().Text($"{project.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText)}");
+                    table.Cell().Padding(8).AlignRight().Text($"{project.Tickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText)}");
+                    table.Cell().Padding(8).AlignRight().Text($"{project.Incidents.Count(i => i.Status != TicketTrail.Common.Incident.ClosedText)}");
+                    table.Cell().Padding(8).AlignRight().Text($"{project.Incidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText)}");
+                    counter++;
+                }
+            });
+        });
+    }
+
+    private void CreateIncidentSection<TEntity>(PageDescriptor page, IQueryable<TEntity> incidents)
+        where TEntity : Data.Incident
+    {
+        page.Content()
+        .PaddingLeft(45)
+        .PaddingBottom(10)
+        .PaddingRight(45)
+        .PaddingTop(25)
+        .Column(column =>
+        {
+            column.Item().Text("Инциденти").Bold()
+                .FontSize(42)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica");
         });
     }
 }

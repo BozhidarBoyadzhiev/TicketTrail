@@ -1,13 +1,17 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using TicketTrail.Common;
 using TicketTrail.Data;
+using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Documents.Contracts;
 using TicketTrail.Services.Documents.Helpers;
 using TicketTrail.Services.Documents.Models;
@@ -56,45 +60,108 @@ public class PDFGeneratorService : IPDFGeneratorService
         };
     }
 
-    public async Task<PDFModel> GenerateProjectPdf()
+    public async Task<PDFModel> GenerateProjectPdf(ReportFilterModel filter)
     {
+        IQueryable<Data.Project> query = this.dbContext.Projects
+            .Include(p => p.Tickets)
+            .Include(p => p.Incidents);
+
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query = query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query = query.Where(p => p.Tickets.Any());
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("Project");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "Project.pdf");
     }
 
-    public async Task<PDFModel> GenerateIncidentsPdf()
+    public async Task<PDFModel> GenerateIncidentsPdf(ReportFilterModel filter)
     {
+        var query = this.dbContext.Projects;
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query.Where(p => p.Tickets.Any());
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("Incident");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "Incident.pdf");
     }
 
-    public async Task<PDFModel> GenerateTicketsPdf()
+    public async Task<PDFModel> GenerateTicketsPdf(ReportFilterModel filter)
     {
+        var query = this.dbContext.Projects;
+        if (filter.EntityType == Filtering.Incidents)
+        {
+             query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query.Where(p => p.Tickets.Any());
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("Tickets");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "Tickets.pdf");
     }
 
-    public async Task<PDFModel> GenerateTicketsByStatusPdf()
+    public async Task<PDFModel> GenerateTicketsByStatusPdf(ReportFilterModel filter)
     {
+        var query = this.dbContext.Projects;
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query.Where(p => p.Tickets.Any());
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("TicketsByStatus");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "TicketsByStatus.pdf");
     }
 
-    public async Task<PDFModel> GenerateIncidentsBySeverityPdf()
+    public async Task<PDFModel> GenerateIncidentsBySeverityPdf(ReportFilterModel filter)
     {
+        var query = this.dbContext.Projects;
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query.Where(p => p.Tickets.Any());
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("IncidentsBySeverity");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "IncidentsBySeverity.pdf");
     }
 
-    public async Task<PDFModel> GenerateMonthlyTrendsPdf()
+    public async Task<PDFModel> GenerateMonthlyTrendsPdf(ReportFilterModel filter)
     {
+        var query = this.dbContext.Projects;
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query.Where(p => p.Incidents.Any()).Include(p => p.Incidents);
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query.Where(p => p.Tickets.Any()).Include(p => p.Tickets);
+        }
+
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument("MonthlyTrends");
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
         return await this.fileManager.CreatePdfModel(document, "MonthlyTrends.pdf");
     }
 
@@ -126,8 +193,8 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     private void InitializeFonts()
     {
-        using var fontStream = File.OpenRead("Fonts/helvetica.ttf");
-        using var fontStreamLight = File.OpenRead("Fonts/helveticalight.otf");
+        using var fontStream = File.OpenRead("PDFAssets/Fonts/helvetica.ttf");
+        using var fontStreamLight = File.OpenRead("PDFAssets/Fonts/helveticalight.otf");
         FontManager.RegisterFontWithCustomName("Helvetica", fontStream);
         FontManager.RegisterFontWithCustomName("Helvetica Light", fontStreamLight);
     }

@@ -51,6 +51,7 @@
                             <span id="projectGrowth">0%</span>
                         </span>
                         <form asp-action="GenerateProjectPdf" method="post">
+                            <input type="hidden" name="EntityType" value="@ViewBag.CurrentFilterDocuments.EntityType" />
                             <button type="submit" class="btn btn-link text-decoration-none p-0">
                                 <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
                             </button>
