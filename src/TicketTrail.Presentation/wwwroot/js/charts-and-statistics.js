@@ -6,18 +6,7 @@
     $('#endDate').val(today.toISOString().split('T')[0]);
     $('#pdfStartDate').val(startOfMonth.toISOString().split('T')[0]);
     $('#pdfEndDate').val(today.toISOString().split('T')[0]);
-
-    const prevProjects = Math.floor(statistics.totalProjects * 0.9);
-    const prevIncidents = Math.floor(statistics.totalIncidents * 1.1);
-    const prevTickets = Math.floor(statistics.totalTickets * 0.85);
-    const projectGrowth = calculateGrowth(prevProjects, statistics.totalProjects);
-    const incidentGrowth = calculateGrowth(statistics.totalIncidents, prevIncidents);
-    const ticketGrowth = calculateGrowth(prevTickets, statistics.totalTickets);
-
-    $('#projectGrowth').text(projectGrowth + '%');
-    $('#incidentGrowth').text(incidentGrowth + '%');
-    $('#ticketGrowth').text(ticketGrowth + '%');
-
+    
     initializeCharts(statistics);
     $('#generatePdfBtn').click(function () {
         $('#pdfGenerationModal').modal('show');
@@ -254,14 +243,6 @@ function updateCharts(statistics) {
     $('#projectCount').text(modifiedStats.totalProjects);
     $('#incidentCount').text(modifiedStats.totalIncidents);
     $('#ticketCount').text(modifiedStats.totalTickets);
-
-    const projectGrowth = calculateGrowth(statistics.totalProjects, modifiedStats.totalProjects);
-    const incidentGrowth = calculateGrowth(modifiedStats.totalIncidents, statistics.totalIncidents);
-    const ticketGrowth = calculateGrowth(statistics.totalTickets, modifiedStats.totalTickets);
-
-    $('#projectGrowth').text(projectGrowth + '%');
-    $('#incidentGrowth').text(incidentGrowth + '%');
-    $('#ticketGrowth').text(ticketGrowth + '%');
 
     const ticketStatusChart = Chart.getChart('ticketStatusChart');
     const incidentSeverityChart = Chart.getChart('incidentSeverityChart');

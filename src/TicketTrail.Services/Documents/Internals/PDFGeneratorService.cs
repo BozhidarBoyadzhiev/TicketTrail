@@ -62,107 +62,32 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateProjectPdf(ReportFilterModel filter)
     {
-        IQueryable<Data.Project> query = this.dbContext.Projects
-            .Include(p => p.Tickets)
-            .Include(p => p.Incidents);
-
-        if (filter.EntityType == Filtering.Incidents)
-        {
-            query = query.Where(p => p.Incidents.Any());
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query = query.Where(p => p.Tickets.Any());
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "Project.pdf");
+        return await this.GenerateReportPdf(filter, "Project.pdf");
     }
 
     public async Task<PDFModel> GenerateIncidentsPdf(ReportFilterModel filter)
     {
-        var query = this.dbContext.Projects;
-        if (filter.EntityType == Filtering.Incidents)
-        {
-            query.Where(p => p.Incidents.Any());
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query.Where(p => p.Tickets.Any());
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "Incident.pdf");
+        return await this.GenerateReportPdf(filter, "Incident.pdf");
     }
 
     public async Task<PDFModel> GenerateTicketsPdf(ReportFilterModel filter)
     {
-        var query = this.dbContext.Projects;
-        if (filter.EntityType == Filtering.Incidents)
-        {
-             query.Where(p => p.Incidents.Any());
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query.Where(p => p.Tickets.Any());
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "Tickets.pdf");
+        return await this.GenerateReportPdf(filter, "Tickets.pdf");
     }
 
     public async Task<PDFModel> GenerateTicketsByStatusPdf(ReportFilterModel filter)
     {
-        var query = this.dbContext.Projects;
-        if (filter.EntityType == Filtering.Incidents)
-        {
-            query.Where(p => p.Incidents.Any());
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query.Where(p => p.Tickets.Any());
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "TicketsByStatus.pdf");
+        return await this.GenerateReportPdf(filter, "TicketsByStatus.pdf");
     }
 
     public async Task<PDFModel> GenerateIncidentsBySeverityPdf(ReportFilterModel filter)
     {
-        var query = this.dbContext.Projects;
-        if (filter.EntityType == Filtering.Incidents)
-        {
-            query.Where(p => p.Incidents.Any());
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query.Where(p => p.Tickets.Any());
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "IncidentsBySeverity.pdf");
+        return await this.GenerateReportPdf(filter, "IncidentsBySeverity.pdf");
     }
 
     public async Task<PDFModel> GenerateMonthlyTrendsPdf(ReportFilterModel filter)
     {
-        var query = this.dbContext.Projects;
-        if (filter.EntityType == Filtering.Incidents)
-        {
-            query.Where(p => p.Incidents.Any()).Include(p => p.Incidents);
-        }
-        else if (filter.EntityType == Filtering.Tickets)
-        {
-            query.Where(p => p.Tickets.Any()).Include(p => p.Tickets);
-        }
-
-        this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(document, "MonthlyTrends.pdf");
+        return await this.GenerateReportPdf(filter, "MonthlyTrends.pdf");
     }
 
     private async Task SaveReportToDatabase(ReportGenerationOptionsModel model, Guid userId, string fileName, string fullPath)
@@ -189,6 +114,67 @@ public class PDFGeneratorService : IPDFGeneratorService
 
         this.dbContext.GenerateReports.Add(generateReport);
         await this.dbContext.SaveChangesAsync();
+    }
+
+    private async Task<PDFModel> GenerateReportPdf(ReportFilterModel filter, string fileName)
+    {
+        var query = this.ApplyFilters(filter);
+
+        this.InitializeFonts();
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
+        return await this.fileManager.CreatePdfModel(await document, fileName);
+    }
+
+    private IQueryable<Data.Project> ApplyFilters(ReportFilterModel filter)
+    {
+        IQueryable<Data.Project> query = this.dbContext.Projects
+            .Include(p => p.Incidents)
+            .Include(p => p.Tickets);
+
+        if (filter.EntityType == Filtering.Incidents)
+        {
+            query = query.Where(p => p.Incidents.Any());
+        }
+        else if (filter.EntityType == Filtering.Tickets)
+        {
+            query = query.Where(p => p.Tickets.Any());
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            if (filter.EntityType == Filtering.Tickets)
+            {
+                if (filter.Status == TicketTrail.Common.Incident.OpenText)
+                {
+                    query = query.Where(p => p.Tickets.Any(t => t.Status == TicketTrail.Common.Incident.OpenText));
+                }
+                else if (filter.Status == TicketTrail.Common.Incident.InProgressText)
+                {
+                    query = query.Where(p => p.Tickets.Any(t => t.Status == TicketTrail.Common.Incident.InProgressText));
+                }
+                else if (filter.Status == TicketTrail.Common.Incident.ClosedText)
+                {
+                    query = query.Where(p => p.Tickets.Any(t => t.Status == TicketTrail.Common.Incident.ClosedText));
+                }
+            }
+            else if (filter.EntityType == Filtering.Incidents)
+            {
+                if (filter.Status == TicketTrail.Common.Incident.OpenText)
+                {
+                    query = query.Where(p => p.Incidents.Any(i => i.Status == TicketTrail.Common.Incident.OpenText));
+                }
+                else if (filter.Status == TicketTrail.Common.Incident.InProgressText)
+                {
+                    query = query.Where(p => p.Incidents.Any(i => i.Status == TicketTrail.Common.Incident.InProgressText));
+                }
+                else if (filter.Status == TicketTrail.Common.Incident.ClosedText)
+                {
+                    query = query.Where(p => p.Incidents.Any(i => i.Status == TicketTrail.Common.Incident.ClosedText));
+                }
+            }
+        }
+
+        return query;
     }
 
     private void InitializeFonts()

@@ -2,10 +2,10 @@
 @using TicketTrail.Presentation.Helpers
 @model StatisticsViewModel
 @{
-    Layout = "_Layout";
-    var claimsHelper = new CommonHelper(User);
-    var role = claimsHelper.GetUserRole();
-    var paginationModel = (PaginationViewModel)ViewBag.PaginationModel;
+Layout = "_Layout";
+var claimsHelper = new CommonHelper(User);
+var role = claimsHelper.GetUserRole();
+var paginationModel = (PaginationViewModel)ViewBag.PaginationModel;
 }
 
 <div class="container-fluid mt-4">
@@ -21,9 +21,9 @@
                         <div>
                             @if (role == T.ProjectManagerText || role == T.AdminText)
                             {
-                                <button id="generatePdfBtn" class="btn btn-light text-primary">
-                                    <i class="fas fa-file-pdf me-2"></i>@Documents.GeneratePDFButton
-                                </button>
+                            <button id="generatePdfBtn" class="btn btn-light text-primary">
+                                <i class="fas fa-file-pdf me-2"></i>@Documents.GeneratePDFButton
+                            </button>
                             }
                         </div>
                     </div>
@@ -31,7 +31,7 @@
             </div>
         </div>
     </div>
-    
+
     <partial name="_DocumentsFiltering" model="@ViewBag.CurrentFilterDocuments"/>
 
     <div class="row mb-4">
@@ -45,11 +45,7 @@
                         </div>
                     </div>
                     <h2 class="display-4 mb-0 mt-3" id="projectCount">@Model.TotalProjects</h2>
-                    <div class="d-flex justify-content-between mt-3">
-                        <span class="text-success">
-                            <i class="fas fa-arrow-up me-1"></i>
-                            <span id="projectGrowth">0%</span>
-                        </span>
+                    <div class="d-flex justify-content-end mt-3">
                         <form asp-action="GenerateProjectPdf" method="post">
                             <input type="hidden" name="EntityType" value="@ViewBag.CurrentFilterDocuments.EntityType" />
                             <button type="submit" class="btn btn-link text-decoration-none p-0">
@@ -71,11 +67,7 @@
                         </div>
                     </div>
                     <h2 class="display-4 mb-0 mt-3" id="incidentCount">@Model.TotalIncidents</h2>
-                    <div class="d-flex justify-content-between mt-3">
-                        <span class="text-danger">
-                            <i class="fas fa-arrow-down me-1"></i>
-                            <span id="incidentGrowth">0%</span>
-                        </span>
+                    <div class="d-flex justify-content-end mt-3">
                         <form asp-action="GenerateIncidentsPdf" method="post">
                             <button type="submit" class="btn btn-link text-decoration-none p-0">
                                 <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
@@ -96,11 +88,7 @@
                         </div>
                     </div>
                     <h2 class="display-4 mb-0 mt-3" id="ticketCount">@Model.TotalTickets</h2>
-                    <div class="d-flex justify-content-between mt-3">
-                        <span class="text-success">
-                            <i class="fas fa-arrow-up me-1"></i>
-                            <span id="ticketGrowth">0%</span>
-                        </span>
+                    <div class="d-flex justify-content-end mt-3">
                         <form asp-action="GenerateTicketsPdf" method="post">
                             <button type="submit" class="btn btn-link text-decoration-none p-0">
                                 <i class="fas fa-download me-1"></i>@Documents.DownloadPDFButton
@@ -197,37 +185,37 @@
                     <tbody class="text-center">
                     @foreach (var report in Model.Reports!.Items!)
                     {
-                        <tr>
-                            <td>@report.ReportName</td>
-                            <td>@report.CreatedOn</td>
-                            <td>
-                                @string.Format(Documents.ReportDateRange, @report.DateRangeAfter.ToString("dd/MM/yyyy"), @report.DateRangeBefore.ToString("dd/MM/yyyy"))
-                            </td>
-                            <td>
-                                <a class="btn btn-sm btn-read me-1" data-bs-toggle="modal"
-                                   data-bs-target="#pdfModal-@report.ReportName!.GetHashCode()">
-                                    <i class="mdi mdi-eye"></i> @Documents.PreviewButton
-                                </a>
-                                <a asp-action="GetUploadedFile" asp-route-fileName="@report.FilePath" class="btn btn-sm btn-edit" download>
-                                    <i class="mdi mdi-download"></i> @Documents.DownloadButton
-                                </a>
-                                @if (role == T.ProjectManagerText || role == T.AdminText)
-                                {
-                                    <form asp-action="Delete" asp-route-reportId="@report.Id" 
-                                          onsubmit="return confirmDelete(event,
-                                              '@Html.Raw(Admin.DeleteConfirmationMessage)',
-                                          '@Html.Raw(Admin.TitleConfirmationMessage)',
-                                          '@Html.Raw(Admin.ButtonConfirmationMessage)',
-                                          '@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
-                                        <button type="submit" class="btn btn-sm btn-delete">
-                                            <i class="mdi mdi-delete"></i> @T.DeleteButtonText
-                                        </button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
+                    <tr>
+                        <td>@report.ReportName</td>
+                        <td>@report.CreatedOn</td>
+                        <td>
+                            @string.Format(Documents.ReportDateRange, @report.DateRangeAfter.ToString("dd/MM/yyyy"), @report.DateRangeBefore.ToString("dd/MM/yyyy"))
+                        </td>
+                        <td>
+                            <a class="btn btn-sm btn-read me-1" data-bs-toggle="modal"
+                               data-bs-target="#pdfModal-@report.ReportName!.GetHashCode()">
+                                <i class="mdi mdi-eye"></i> @Documents.PreviewButton
+                            </a>
+                            <a asp-action="GetUploadedFile" asp-route-fileName="@report.FilePath" class="btn btn-sm btn-edit" download>
+                                <i class="mdi mdi-download"></i> @Documents.DownloadButton
+                            </a>
+                            @if (role == T.ProjectManagerText || role == T.AdminText)
+                            {
+                            <form asp-action="Delete" asp-route-reportId="@report.Id"
+                                  onsubmit="return confirmDelete(event,
+                                      '@Html.Raw(Admin.DeleteConfirmationMessage)',
+                                      '@Html.Raw(Admin.TitleConfirmationMessage)',
+                                      '@Html.Raw(Admin.ButtonConfirmationMessage)',
+                                      '@Html.Raw(Admin.ButtonCancelMessage)')" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-delete">
+                                    <i class="mdi mdi-delete"></i> @T.DeleteButtonText
+                                </button>
+                            </form>
+                            }
+                        </td>
+                    </tr>
 
-                        <partial name="_PdfPreview" model="@report"/>
+                    <partial name="_PdfPreview" model="@report"/>
                     }
                     </tbody>
                 </table>

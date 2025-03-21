@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -89,7 +90,7 @@ public class PDFDocumentBuilder
         });
     }
 
-    public Document CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query)
+    public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query)
         where TEntity : class
     {
         return Document.Create(container =>
@@ -115,11 +116,15 @@ public class PDFDocumentBuilder
 
                 if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
                 {
-                    this.CreateIncidentSection(page, incidents);
+                    this.CreateIncidentCard(page, filter, incidents);
+                }
+                else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
+                {
+                    this.CreateTicketCard(page, filter, tickets);
                 }
                 else if (query is IQueryable<TicketTrail.Data.Project> projects)
                 {
-                    this.CreateProjectSection(page, projects);
+                    this.CreateProjectCard(page, filter, projects);
                 }
                 else
                 {
@@ -132,45 +137,51 @@ public class PDFDocumentBuilder
                 {
                     column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
                     {
-                        row.RelativeItem().Column(col =>
+                        if (filter.EntityType != Filtering.Incidents)
                         {
-                            col.Item().Width(16).Svg(ticketsOpen!);
-                            col.Item().Text("Отворени\nзадачи")
-                                .FontSize(12)
-                                .FontColor(Colors.Black)
-                                .FontFamily("Helvetica Light");
-                        });
+                            row.AutoItem().PaddingRight(20).Column(col =>
+                            {
+                                col.Item().Width(16).Svg(ticketsOpen!);
+                                col.Item().Text("Недовършени\nзадачи")
+                                    .FontSize(12)
+                                    .FontColor(Colors.Black)
+                                    .FontFamily("Helvetica Light");
+                            });
 
-                        row.RelativeItem().Column(col =>
-                        {
-                            col.Item().Width(16).Svg(ticketsClosed!);
-                            col.Item().Text("Затворени\nзадачи")
-                                .FontSize(12)
-                                .FontColor(Colors.Black)
-                                .FontFamily("Helvetica Light");
-                        });
+                            row.AutoItem().PaddingRight(20).Column(col =>
+                            {
+                                col.Item().Width(16).Svg(ticketsClosed!);
+                                col.Item().Text("Завършени\nзадачи")
+                                    .FontSize(12)
+                                    .FontColor(Colors.Black)
+                                    .FontFamily("Helvetica Light");
+                            });
+                        }
 
-                        row.RelativeItem().Column(col =>
+                        if (filter.EntityType != Filtering.Tickets)
                         {
-                            col.Item().Width(16).Svg(incidentsOpened!);
-                            col.Item().Text("Отворени\nпроблеми")
-                                .FontSize(12)
-                                .FontColor(Colors.Black)
-                                .FontFamily("Helvetica Light");
-                        });
+                            row.AutoItem().PaddingRight(20).Column(col =>
+                            {
+                                col.Item().Width(16).Svg(incidentsOpened!);
+                                col.Item().Text("Недовършени\nпроблеми")
+                                    .FontSize(12)
+                                    .FontColor(Colors.Black)
+                                    .FontFamily("Helvetica Light");
+                            });
 
-                        row.RelativeItem().Column(col =>
-                        {
-                            col.Item().Width(16).Svg(incidentsClosed!);
-                            col.Item().Text("Затворени\nпроблеми")
-                                .FontSize(12)
-                                .FontColor(Colors.Black)
-                                .FontFamily("Helvetica Light");
-                        });
+                            row.AutoItem().Column(col =>
+                            {
+                                col.Item().Width(16).Svg(incidentsClosed!);
+                                col.Item().Text("Завършени\nпроблеми")
+                                    .FontSize(12)
+                                    .FontColor(Colors.Black)
+                                    .FontFamily("Helvetica Light");
+                            });
+                        }
 
-                        row.RelativeItem().Column(col =>
+                        row.RelativeItem().AlignRight().Column(col =>
                         {
-                            col.Item().PaddingLeft(60).PaddingTop(15)
+                            col.Item().PaddingRight(15)
                             .Text(text =>
                             {
                                 text.CurrentPageNumber().Format(FormatWithLeadingZeros)
@@ -251,8 +262,97 @@ public class PDFDocumentBuilder
         return pageNumber.Value.ToString($"D{expectedLength}");
     }
 
-    private void CreateProjectSection<TEntity>(PageDescriptor page, IQueryable<TEntity> projects)
+    private void CreateProjectCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> projects)
         where TEntity : Data.Project
+    {
+        page.Content()
+        .PaddingLeft(45)
+        .PaddingBottom(10)
+        .PaddingRight(45)
+        .PaddingTop(25)
+        .Column(column =>
+        {
+            column.Item().Text("Проекти").Bold()
+                .FontSize(42)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica");
+
+            column.Item().Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.ConstantColumn(45);
+                    columns.RelativeColumn();
+                    if (filter.EntityType != Filtering.Incidents)
+                    {
+                        columns.ConstantColumn(45);
+                        columns.ConstantColumn(45);
+                    }
+
+                    if (filter.EntityType != Filtering.Tickets)
+                    {
+                        columns.ConstantColumn(45);
+                        columns.ConstantColumn(45);
+                    }
+                });
+
+                table.Header(header =>
+                {
+                    header.Cell().BorderBottom(2).AlignRight().Padding(8).Text("#");
+                    header.Cell().BorderBottom(2).Padding(8).Text("Име");
+
+                    if (filter.EntityType != Filtering.Incidents)
+                    {
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsOpen!);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsClosed!);
+                    }
+
+                    if (filter.EntityType != Filtering.Tickets)
+                    {
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsOpened!);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsClosed!);
+                    }
+                });
+
+                var counter = 1;
+                foreach (var project in projects)
+                {
+                    table.Cell().AlignRight().Padding(8).Text($"{counter}");
+                    table.Cell().ShowEntire().Padding(8).Text(project.Name);
+                    if (filter.EntityType != Filtering.Incidents)
+                    {
+                        table.Cell().Padding(8).AlignCenter()
+                            .Text(filter.Status != TicketTrail.Common.Ticket.ClosedText
+                                ? $"{project.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText)}"
+                                : $"{project.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText)}");
+
+                        table.Cell().Padding(8).AlignCenter()
+                            .Text(filter.Status == TicketTrail.Common.Ticket.ClosedText
+                                ? $"{project.Tickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText)}"
+                                : $"{project.Tickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText)}");
+                    }
+
+                    if (filter.EntityType != Filtering.Tickets)
+                    {
+                        table.Cell().Padding(8).AlignCenter()
+                            .Text(filter.Status != TicketTrail.Common.Ticket.ClosedText
+                                ? $"{project.Incidents.Count(i => i.Status != TicketTrail.Common.Incident.ClosedText)}"
+                                : $"{project.Incidents.Count(i => i.Status != TicketTrail.Common.Incident.ClosedText)}");
+
+                        table.Cell().Padding(8).AlignCenter()
+                            .Text(filter.Status == TicketTrail.Common.Ticket.ClosedText
+                                ? $"{project.Incidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText)}"
+                                : $"{project.Incidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText)}");
+                    }
+
+                    counter++;
+                }
+            });
+        });
+    }
+
+    private void CreateTicketCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> tickets)
+        where TEntity : Data.Ticket
     {
         page.Content()
         .PaddingLeft(45)
@@ -282,28 +382,22 @@ public class PDFDocumentBuilder
                 {
                     header.Cell().BorderBottom(2).AlignRight().Padding(8).Text("#");
                     header.Cell().BorderBottom(2).Padding(8).Text("Име");
-                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsOpen!);
-                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsClosed!);
-                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsOpened!);
-                    header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsClosed!);
+
+                    //hvanet done yet
                 });
 
                 var counter = 1;
-                foreach (var project in projects)
+                foreach (var ticket in tickets)
                 {
                     table.Cell().AlignRight().Padding(8).Text($"{counter}");
-                    table.Cell().ShowEntire().Padding(8).Text(project.Name);
-                    table.Cell().Padding(8).AlignRight().Text($"{project.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText)}");
-                    table.Cell().Padding(8).AlignRight().Text($"{project.Tickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText)}");
-                    table.Cell().Padding(8).AlignRight().Text($"{project.Incidents.Count(i => i.Status != TicketTrail.Common.Incident.ClosedText)}");
-                    table.Cell().Padding(8).AlignRight().Text($"{project.Incidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText)}");
+                    //havent done yet
                     counter++;
                 }
             });
         });
     }
 
-    private void CreateIncidentSection<TEntity>(PageDescriptor page, IQueryable<TEntity> incidents)
+    private void CreateIncidentCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> incidents)
         where TEntity : Data.Incident
     {
         page.Content()
@@ -317,6 +411,35 @@ public class PDFDocumentBuilder
                 .FontSize(42)
                 .FontColor(Colors.Black)
                 .FontFamily("Helvetica");
+
+            column.Item().Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.ConstantColumn(45);
+                    columns.RelativeColumn();
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
+                    columns.ConstantColumn(45);
+                });
+
+                table.Header(header =>
+                {
+                    header.Cell().BorderBottom(2).AlignRight().Padding(8).Text("#");
+                    header.Cell().BorderBottom(2).Padding(8).Text("Име");
+
+                    //hvanet done yet
+                });
+
+                var counter = 1;
+                foreach (var incident in incidents)
+                {
+                    table.Cell().AlignRight().Padding(8).Text($"{counter}");
+                    //havent done yet
+                    counter++;
+                }
+            });
         });
     }
 }
