@@ -21,7 +21,6 @@ namespace TicketTrail.Presentation.Controllers;
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class DocumentsController : Controller
 {
-    private readonly string reportsDirectory;
     private readonly IDocumentsService documentsService;
     private readonly IPDFGeneratorService pdfGeneratorService;
     private readonly UserManager<ApplicationUser> userManager;
@@ -33,7 +32,6 @@ public class DocumentsController : Controller
         UserManager<ApplicationUser> userManager,
         IAuditLogService auditLogService)
     {
-        this.reportsDirectory = Path.Combine(configuration.GetValue<string>("FileUpload:UploadDirectory")!);
         this.documentsService = documentsService;
         this.pdfGeneratorService = pdfGeneratorService;
         this.userManager = userManager;

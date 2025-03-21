@@ -33,6 +33,11 @@ public class DocumentsService : IDocumentsService
         int totalProjects = projects.Count;
 
         var allIncidents = projects.SelectMany(p => p.Incidents).ToList();
+        if (!string.IsNullOrEmpty(reportFilterModel.Status))
+        {
+            allIncidents = allIncidents.Where(i => i.Status == reportFilterModel.Status).ToList();
+        }
+
         int totalIncidents = allIncidents.Count;
         int resolvedIncidents = allIncidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText);
         int criticalIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.CriticalText);
@@ -40,37 +45,25 @@ public class DocumentsService : IDocumentsService
         int lowIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText);
 
         var allTickets = projects.SelectMany(p => p.Tickets).ToList();
+        if (!string.IsNullOrEmpty(reportFilterModel.Status))
+        {
+            allTickets = allTickets.Where(t => t.Status == reportFilterModel.Status).ToList();
+        }
+
         int totalTickets = allTickets.Count;
         int openTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.OpenText || t.Status == TicketTrail.Common.Ticket.InProgressText);
         int closedTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
         int overdueTickets = allTickets.Count(t => t.DueTo < DateTime.Now && t.Status != TicketTrail.Common.Ticket.ClosedText);
 
-        var lastMonthFilter = new ReportFilterModel
-        {
-            CreatedAfter = reportFilterModel.CreatedAfter?.AddMonths(-1),
-            CreatedBefore = reportFilterModel.CreatedBefore?.AddMonths(-1),
-        };
-
-        var lastMonthProjects = await this.SystemStatistics(lastMonthFilter);
-        var lastMonthIncidents = lastMonthProjects.SelectMany(p => p.Incidents).ToList();
-        var lastMonthTickets = lastMonthProjects.SelectMany(p => p.Tickets).ToList();
-
-        double projectsChange = this.CalculatePercentageChange(lastMonthProjects.Count, totalProjects);
-        double incidentsChange = this.CalculatePercentageChange(lastMonthIncidents.Count, totalIncidents);
-        double ticketsChange = this.CalculatePercentageChange(lastMonthTickets.Count, totalTickets);
-
         var model = new SystemStatisticsModel()
         {
             TotalProjects = totalProjects,
-            ProjectsChange = projectsChange,
             TotalIncidents = totalIncidents,
-            IncidentsChange = incidentsChange,
             ResolvedIncidents = resolvedIncidents,
             CriticalIncidents = criticalIncidents,
             MediumIncidents = mediumIncidents,
             LowIncidents = lowIncidents,
             TotalTickets = totalTickets,
-            TicketsChange = ticketsChange,
             OpenTickets = openTickets,
             ClosedTickets = closedTickets,
             OverdueTickets = overdueTickets,
