@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Extensions;
-using TicketTrail.Services.Common.Internals;
 using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Documents.Contracts;
@@ -29,14 +28,24 @@ public class DocumentsService : IDocumentsService
     public async Task<SystemStatisticsModel> GetSystemStatistics(PaginationModel paginationModel, ReportFilterModel reportFilterModel, GeneratedReportsFilterModel generatedReportsFilterModel)
     {
         var projects = await this.SystemStatistics(reportFilterModel);
-
         int totalProjects = projects.Count;
 
-        var allIncidents = projects.SelectMany(p => p.Incidents).ToList();
+        IQueryable<Data.Incident> incidentsQuery = this.dbContext.Incidents
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets);
+
         if (!string.IsNullOrEmpty(reportFilterModel.Status))
         {
-            allIncidents = allIncidents.Where(i => i.Status == reportFilterModel.Status).ToList();
+            incidentsQuery = incidentsQuery.Where(i => i.Status == reportFilterModel.Status);
         }
+
+        if (reportFilterModel.CreatedAfter.HasValue && reportFilterModel.CreatedBefore.HasValue)
+        {
+            incidentsQuery = incidentsQuery.Where(i => i.CreatedOn >= reportFilterModel.CreatedAfter.Value &&
+                                                      i.CreatedOn <= reportFilterModel.CreatedBefore.Value);
+        }
+
+        var allIncidents = await incidentsQuery.ToListAsync();
 
         int totalIncidents = allIncidents.Count;
         int resolvedIncidents = allIncidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText);
@@ -44,11 +53,21 @@ public class DocumentsService : IDocumentsService
         int mediumIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.MediumText);
         int lowIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText);
 
-        var allTickets = projects.SelectMany(p => p.Tickets).ToList();
+        IQueryable<Data.Ticket> ticketsQuery = this.dbContext.Tickets
+            .Include(t => t.AssignedUsers);
+
         if (!string.IsNullOrEmpty(reportFilterModel.Status))
         {
-            allTickets = allTickets.Where(t => t.Status == reportFilterModel.Status).ToList();
+            ticketsQuery = ticketsQuery.Where(t => t.Status == reportFilterModel.Status);
         }
+
+        if (reportFilterModel.CreatedAfter.HasValue && reportFilterModel.CreatedBefore.HasValue)
+        {
+            ticketsQuery = ticketsQuery.Where(t => t.CreatedOn >= reportFilterModel.CreatedAfter.Value &&
+                                                   t.CreatedOn <= reportFilterModel.CreatedBefore.Value);
+        }
+
+        var allTickets = await ticketsQuery.ToListAsync();
 
         int totalTickets = allTickets.Count;
         int openTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.OpenText || t.Status == TicketTrail.Common.Ticket.InProgressText);

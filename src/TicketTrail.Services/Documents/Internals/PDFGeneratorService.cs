@@ -59,7 +59,11 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateProjectPdf(ReportFilterModel filter)
     {
-        return await this.GenerateReportPdf(filter, "Project.pdf");
+        var query = this.ProjectFilters(filter);
+
+        this.InitializeFonts();
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
+        return await this.fileManager.CreatePdfModel(await document, "Project.pdf");
     }
 
     public async Task<PDFModel> GenerateIncidentsPdf(ReportFilterModel filter)
@@ -70,14 +74,9 @@ public class PDFGeneratorService : IPDFGeneratorService
 
         filter.EntityType = Filtering.Incidents;
 
-        if (filter.CreatedAfter.HasValue)
+        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
         {
-            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value);
-        }
-
-        if (filter.CreatedBefore.HasValue)
-        {
-            incidents = incidents.Where(i => i.CreatedOn <= filter.CreatedBefore.Value);
+            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
         }
 
         if (!string.IsNullOrEmpty(filter.Status))
@@ -92,32 +91,94 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateTicketsPdf(ReportFilterModel filter)
     {
+        IQueryable<Data.Ticket> tickets = this.dbContext.Tickets
+            .Include(t => t.Incident)
+            .Include(i => i.AssignedUsers);
+
         filter.EntityType = Filtering.Tickets;
-        return await this.GenerateReportPdf(filter, "Tickets.pdf");
+
+        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
+        {
+            tickets = tickets.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            tickets = tickets.Where(i => i.Status == filter.Status);
+        }
+
+        this.InitializeFonts();
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, tickets);
+        return await this.fileManager.CreatePdfModel(await document, "Ticket.pdf");
     }
 
     public async Task<PDFModel> GenerateTicketsByStatusPdf(ReportFilterModel filter)
     {
-        return await this.GenerateReportPdf(filter, "TicketsByStatus.pdf");
+        IQueryable<Data.Incident> incidents = this.dbContext.Incidents
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets);
+
+        filter.EntityType = Filtering.Incidents;
+
+        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
+        {
+            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            incidents = incidents.Where(i => i.Status == filter.Status);
+        }
+
+        this.InitializeFonts();
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents);
+        return await this.fileManager.CreatePdfModel(await document, "Incident.pdf");
     }
 
     public async Task<PDFModel> GenerateIncidentsBySeverityPdf(ReportFilterModel filter)
     {
-        return await this.GenerateReportPdf(filter, "IncidentsBySeverity.pdf");
+        IQueryable<Data.Incident> incidents = this.dbContext.Incidents
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets);
+
+        filter.EntityType = Filtering.Incidents;
+
+        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
+        {
+            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            incidents = incidents.Where(i => i.Status == filter.Status);
+        }
+
+        this.InitializeFonts();
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents);
+        return await this.fileManager.CreatePdfModel(await document, "Incident.pdf");
     }
 
     public async Task<PDFModel> GenerateMonthlyTrendsPdf(ReportFilterModel filter)
     {
-        return await this.GenerateReportPdf(filter, "MonthlyTrends.pdf");
-    }
+        IQueryable<Data.Incident> incidents = this.dbContext.Incidents
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets);
 
-    private async Task<PDFModel> GenerateReportPdf(ReportFilterModel filter, string fileName)
-    {
-        var query = this.ProjectFilters(filter);
+        filter.EntityType = Filtering.Incidents;
+
+        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
+        {
+            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
+        }
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            incidents = incidents.Where(i => i.Status == filter.Status);
+        }
 
         this.InitializeFonts();
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, query);
-        return await this.fileManager.CreatePdfModel(await document, fileName);
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents);
+        return await this.fileManager.CreatePdfModel(await document, "Incident.pdf");
     }
 
     private IQueryable<Data.Project> ProjectFilters(ReportFilterModel filter)

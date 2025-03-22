@@ -106,12 +106,6 @@
     });
 });
 
-function calculateGrowth(oldValue, newValue) {
-    if (oldValue === 0) return 100;
-    const growth = ((newValue - oldValue) / oldValue) * 100;
-    return Math.round(growth);
-}
-
 function initializeCharts(statistics) {
     const months = [];
     const monthNames = ['Яну', 'Фев', 'Мар', 'Апр', 'Май', 'Юни', 'Юли', 'Авг', 'Сеп', 'Окт', 'Ное', 'Дек'];

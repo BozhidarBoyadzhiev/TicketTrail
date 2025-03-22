@@ -79,7 +79,15 @@ public class DocumentsController : Controller
             }
         }
 
-        this.ViewBag.CurrentFilterDocuments = reportFilterModel;
+        var filterWithDefaults = new ReportFilterModel
+        {
+            EntityType = reportFilterModel.EntityType,
+            Status = reportFilterModel.Status,
+            CreatedAfter = reportFilterModel.CreatedAfter ?? DateTime.Now.AddMonths(-1),
+            CreatedBefore = reportFilterModel.CreatedBefore ?? DateTime.Now,
+        };
+
+        this.ViewBag.CurrentFilterDocuments = filterWithDefaults;
         this.ViewBag.CurrentFilterGeneratedReports = generatedReportsFilterModel;
         this.ViewBag.GeneratePDFModel = new GeneratePDFViewModel
         {
@@ -165,10 +173,9 @@ public class DocumentsController : Controller
     }
 
     [HttpPost("documents/generate-tickets-pdf")]
-    public async Task<IActionResult> GenerateTicketsPdf()
+    public async Task<IActionResult> GenerateTicketsPdf(ReportFilterModel filter)
     {
-        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
-        var pdfModel = await this.pdfGeneratorService.GenerateTicketsPdf(currentFilter);
+        var pdfModel = await this.pdfGeneratorService.GenerateTicketsPdf(filter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 

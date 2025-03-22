@@ -33,17 +33,17 @@
                         <div class="col-md-6">
                             <div class="input-group">
                                 <span class="input-group-text bg-secondary text-white border-0">@Filtering.From</span>
-                                <input type="text" class="form-control border-0 shadow-sm" name="ReportAfter"
+                                <input type="text" class="form-control border-0 shadow-sm" name="CreatedAfter"
                                        placeholder="@Filtering.ChooseFilteringDate"
-                                       value="@(DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")))" />
+                                       value="@(Model?.CreatedAfter?.ToString("yyyy-MM-dd"))" />
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="input-group">
                                 <span class="input-group-text bg-secondary text-white border-0">@Filtering.To</span>
-                                <input type="text" class="form-control border-0 shadow-sm" name="ReportBefore"
+                                <input type="text" class="form-control border-0 shadow-sm" name="CreatedBefore"
                                        placeholder="@Filtering.ChooseFilteringDate"
-                                       value="@(DateTime.Now.ToString("yyyy-MM-dd"))" />
+                                       value="@(Model?.CreatedBefore?.ToString("yyyy-MM-dd"))" />
                             </div>
                         </div>
                     </div>
