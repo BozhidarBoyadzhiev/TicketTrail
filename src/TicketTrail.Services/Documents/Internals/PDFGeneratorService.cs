@@ -134,9 +134,7 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateIncidentsBySeverityPdf(ReportFilterModel filter)
     {
-        IQueryable<Data.Incident> incidents = this.dbContext.Incidents.AsNoTracking()
-            .Include(i => i.AssignedUsers)
-            .Include(i => i.Tickets);
+        IQueryable<Data.Incident> incidents = this.dbContext.Incidents.AsNoTracking();
 
         filter.EntityType = Filtering.Incidents;
 
@@ -146,7 +144,7 @@ public class PDFGeneratorService : IPDFGeneratorService
         }
 
         await FontInitialization.Value;
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents);
+        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents, "incidentsbyseverity");
         return await this.fileManager.CreatePdfModel(await document, "IncidentsBySeverity.pdf");
     }
 

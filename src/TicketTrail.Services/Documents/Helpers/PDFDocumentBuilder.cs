@@ -27,7 +27,7 @@ public class PDFDocumentBuilder
     private static SvgImage? check;
     private static SvgImage? nocheck;
     private static SvgImage? marked;
-    private static SvgImage? incident;
+    private static SvgImage? incidentName;
 
     public PDFDocumentBuilder()
     {
@@ -44,7 +44,7 @@ public class PDFDocumentBuilder
         check = SvgImage.FromFile("PDFAssets/SVGs/icons/check.svg");
         nocheck = SvgImage.FromFile("PDFAssets/SVGs/icons/nocheck.svg");
         marked = SvgImage.FromFile("PDFAssets/SVGs/icons/marked.svg");
-        incident = SvgImage.FromFile("PDFAssets/SVGs/icons/incident.svg");
+        incidentName = SvgImage.FromFile("PDFAssets/SVGs/icons/incident.svg");
     }
 
     public void CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder)
@@ -113,7 +113,7 @@ public class PDFDocumentBuilder
         return Document.Create(container =>
         {
             this.CreateLandingPage(container);
-            container.Page(async page =>
+            container.Page(async void (page) =>
             {
                 page.Size(PageSizes.A4);
                 page.PageColor(Colors.White);
@@ -166,7 +166,7 @@ public class PDFDocumentBuilder
                 .AlignBottom()
                 .Column(column =>
                 {
-                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async row =>
+                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
                     {
                         if (type == null)
                         {
@@ -176,7 +176,7 @@ public class PDFDocumentBuilder
                             }
                             else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
                             {
-                                await this.TicketCardFooter(row, filter);
+                                await this.TicketCardFooter(row);
                             }
                             else if (query is IQueryable<TicketTrail.Data.Project>)
                             {
@@ -391,7 +391,7 @@ public class PDFDocumentBuilder
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(incident!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(incidentName!);
                 });
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
@@ -520,7 +520,131 @@ public class PDFDocumentBuilder
 
     private async Task CreateIncidentBySeverity(PageDescriptor page, IQueryable<Data.Incident> incidents)
     {
-        throw new NotImplementedException();
+        var lowIncidents = 0;
+        var mediumIncidents = 0;
+        var criticalIncidents = 0;
+        var resolvedIncidents = 0;
+
+        foreach (var incident in incidents)
+        {
+            if (incident.Severity == TicketTrail.Common.Incident.LowText && incident.Resolution == null)
+            {
+                lowIncidents++;
+            }
+            else if (incident.Severity == TicketTrail.Common.Incident.MediumText && incident.Resolution == null)
+            {
+                mediumIncidents++;
+            }
+            else if (incident.Severity == TicketTrail.Common.Incident.CriticalText && incident.Resolution == null)
+            {
+                criticalIncidents++;
+            }
+            else if (incident.Resolution != null)
+            {
+                resolvedIncidents++;
+            }
+        }
+
+        page.Content()
+        .PaddingLeft(45)
+        .PaddingRight(45)
+        .PaddingTop(25)
+        .PaddingBottom(50)
+        .Column(column =>
+        {
+            column.Item().Text("Графа на Сериозност").Bold()
+                .FontSize(42)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica");
+
+            column.Item().PaddingTop(10).Row(row =>
+            {
+                row.RelativeItem().Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{lowIncidents}")
+                        .FontSize(36)
+                        .FontColor("#5ECBCD")
+                        .Bold();
+                    c.Item().AlignCenter().Text("ниски")
+                        .FontSize(14)
+                        .FontColor("#5ECBCD");
+                    c.Item().AlignCenter().Text("проблеми")
+                        .FontSize(14)
+                        .FontColor("#5ECBCD");
+                });
+
+                row.RelativeItem().Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{mediumIncidents}")
+                        .FontSize(36)
+                        .FontColor("#F2A354")
+                        .Bold();
+                    c.Item().AlignCenter().Text("средни")
+                        .FontSize(14)
+                        .FontColor("#F2A354");
+                    c.Item().AlignCenter().Text("проблеми")
+                        .FontSize(14)
+                        .FontColor("#F2A354");
+                });
+
+                row.RelativeItem().Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{criticalIncidents}")
+                        .FontSize(36)
+                        .FontColor("#F47C7C")
+                        .Bold();
+                    c.Item().AlignCenter().Text("критични")
+                        .FontSize(14)
+                        .FontColor("#F47C7C");
+                    c.Item().AlignCenter().Text("проблеми")
+                        .FontSize(14)
+                        .FontColor("#F47C7C");
+                });
+
+                row.RelativeItem().Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{resolvedIncidents}")
+                        .FontSize(36)
+                        .FontColor("#4A9FF9")
+                        .Bold();
+                    c.Item().AlignCenter().Text("разрешени")
+                        .FontSize(14)
+                        .FontColor("#4A9FF9");
+                    c.Item().AlignCenter().Text("проблеми")
+                        .FontSize(14)
+                        .FontColor("#4A9FF9");
+                });
+            });
+
+            column.Item()
+                .AspectRatio(1.22f)
+                .Svg(size =>
+                {
+                    Plot plot = new();
+
+                    var slices = new PieSlice[]
+                    {
+                        new() { Value = lowIncidents, FillColor = new ScottPlot.Color("#5ECBCD") },
+                        new() { Value = mediumIncidents, FillColor = new ScottPlot.Color("#F2A354") },
+                        new() { Value = criticalIncidents, FillColor = new ScottPlot.Color("#F47C7C") },
+                        new() { Value = resolvedIncidents, FillColor = new ScottPlot.Color("#4A9FF9") },
+                    };
+
+                    var pie = plot.Add.Pie(slices);
+                    pie.SliceLabelDistance = 0.5;
+                    pie.LineColor = ScottPlot.Colors.White;
+                    pie.LineWidth = 3;
+
+                    plot.Axes.Frameless();
+                    plot.HideGrid();
+                    return plot.GetSvgXml((int)(size.Width * 1.5), (int)(size.Height * 1.5));
+                });
+
+            column.Item()
+                .AlignCenter()
+                .Text("Фиг. 1: Разпределение на проблеми по сериозност")
+                .FontSize(16);
+        });
     }
 
     private async Task CreateTicketByStatus(PageDescriptor page, IQueryable<Data.Ticket> tickets)
@@ -559,7 +683,7 @@ public class PDFDocumentBuilder
 
             column.Item().PaddingTop(10).Row(row =>
             {
-                row.RelativeItem(1).Column(c =>
+                row.RelativeItem().Column(c =>
                 {
                     c.Item().AlignCenter().Text($"{finishedTickets}")
                         .FontSize(36)
@@ -573,21 +697,21 @@ public class PDFDocumentBuilder
                         .FontColor("#4BC0C0");
                 });
 
-                row.RelativeItem(1).Column(c =>
+                row.RelativeItem().Column(c =>
                 {
                     c.Item().AlignCenter().Text($"{inProgressTickets}")
                         .FontSize(36)
-                        .FontColor("#fed713")
+                        .FontColor("#F2A354")
                         .Bold();
                     c.Item().AlignCenter().Text("задачи")
                         .FontSize(14)
-                        .FontColor("#fed713");
+                        .FontColor("#F2A354");
                     c.Item().AlignCenter().Text("в прогрес")
                         .FontSize(14)
-                        .FontColor("#fed713");
+                        .FontColor("#F2A354");
                 });
 
-                row.RelativeItem(1).Column(c =>
+                row.RelativeItem().Column(c =>
                 {
                     c.Item().AlignCenter().Text($"{overDueTickets}")
                         .FontSize(36)
@@ -606,12 +730,12 @@ public class PDFDocumentBuilder
                 .AspectRatio(1.22f)
                 .Svg(size =>
                 {
-                    ScottPlot.Plot plot = new();
+                    Plot plot = new();
 
                     var slices = new PieSlice[]
                     {
                         new() { Value = finishedTickets, FillColor = new ScottPlot.Color("#4BC0C0") },
-                        new() { Value = inProgressTickets, FillColor = new ScottPlot.Color("#fed713") },
+                        new() { Value = inProgressTickets, FillColor = new ScottPlot.Color("#F2A354") },
                         new() { Value = overDueTickets, FillColor = new ScottPlot.Color("#F47C7C") },
                     };
 
@@ -726,11 +850,11 @@ public class PDFDocumentBuilder
         });
     }
 
-    private async Task TicketCardFooter(RowDescriptor row, ReportFilterModel filter)
+    private async Task TicketCardFooter(RowDescriptor row)
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(incident!);
+            col.Item().Width(16).Svg(incidentName!);
             col.Item().Text("Име на\nпроблема")
                 .FontSize(12)
                 .FontColor(Colors.Black)

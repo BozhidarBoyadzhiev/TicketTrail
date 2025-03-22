@@ -141,7 +141,7 @@ function initializeCharts(statistics) {
             labels: ['Завършени', 'В процес', 'Просрочени'],
             datasets: [{
                 data: [statistics.finishedTickets, statistics.inProgressTickets, statistics.overdueTickets],
-                backgroundColor: ['#4BC0C0', '#fed713', '#FF6384'],
+                backgroundColor: ['#4BC0C0', '#F2A354', '#FF6384'],
                 borderWidth: 1
             }]
         },
@@ -156,10 +156,10 @@ function initializeCharts(statistics) {
     new Chart(incidentSeverityCtx, {
         type: 'pie',
         data: {
-            labels: ['Критични', 'Средни', 'Ниски', 'Разрешени'],
+            labels: ['Ниски', 'Средни', 'Критични', 'Разрешени'],
             datasets: [{
-                data: [statistics.criticalIncidents, statistics.mediumIncidents, statistics.lowIncidents, statistics.resolvedIncidents],
-                backgroundColor: ['#FF6384', '#FF9F40', '#4BC0C0', '#36A2EB'],
+                data: [statistics.lowIncidents, statistics.mediumIncidents, statistics.criticalIncidents, statistics.resolvedIncidents],
+                backgroundColor: ['#5ECBCD', '#F2A354', '#F47C7C', '#4A9FF9'],
                 borderWidth: 1
             }]
         },

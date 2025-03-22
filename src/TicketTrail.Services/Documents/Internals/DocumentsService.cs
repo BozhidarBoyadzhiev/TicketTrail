@@ -45,13 +45,13 @@ public class DocumentsService : IDocumentsService
             reportFilterModel.CreatedBefore,
             i => i.CreatedOn);
 
-        var allIncidents = await incidentsQuery.ToListAsync();
+        var allIncidents = await incidentsQuery.AsNoTracking().ToListAsync();
 
         int totalIncidents = allIncidents.Count;
-        int resolvedIncidents = allIncidents.Count(i => i.Status == TicketTrail.Common.Incident.ClosedText);
-        int criticalIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.CriticalText);
-        int mediumIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.MediumText);
-        int lowIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText);
+        int resolvedIncidents = allIncidents.Count(i => i.Resolution != null);
+        int criticalIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.CriticalText && i.Resolution == null);
+        int mediumIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.MediumText && i.Resolution == null);
+        int lowIncidents = allIncidents.Count(i => i.Severity == TicketTrail.Common.Incident.LowText && i.Resolution == null);
 
         IQueryable<Data.Ticket> ticketsQuery = this.dbContext.Tickets
             .Include(t => t.AssignedUsers);
@@ -66,7 +66,7 @@ public class DocumentsService : IDocumentsService
             reportFilterModel.CreatedBefore,
             t => t.CreatedOn);
 
-        var allTickets = await ticketsQuery.Include(t => t.Incident).ToListAsync();
+        var allTickets = await ticketsQuery.AsNoTracking().Include(t => t.Incident).ToListAsync();
 
         int totalTickets = allTickets.Count;
         int finishedTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
@@ -115,7 +115,7 @@ public class DocumentsService : IDocumentsService
 
     private async Task<List<Data.Project>> SystemStatistics(ReportFilterModel reportFilterModel)
     {
-        IQueryable<Data.Project> query = this.dbContext.Projects
+        IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking()
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents)
             .ThenInclude(i => i.AssignedUsers)
@@ -129,7 +129,9 @@ public class DocumentsService : IDocumentsService
         return await query.ToListAsync();
     }
 
-    private async Task<PageResult<ReportsDataModel>> GetReportsData(PaginationModel paginationModel, GeneratedReportsFilterModel generatedReportsFilterModel)
+    private async Task<PageResult<ReportsDataModel>> GetReportsData(
+        PaginationModel paginationModel,
+        GeneratedReportsFilterModel generatedReportsFilterModel)
     {
         IQueryable<GenerateReport> query = this.dbContext.GenerateReports
             .ApplyBasicFilters(generatedReportsFilterModel)
@@ -155,16 +157,6 @@ public class DocumentsService : IDocumentsService
             CurrentPage = pagedResult.CurrentPage,
             PageSize = pagedResult.PageSize,
         };
-    }
-
-    private double CalculatePercentageChange(int oldValue, int newValue)
-    {
-        if (oldValue == 0)
-        {
-            return newValue > 0 ? 100 : 0;
-        }
-
-        return Math.Round(((double)(newValue - oldValue) / oldValue) * 100, 1);
     }
 
     private async Task<MonthlyTrendModel> GetMonthlyTrends(ReportFilterModel reportFilterModel)
