@@ -1,22 +1,28 @@
 ﻿$(document).ready(function () {
     const statistics = modelData;
     const today = new Date();
-    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    $('#startDate').val(startOfMonth.toISOString().split('T')[0]);
-    $('#endDate').val(today.toISOString().split('T')[0]);
-    $('#pdfStartDate').val(startOfMonth.toISOString().split('T')[0]);
-    $('#pdfEndDate').val(today.toISOString().split('T')[0]);
-    
+
+    const startDateValue = $('#CreatedAfter').val() || new Date(today.getFullYear(), today.getMonth() - 1, 1).toISOString().split('T')[0];
+    const endDateValue = $('#CreatedBefore').val() || today.toISOString().split('T')[0];
+
+    $('input[name="CreatedAfter"]').val(startDateValue);
+    $('input[name="CreatedBefore"]').val(endDateValue);
+
+    $('#pdfStartDate').val(startDateValue);
+    $('#pdfEndDate').val(endDateValue);
+
     initializeCharts(statistics);
+
     $('#generatePdfBtn').click(function () {
         $('#pdfGenerationModal').modal('show');
     });
-    $('#applyFilters').click(function () {
-        showLoading();
-        setTimeout(function () {
-            hideLoading();
-            updateCharts(statistics);
-        }, 1000);
+
+    $('#clearFiltersBtn').click(function() {
+        $('select[name="EntityType"]').val('');
+        $('select[name="Status"]').val('');
+        $('input[name="CreatedAfter"]').val('');
+        $('input[name="CreatedBefore"]').val('');
+        $(this).closest('form').submit();
     });
 
     $('#pdfGenerationForm').submit(function(e) {
@@ -61,10 +67,20 @@
             return false;
         }
 
+        const entityType = $('select[name="EntityType"]').val();
+        const status = $('select[name="Status"]').val();
+        const createdAfter = $('input[name="CreatedAfter"]').val();
+        const createdBefore = $('input[name="CreatedBefore"]').val();
+
+        $('#pdfGenerationForm').append(`<input type="hidden" name="EntityType" value="${entityType}">`);
+        $('#pdfGenerationForm').append(`<input type="hidden" name="Status" value="${status}">`);
+        $('#pdfGenerationForm').append(`<input type="hidden" name="CreatedAfter" value="${createdAfter}">`);
+        $('#pdfGenerationForm').append(`<input type="hidden" name="CreatedBefore" value="${createdBefore}">`);
+
         $('#generateReportBtn').html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Генериране...');
 
         this.submit();
-        
+
         setTimeout(function() {
             $('#pdfGenerationModal').modal('hide');
             $('#generateReportBtn').html('<i class="fas fa-file-pdf me-2"></i>Генерирай отчет');
@@ -74,6 +90,7 @@
             $('.is-invalid').removeClass('is-invalid');
         }, 2000);
     });
+
     $('#pdfGenerationModal').on('shown.bs.modal', function() {
         $(this).find('.modal-content').css({
             'max-height': '90vh',
@@ -121,10 +138,10 @@ function initializeCharts(statistics) {
     new Chart(ticketStatusCtx, {
         type: 'doughnut',
         data: {
-            labels: ['Отворени', 'Затворени', 'Разрешени'],
+            labels: ['Завършени', 'В процес', 'Просрочени'],
             datasets: [{
-                data: [statistics.openTickets, statistics.closedTickets, statistics.overdueTickets],
-                backgroundColor: ['#36A2EB', '#4BC0C0', '#FF6384'],
+                data: [statistics.finishedTickets, statistics.inProgressTickets, statistics.overdueTickets],
+                backgroundColor: ['#4BC0C0', '#fed713', '#FF6384'],
                 borderWidth: 1
             }]
         },
@@ -153,9 +170,25 @@ function initializeCharts(statistics) {
         }
     });
 
-    const projectsData = statistics.monthlyProjects || getActualMonthlyData(statistics.totalProjects);
-    const incidentsData = statistics.monthlyIncidents || getActualMonthlyData(statistics.totalIncidents);
-    const ticketsData = statistics.monthlyTickets || getActualMonthlyData(statistics.totalTickets);
+    let projectsData, incidentsData, ticketsData;
+
+    if (statistics.monthlyProjects && Array.isArray(statistics.monthlyProjects)) {
+        projectsData = statistics.monthlyProjects;
+    } else {
+        projectsData = getActualMonthlyData(statistics.totalProjects);
+    }
+
+    if (statistics.monthlyIncidents && Array.isArray(statistics.monthlyIncidents)) {
+        incidentsData = statistics.monthlyIncidents;
+    } else {
+        incidentsData = getActualMonthlyData(statistics.totalIncidents);
+    }
+
+    if (statistics.monthlyTickets && Array.isArray(statistics.monthlyTickets)) {
+        ticketsData = statistics.monthlyTickets;
+    } else {
+        ticketsData = getActualMonthlyData(statistics.totalTickets);
+    }
 
     const monthlyTrendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
     new Chart(monthlyTrendCtx, {
@@ -201,8 +234,16 @@ function initializeCharts(statistics) {
 }
 
 function getActualMonthlyData(total) {
-    if (modelData && modelData.monthlyData) {
-        return modelData.monthlyData;
+    if (modelData) {
+        if (modelData.monthlyProjects && arguments.callee.caller.name.includes('project')) {
+            return modelData.monthlyProjects;
+        }
+        if (modelData.monthlyIncidents && arguments.callee.caller.name.includes('incident')) {
+            return modelData.monthlyIncidents;
+        }
+        if (modelData.monthlyTickets && arguments.callee.caller.name.includes('ticket')) {
+            return modelData.monthlyTickets;
+        }
     }
 
     const monthlyData = [];
@@ -219,80 +260,6 @@ function getActualMonthlyData(total) {
 
     return monthlyData;
 }
-
-function updateCharts(statistics) {
-    const modifiedStats = {
-        totalProjects: Math.round(statistics.totalProjects * 1.2),
-        totalIncidents: Math.round(statistics.totalIncidents * 0.9),
-        resolvedIncidents: Math.round(statistics.resolvedIncidents * 1.1),
-        criticalIncidents: Math.round(statistics.criticalIncidents * 0.8),
-        mediumIncidents: Math.round(statistics.mediumIncidents * 1.2),
-        lowIncidents: Math.round(statistics.lowIncidents * 0.9),
-        totalTickets: Math.round(statistics.totalTickets * 1.15),
-        openTickets: Math.round(statistics.openTickets * 1.25),
-        closedTickets: Math.round(statistics.closedTickets * 1.1),
-        overdueTickets: Math.round(statistics.overdueTickets * 0.8)
-    };
-
-    $('#projectCount').text(modifiedStats.totalProjects);
-    $('#incidentCount').text(modifiedStats.totalIncidents);
-    $('#ticketCount').text(modifiedStats.totalTickets);
-
-    const ticketStatusChart = Chart.getChart('ticketStatusChart');
-    const incidentSeverityChart = Chart.getChart('incidentSeverityChart');
-    const monthlyTrendChart = Chart.getChart('monthlyTrendChart');
-
-    if (ticketStatusChart) {
-        ticketStatusChart.data.datasets[0].data = [
-            modifiedStats.openTickets,
-            modifiedStats.closedTickets,
-            modifiedStats.overdueTickets
-        ];
-        ticketStatusChart.update();
-    }
-
-    if (incidentSeverityChart) {
-        incidentSeverityChart.data.datasets[0].data = [
-            modifiedStats.criticalIncidents,
-            modifiedStats.mediumIncidents,
-            modifiedStats.lowIncidents,
-            modifiedStats.resolvedIncidents
-        ];
-        incidentSeverityChart.update();
-    }
-
-    if (monthlyTrendChart) {
-        const projectsData = getActualMonthlyData(modifiedStats.totalProjects);
-        const incidentsData = getActualMonthlyData(modifiedStats.totalIncidents);
-        const ticketsData = getActualMonthlyData(modifiedStats.totalTickets);
-
-        monthlyTrendChart.data.datasets[0].data = projectsData;
-        monthlyTrendChart.data.datasets[1].data = incidentsData;
-        monthlyTrendChart.data.datasets[2].data = ticketsData;
-        monthlyTrendChart.update();
-    }
-}
-
-function showLoading() {
-    $('body').append('<div class="loading-overlay"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Зареждане...</span></div></div>');
-    $('.loading-overlay').css({
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 9999
-    });
-}
-
-function hideLoading() {
-    $('.loading-overlay').remove();
-}
-
 function showNotification(message) {
     const notification = $('<div class="notification">' + message + '</div>');
     $('body').append(notification);

@@ -10,6 +10,7 @@ using TicketTrail.Services.Common.Extensions;
 using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Common.Models.Pagination;
 using TicketTrail.Services.Documents.Contracts;
+using TicketTrail.Services.Documents.Helpers;
 using TicketTrail.Services.Documents.Models;
 
 namespace TicketTrail.Services.Documents.Internals;
@@ -39,11 +40,10 @@ public class DocumentsService : IDocumentsService
             incidentsQuery = incidentsQuery.Where(i => i.Status == reportFilterModel.Status);
         }
 
-        if (reportFilterModel.CreatedAfter.HasValue && reportFilterModel.CreatedBefore.HasValue)
-        {
-            incidentsQuery = incidentsQuery.Where(i => i.CreatedOn >= reportFilterModel.CreatedAfter.Value &&
-                                                      i.CreatedOn <= reportFilterModel.CreatedBefore.Value);
-        }
+        incidentsQuery = incidentsQuery.ApplyDateRangeFilter(
+            reportFilterModel.CreatedAfter,
+            reportFilterModel.CreatedBefore,
+            i => i.CreatedOn);
 
         var allIncidents = await incidentsQuery.ToListAsync();
 
@@ -61,17 +61,16 @@ public class DocumentsService : IDocumentsService
             ticketsQuery = ticketsQuery.Where(t => t.Status == reportFilterModel.Status);
         }
 
-        if (reportFilterModel.CreatedAfter.HasValue && reportFilterModel.CreatedBefore.HasValue)
-        {
-            ticketsQuery = ticketsQuery.Where(t => t.CreatedOn >= reportFilterModel.CreatedAfter.Value &&
-                                                   t.CreatedOn <= reportFilterModel.CreatedBefore.Value);
-        }
+        ticketsQuery = ticketsQuery.ApplyDateRangeFilter(
+            reportFilterModel.CreatedAfter,
+            reportFilterModel.CreatedBefore,
+            t => t.CreatedOn);
 
-        var allTickets = await ticketsQuery.ToListAsync();
+        var allTickets = await ticketsQuery.Include(t => t.Incident).ToListAsync();
 
         int totalTickets = allTickets.Count;
-        int openTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.OpenText || t.Status == TicketTrail.Common.Ticket.InProgressText);
-        int closedTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
+        int finishedTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.ClosedText);
+        int inProgressTickets = allTickets.Count(t => t.Status == TicketTrail.Common.Ticket.InProgressText && t.DueTo > DateTime.Now);
         int overdueTickets = allTickets.Count(t => t.DueTo < DateTime.Now && t.Status != TicketTrail.Common.Ticket.ClosedText);
 
         var model = new SystemStatisticsModel()
@@ -83,8 +82,8 @@ public class DocumentsService : IDocumentsService
             MediumIncidents = mediumIncidents,
             LowIncidents = lowIncidents,
             TotalTickets = totalTickets,
-            OpenTickets = openTickets,
-            ClosedTickets = closedTickets,
+            FinishedTickets = finishedTickets,
+            InProgressTickets = inProgressTickets,
             OverdueTickets = overdueTickets,
         };
 

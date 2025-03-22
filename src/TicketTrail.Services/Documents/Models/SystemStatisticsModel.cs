@@ -14,8 +14,8 @@ public class SystemStatisticsModel : PaginationModel
     public int MediumIncidents { get; set; }
     public int LowIncidents { get; set; }
     public int TotalTickets { get; set; }
-    public int OpenTickets { get; set; }
-    public int ClosedTickets { get; set; }
+    public int FinishedTickets { get; set; }
+    public int InProgressTickets { get; set; }
     public int OverdueTickets { get; set; }
 
     public MonthlyTrendModel? MonthlyTrends { get; set; }

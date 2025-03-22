@@ -45,7 +45,15 @@ public class DocumentsController : Controller
         [FromQuery] ReportFilterModel reportFilterModel,
         [FromQuery] GeneratedReportsFilterModel generatedReportsFilterModel)
     {
-        var document = await this.documentsService.GetSystemStatistics(paginationParams, reportFilterModel, generatedReportsFilterModel);
+        var filterWithDefaults = new ReportFilterModel
+        {
+            EntityType = reportFilterModel.EntityType,
+            Status = reportFilterModel.Status,
+            CreatedAfter = reportFilterModel.CreatedAfter ?? DateTime.Now.AddMonths(-1),
+            CreatedBefore = reportFilterModel.CreatedBefore ?? DateTime.Now,
+        };
+
+        var document = await this.documentsService.GetSystemStatistics(paginationParams, filterWithDefaults, generatedReportsFilterModel);
 
         var model = new StatisticsViewModel()
         {
@@ -56,8 +64,8 @@ public class DocumentsController : Controller
             MediumIncidents = document.MediumIncidents,
             LowIncidents = document.LowIncidents,
             TotalTickets = document.TotalTickets,
-            OpenTickets = document.OpenTickets,
-            ClosedTickets = document.ClosedTickets,
+            FinishedTickets = document.FinishedTickets,
+            InProgressTickets = document.InProgressTickets,
             OverdueTickets = document.OverdueTickets,
             Reports = document.ReportData,
         };
@@ -78,14 +86,6 @@ public class DocumentsController : Controller
                 paginationViewModel.RouteValues.Add(prop.Name, value.ToString()!);
             }
         }
-
-        var filterWithDefaults = new ReportFilterModel
-        {
-            EntityType = reportFilterModel.EntityType,
-            Status = reportFilterModel.Status,
-            CreatedAfter = reportFilterModel.CreatedAfter ?? DateTime.Now.AddMonths(-1),
-            CreatedBefore = reportFilterModel.CreatedBefore ?? DateTime.Now,
-        };
 
         this.ViewBag.CurrentFilterDocuments = filterWithDefaults;
         this.ViewBag.CurrentFilterGeneratedReports = generatedReportsFilterModel;
@@ -180,26 +180,23 @@ public class DocumentsController : Controller
     }
 
     [HttpPost("documents/generate-tickets-by-status-pdf")]
-    public async Task<IActionResult> GenerateTicketsByStatusPdf()
+    public async Task<IActionResult> GenerateTicketsByStatusPdf(ReportFilterModel filter)
     {
-        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
-        var pdfModel = await this.pdfGeneratorService.GenerateTicketsByStatusPdf(currentFilter);
+        var pdfModel = await this.pdfGeneratorService.GenerateTicketsByStatusPdf(filter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-incidents-by-severity-pdf")]
-    public async Task<IActionResult> GenerateIncidentsBySeverityPdf()
+    public async Task<IActionResult> GenerateIncidentsBySeverityPdf(ReportFilterModel filter)
     {
-        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
-        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsBySeverityPdf(currentFilter);
+        var pdfModel = await this.pdfGeneratorService.GenerateIncidentsBySeverityPdf(filter);
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 
     [HttpPost("documents/generate-monthly-trends-pdf")]
     public async Task<IActionResult> GenerateMonthlyTrendsPdf()
     {
-        var currentFilter = this.ViewBag.CurrentFilterDocuments as ReportFilterModel ?? new ReportFilterModel();
-        var pdfModel = await this.pdfGeneratorService.GenerateMonthlyTrendsPdf(currentFilter);
+        var pdfModel = await this.pdfGeneratorService.GenerateMonthlyTrendsPdf();
         return this.File(pdfModel.File!, "application/pdf", pdfModel.FileName);
     }
 

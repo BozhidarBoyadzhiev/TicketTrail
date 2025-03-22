@@ -25,11 +25,12 @@ public class PDFFileManager
 
     public async Task<PDFModel> CreatePdfModel(Document document, string fileName)
     {
-        var pdfBytes = document.GeneratePdf();
+        await using var stream = new MemoryStream();
+        document.GeneratePdf(stream);
         return new PDFModel
         {
             FileName = fileName,
-            File = pdfBytes,
+            File = stream.ToArray(),
         };
     }
 }

@@ -1,13 +1,14 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using ScottPlot;
 using TicketTrail.Common;
 using TicketTrail.Services.Common.Models.Filtering;
 using TicketTrail.Services.Documents.Models;
+using Colors = QuestPDF.Helpers.Colors;
 
 namespace TicketTrail.Services.Documents.Helpers;
 
@@ -106,13 +107,13 @@ public class PDFDocumentBuilder
         });
     }
 
-    public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query)
+    public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query, string? type = null)
         where TEntity : class
     {
         return Document.Create(container =>
         {
             this.CreateLandingPage(container);
-            container.Page(page =>
+            container.Page(async page =>
             {
                 page.Size(PageSizes.A4);
                 page.PageColor(Colors.White);
@@ -130,44 +131,57 @@ public class PDFDocumentBuilder
                     column.Item().Svg(waveTop!);
                 });
 
-                if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                if (type == null)
                 {
-                    this.CreateIncidentCard(page, incidents);
-                }
-                else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
-                {
-                    this.CreateTicketCard(page, tickets);
-                }
-                else if (query is IQueryable<TicketTrail.Data.Project> projects)
-                {
-                    this.CreateProjectCard(page, filter, projects);
+                    if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                    {
+                        await this.CreateIncidentCard(page, incidents);
+                    }
+                    else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
+                    {
+                        await this.CreateTicketCard(page, tickets);
+                    }
+                    else if (query is IQueryable<TicketTrail.Data.Project> projects)
+                    {
+                        await this.CreateProjectCard(page, filter, projects);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException("Unsupported entity type.");
+                    }
                 }
                 else
                 {
-                    throw new InvalidOperationException("Unsupported entity type.");
+                    if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                    {
+                        await this.CreateIncidentBySeverity(page, incidents);
+                    }
+                    else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
+                    {
+                        await this.CreateTicketByStatus(page, tickets);
+                    }
                 }
 
                 page.Footer()
                 .AlignBottom()
                 .Column(column =>
                 {
-                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
+                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async row =>
                     {
-                        if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident>)
+                        if (type == null)
                         {
-                            this.IncidentCardFooter(row);
-                        }
-                        else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
-                        {
-                            this.TicketCardFooter(row, filter);
-                        }
-                        else if (query is IQueryable<TicketTrail.Data.Project>)
-                        {
-                            this.ProjectCardFooter(row, filter);
-                        }
-                        else
-                        {
-                            throw new InvalidOperationException("Unsupported entity type.");
+                            if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident>)
+                            {
+                                await this.IncidentCardFooter(row);
+                            }
+                            else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
+                            {
+                                await this.TicketCardFooter(row, filter);
+                            }
+                            else if (query is IQueryable<TicketTrail.Data.Project>)
+                            {
+                                await this.ProjectCardFooter(row, filter);
+                            }
                         }
 
                         row.RelativeItem().AlignRight().Column(col =>
@@ -253,7 +267,7 @@ public class PDFDocumentBuilder
         return pageNumber.Value.ToString($"D{expectedLength}");
     }
 
-    private void CreateProjectCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> projects)
+    private async Task CreateProjectCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> projects)
         where TEntity : Data.Project
     {
         page.Content()
@@ -342,7 +356,7 @@ public class PDFDocumentBuilder
         });
     }
 
-    private void CreateTicketCard<TEntity>(PageDescriptor page, IQueryable<TEntity> tickets)
+    private async Task CreateTicketCard<TEntity>(PageDescriptor page, IQueryable<TEntity> tickets)
         where TEntity : Data.Ticket
     {
         page.Content()
@@ -423,7 +437,7 @@ public class PDFDocumentBuilder
         });
     }
 
-    private void CreateIncidentCard<TEntity>(PageDescriptor page, IQueryable<TEntity> incidents)
+    private async Task CreateIncidentCard<TEntity>(PageDescriptor page, IQueryable<TEntity> incidents)
         where TEntity : Data.Incident
     {
         page.Content()
@@ -504,7 +518,122 @@ public class PDFDocumentBuilder
         });
     }
 
-    private void ProjectCardFooter(RowDescriptor row, ReportFilterModel filter)
+    private async Task CreateIncidentBySeverity(PageDescriptor page, IQueryable<Data.Incident> incidents)
+    {
+        throw new NotImplementedException();
+    }
+
+    private async Task CreateTicketByStatus(PageDescriptor page, IQueryable<Data.Ticket> tickets)
+    {
+        var finishedTickets = 0;
+        var inProgressTickets = 0;
+        var overDueTickets = 0;
+
+        foreach (var ticket in tickets)
+        {
+            if (ticket.Status == TicketTrail.Common.Incident.ClosedText)
+            {
+                finishedTickets++;
+            }
+            else if (ticket.Status == TicketTrail.Common.Incident.InProgressText && ticket.DueTo > DateTime.Now)
+            {
+                inProgressTickets++;
+            }
+            else if (ticket.DueTo < DateTime.Now && ticket.Status != TicketTrail.Common.Ticket.ClosedText)
+            {
+                overDueTickets++;
+            }
+        }
+
+        page.Content()
+        .PaddingLeft(45)
+        .PaddingRight(45)
+        .PaddingTop(25)
+        .PaddingBottom(50)
+        .Column(column =>
+        {
+            column.Item().Text("Графа на Статус").Bold()
+                .FontSize(42)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica");
+
+            column.Item().PaddingTop(10).Row(row =>
+            {
+                row.RelativeItem(1).Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{finishedTickets}")
+                        .FontSize(36)
+                        .FontColor("#4BC0C0")
+                        .Bold();
+                    c.Item().AlignCenter().Text("завършени")
+                        .FontSize(14)
+                        .FontColor("#4BC0C0");
+                    c.Item().AlignCenter().Text("задачи")
+                        .FontSize(14)
+                        .FontColor("#4BC0C0");
+                });
+
+                row.RelativeItem(1).Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{inProgressTickets}")
+                        .FontSize(36)
+                        .FontColor("#fed713")
+                        .Bold();
+                    c.Item().AlignCenter().Text("задачи")
+                        .FontSize(14)
+                        .FontColor("#fed713");
+                    c.Item().AlignCenter().Text("в прогрес")
+                        .FontSize(14)
+                        .FontColor("#fed713");
+                });
+
+                row.RelativeItem(1).Column(c =>
+                {
+                    c.Item().AlignCenter().Text($"{overDueTickets}")
+                        .FontSize(36)
+                        .FontColor("#F47C7C")
+                        .Bold();
+                    c.Item().AlignCenter().Text("просрочени")
+                        .FontSize(14)
+                        .FontColor("#F47C7C");
+                    c.Item().AlignCenter().Text("задачи")
+                        .FontSize(14)
+                        .FontColor("#F47C7C");
+                });
+            });
+
+            column.Item()
+                .AspectRatio(1.22f)
+                .Svg(size =>
+                {
+                    ScottPlot.Plot plot = new();
+
+                    var slices = new PieSlice[]
+                    {
+                        new() { Value = finishedTickets, FillColor = new ScottPlot.Color("#4BC0C0") },
+                        new() { Value = inProgressTickets, FillColor = new ScottPlot.Color("#fed713") },
+                        new() { Value = overDueTickets, FillColor = new ScottPlot.Color("#F47C7C") },
+                    };
+
+                    var pie = plot.Add.Pie(slices);
+                    pie.DonutFraction = 0.5;
+                    pie.SliceLabelDistance = 0.5;
+                    pie.LineColor = ScottPlot.Colors.White;
+                    pie.LineWidth = 3;
+
+                    plot.Axes.Frameless();
+                    plot.HideGrid();
+                    return plot.GetSvgXml((int)(size.Width * 1.5), (int)(size.Height * 1.5));
+                });
+
+            column.Item()
+                .AlignCenter()
+                .Text("Фиг. 1: Разпределение на задачи по статус")
+                .FontSize(16);
+        });
+    }
+
+    private async Task ProjectCardFooter(RowDescriptor row, ReportFilterModel filter)
     {
         if (filter.EntityType != Filtering.Incidents)
         {
@@ -549,7 +678,7 @@ public class PDFDocumentBuilder
         }
     }
 
-    private void IncidentCardFooter(RowDescriptor row)
+    private async Task IncidentCardFooter(RowDescriptor row)
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {
@@ -597,7 +726,7 @@ public class PDFDocumentBuilder
         });
     }
 
-    private void TicketCardFooter(RowDescriptor row, ReportFilterModel filter)
+    private async Task TicketCardFooter(RowDescriptor row, ReportFilterModel filter)
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {

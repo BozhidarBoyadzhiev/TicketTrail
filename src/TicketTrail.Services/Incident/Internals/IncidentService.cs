@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ScottPlot;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Extensions;
@@ -111,6 +112,11 @@ internal class IncidentService : IIncidentService
         existingIncident.Severity = incident.Severity;
         existingIncident.RootCause = incident.RootCause;
         existingIncident.Resolution = incident.Resolution;
+
+        foreach (var ticket in existingIncident.Tickets)
+        {
+            ticket.Status = TicketTrail.Common.Ticket.ClosedText;
+        }
 
         if (incident.Resolution != null)
         {
