@@ -256,7 +256,11 @@
         totalTickets: @Model.TotalTickets,
         finishedTickets: @Model.FinishedTickets,
         inProgressTickets: @Model.InProgressTickets,
-        overdueTickets: @Model.OverdueTickets
+        overdueTickets: @Model.OverdueTickets,
+        monthlyProjects: @Html.Raw(Json.Serialize(Model.MonthlyTrends!.NewProjects)),
+        monthlyIncidents: @Html.Raw(Json.Serialize(Model.MonthlyTrends.NewIncidents)),
+        monthlyTickets: @Html.Raw(Json.Serialize(Model.MonthlyTrends.NewTickets)),
+        months: @Html.Raw(Json.Serialize(Model.MonthlyTrends.Months))
     };
 </script>
 <script src="~/js/charts-and-statistics.js"></script>

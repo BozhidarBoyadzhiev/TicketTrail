@@ -13,5 +13,5 @@ public interface IPDFGeneratorService
     Task<PDFModel> GenerateTicketsPdf(ReportFilterModel filter = null!);
     Task<PDFModel> GenerateTicketsByStatusPdf(ReportFilterModel filter = null!);
     Task<PDFModel> GenerateIncidentsBySeverityPdf(ReportFilterModel filter = null!);
-    Task<PDFModel> GenerateMonthlyTrendsPdf(ReportFilterModel filter = null!);
+    Task<PDFModel> GenerateMonthlyTrendsPdf();
 }

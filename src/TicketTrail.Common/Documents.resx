@@ -37,7 +37,7 @@
         <value>Проблеми по сериозност</value>
     </data>
     <data name="MonthlyTrendsHeader" xml:space="preserve">
-        <value>Месечни тенденции</value>
+        <value>Последни 6 месеца</value>
     </data>
     <data name="AvailableReportsHeader" xml:space="preserve">
         <value>Налични отчети</value>

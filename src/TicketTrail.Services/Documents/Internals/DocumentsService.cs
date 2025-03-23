@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -87,7 +88,7 @@ public class DocumentsService : IDocumentsService
             OverdueTickets = overdueTickets,
         };
 
-        model.MonthlyTrends = await this.GetMonthlyTrends(reportFilterModel);
+        model.MonthlyTrends = await this.GetMonthlyTrends();
         model.ReportData = await this.GetReportsData(paginationModel, generatedReportsFilterModel);
 
         return model;
@@ -113,6 +114,56 @@ public class DocumentsService : IDocumentsService
         await this.dbContext.SaveChangesAsync();
     }
 
+    public async Task<MonthlyTrendModel> GetMonthlyTrends()
+    {
+        var today = DateTime.Now;
+        var endDate = today.AddDays(1);
+        var startDate = new DateTime(today.Year, today.Month, 1).AddMonths(-5);
+
+        var monthlyTrends = new MonthlyTrendModel
+        {
+            Months = new List<string>(),
+            NewProjects = new List<int>(),
+            NewIncidents = new List<int>(),
+            NewTickets = new List<int>(),
+        };
+
+        var allProjects = await this.dbContext.Projects
+            .Include(p => p.Incidents)
+            .Include(p => p.Tickets)
+            .Where(p => p.CreatedOn >= startDate && p.CreatedOn < endDate)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var allIncidents = await this.dbContext.Incidents
+            .Where(i => i.CreatedOn >= startDate && i.CreatedOn < endDate)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var allTickets = await this.dbContext.Tickets
+            .Where(t => t.CreatedOn >= startDate && t.CreatedOn < endDate)
+            .AsNoTracking()
+            .ToListAsync();
+
+        for (int i = 0; i < 6; i++)
+        {
+            var monthDate = startDate.AddMonths(i);
+            var monthStart = new DateTime(monthDate.Year, monthDate.Month, 1);
+            var monthEnd = i < 5
+                ? monthStart.AddMonths(1)
+                : endDate;
+
+            string monthName = monthDate.ToString("MMM", new CultureInfo("bg-BG"));
+            monthlyTrends.Months.Add(monthName);
+
+            monthlyTrends.NewProjects.Add(allProjects.Count(p => p.CreatedOn >= monthStart && p.CreatedOn < monthEnd));
+            monthlyTrends.NewIncidents.Add(allIncidents.Count(i => i.CreatedOn >= monthStart && i.CreatedOn < monthEnd));
+            monthlyTrends.NewTickets.Add(allTickets.Count(t => t.CreatedOn >= monthStart && t.CreatedOn < monthEnd));
+        }
+
+        return monthlyTrends;
+    }
+
     private async Task<List<Data.Project>> SystemStatistics(ReportFilterModel reportFilterModel)
     {
         IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking()
@@ -133,7 +184,7 @@ public class DocumentsService : IDocumentsService
         PaginationModel paginationModel,
         GeneratedReportsFilterModel generatedReportsFilterModel)
     {
-        IQueryable<GenerateReport> query = this.dbContext.GenerateReports
+        IQueryable<GenerateReport> query = this.dbContext.GenerateReports.AsNoTracking()
             .ApplyBasicFilters(generatedReportsFilterModel)
             .ApplySort(generatedReportsFilterModel);
 
@@ -157,39 +208,5 @@ public class DocumentsService : IDocumentsService
             CurrentPage = pagedResult.CurrentPage,
             PageSize = pagedResult.PageSize,
         };
-    }
-
-    private async Task<MonthlyTrendModel> GetMonthlyTrends(ReportFilterModel reportFilterModel)
-    {
-        var endDate = reportFilterModel.CreatedBefore ?? DateTime.Now;
-        var startDate = endDate.AddMonths(-5);
-
-        var monthlyTrends = new MonthlyTrendModel();
-        monthlyTrends.Months = new List<string>();
-        monthlyTrends.NewProjects = new List<int>();
-        monthlyTrends.NewIncidents = new List<int>();
-        monthlyTrends.NewTickets = new List<int>();
-
-        for (var date = startDate; date <= endDate; date = date.AddMonths(1))
-        {
-            var monthStart = new DateTime(date.Year, date.Month, 1);
-            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
-
-            var monthFilter = new ReportFilterModel
-            {
-                CreatedAfter = monthStart,
-                CreatedBefore = monthEnd,
-            };
-
-            var monthData = await this.SystemStatistics(monthFilter);
-
-            monthlyTrends.Months.Add(date.ToString("MMM"));
-
-            monthlyTrends.NewProjects.Add(monthData.Count(p => p.CreatedOn >= monthStart && p.CreatedOn <= monthEnd));
-            monthlyTrends.NewIncidents.Add(monthData.SelectMany(p => p.Incidents).Count(i => i.CreatedOn >= monthStart && i.CreatedOn <= monthEnd));
-            monthlyTrends.NewTickets.Add(monthData.SelectMany(p => p.Tickets).Count(t => t.CreatedOn >= monthStart && t.CreatedOn <= monthEnd));
-        }
-
-        return monthlyTrends;
     }
 }

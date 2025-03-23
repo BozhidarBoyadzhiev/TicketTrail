@@ -45,15 +45,15 @@ public class DocumentsController : Controller
         [FromQuery] ReportFilterModel reportFilterModel,
         [FromQuery] GeneratedReportsFilterModel generatedReportsFilterModel)
     {
-        var filterWithDefaults = new ReportFilterModel
+        reportFilterModel = new ReportFilterModel
         {
             EntityType = reportFilterModel.EntityType,
             Status = reportFilterModel.Status,
             CreatedAfter = reportFilterModel.CreatedAfter ?? DateTime.Now.AddMonths(-1),
-            CreatedBefore = reportFilterModel.CreatedBefore ?? DateTime.Now,
+            CreatedBefore = reportFilterModel.CreatedBefore ?? DateTime.Now.AddDays(1),
         };
 
-        var document = await this.documentsService.GetSystemStatistics(paginationParams, filterWithDefaults, generatedReportsFilterModel);
+        var document = await this.documentsService.GetSystemStatistics(paginationParams, reportFilterModel, generatedReportsFilterModel);
 
         var model = new StatisticsViewModel()
         {
@@ -68,6 +68,7 @@ public class DocumentsController : Controller
             InProgressTickets = document.InProgressTickets,
             OverdueTickets = document.OverdueTickets,
             Reports = document.ReportData,
+            MonthlyTrends = document.MonthlyTrends,
         };
 
         var paginationViewModel = new PaginationViewModel
@@ -87,7 +88,7 @@ public class DocumentsController : Controller
             }
         }
 
-        this.ViewBag.CurrentFilterDocuments = filterWithDefaults;
+        this.ViewBag.CurrentFilterDocuments = reportFilterModel;
         this.ViewBag.CurrentFilterGeneratedReports = generatedReportsFilterModel;
         this.ViewBag.GeneratePDFModel = new GeneratePDFViewModel
         {
@@ -141,15 +142,11 @@ public class DocumentsController : Controller
             DateRangeAfter = model.DateRangeAfter,
             DateRangeBefore = model.DateRangeBefore,
             IncludeProjectSummary = model.IncludeProjectSummary,
-            IncludeIncidentAnalytics = model.IncludeIncidentAnalytics,
-            IncludeTicketMetrics = model.IncludeTicketMetrics,
             IncludeMonthlyTrends = model.IncludeMonthlyTrends,
             IncludeUserAssignments = model.IncludeUserAssignments,
             IncludeResolutionTimes = model.IncludeResolutionTimes,
             IncludePriorityDistribution = model.IncludePriorityDistribution,
             IncludeDeadlineCompliance = model.IncludeDeadlineCompliance,
-            IncludeRootCauseAnalysis = model.IncludeRootCauseAnalysis,
-            IncludeDetailedDataTables = model.IncludeDetailedDataTables,
         };
 
         await this.auditLogService.RecordCreateAuditLogAsync<ReportGenerationOptionsModel>(this, options);

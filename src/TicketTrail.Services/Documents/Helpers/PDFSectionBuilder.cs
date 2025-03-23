@@ -1,195 +1,317 @@
-﻿using QuestPDF.Fluent;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using ScottPlot;
+using Colors = QuestPDF.Helpers.Colors;
 
 namespace TicketTrail.Services.Documents.Helpers;
 
 public class PDFSectionBuilder
 {
-    public void AddProjectSummary(ColumnDescriptor column)
+    public async Task AddProjectSummary(ColumnDescriptor column)
     {
-        this.AddReportSection(
-            column,
-            "Project Summary",
-            "This section contains a summary of the project statistics and overview information.",
-            new[]
-            {
-                "Total Projects: 12",
-                "Active Projects: 8",
-                "Completed Projects: 4",
-            });
-    }
-
-    public void AddIncidentAnalytics(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Incident Analytics",
-            "Analysis of incidents reported in the system.",
-            new[]
-            {
-                "Total Incidents: 87",
-                "Resolved Incidents: 75",
-                "Average Resolution Time: 2.3 days",
-            });
-    }
-
-    public void AddTicketMetrics(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Ticket Metrics",
-            "Key metrics related to support tickets.",
-            new[]
-            {
-                "Total Tickets: 245",
-                "Open Tickets: 42",
-                "First Response Time (avg): 4.5 hours",
-            });
-    }
-
-    public void AddMonthlyTrends(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Monthly Trends",
-            "Trends analysis showing month-over-month changes.",
-            new[]
-            {
-                "January: 45 tickets",
-                "February: 38 tickets",
-                "March: 52 tickets",
-            });
-    }
-
-    public void AddUserAssignments(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "User Assignments",
-            "Distribution of tickets across team members.",
-            new[]
-            {
-                "John: 28 tickets",
-                "Sarah: 35 tickets",
-                "Mike: 19 tickets",
-            });
-    }
-
-    public void AddResolutionTimes(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Resolution Times",
-            "Analysis of ticket resolution times.",
-            new[]
-            {
-                "High Priority: 1.2 days (avg)",
-                "Medium Priority: 3.5 days (avg)",
-                "Low Priority: 5.8 days (avg)",
-            });
-    }
-
-    public void AddPriorityDistribution(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Priority Distribution",
-            "Distribution of tickets by priority level.",
-            new[]
-            {
-                "High: 35 tickets (14%)",
-                "Medium: 125 tickets (51%)",
-                "Low: 85 tickets (35%)",
-            });
-    }
-
-    public void AddDeadlineCompliance(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Deadline Compliance",
-            "Analysis of SLA compliance and deadline adherence.",
-            new[]
-            {
-                "Met SLA: 192 tickets (78%)",
-                "Missed SLA: 53 tickets (22%)",
-                "Average SLA Compliance: 78%",
-            });
-    }
-
-    public void AddRootCauseAnalysis(ColumnDescriptor column)
-    {
-        this.AddReportSection(
-            column,
-            "Root Cause Analysis",
-            "Breakdown of tickets by root cause categories.",
-            new[]
-            {
-                "Software Bugs: 87 tickets (36%)",
-                "User Error: 65 tickets (27%)",
-                "Configuration Issues: 48 tickets (20%)",
-                "Hardware Problems: 45 tickets (18%)",
-            });
-    }
-
-    public void AddDetailedDataTables(ColumnDescriptor column)
-    {
-        column.Item().PaddingVertical(10).Element(container =>
+        column.Item().Table(table =>
         {
-            container.Background(Colors.Grey.Lighten3).Padding(10).Column(c =>
+            table.ColumnsDefinition(columns =>
             {
-                c.Item().Text("Detailed Data Tables").Bold().FontSize(14);
-                c.Item().PaddingTop(5).Text("Comprehensive data tables with detailed ticket information.");
-                c.Item().PaddingTop(10).Table(table =>
-                {
-                    table.ColumnsDefinition(columns =>
-                    {
-                        columns.ConstantColumn(50);
-                        columns.RelativeColumn();
-                        columns.RelativeColumn();
-                        columns.RelativeColumn();
-                    });
-
-                    table.Header(header =>
-                    {
-                        header.Cell().BorderBottom(1).Padding(5).Text("ID").Bold();
-                        header.Cell().BorderBottom(1).Padding(5).Text("Title").Bold();
-                        header.Cell().BorderBottom(1).Padding(5).Text("Status").Bold();
-                        header.Cell().BorderBottom(1).Padding(5).Text("Assigned To").Bold();
-                    });
-
-                    this.AddDataRow(table, "001", "Login Issue", "Resolved", "John");
-                    this.AddDataRow(table, "002", "Dashboard Error", "In Progress", "Sarah");
-                    this.AddDataRow(table, "003", "Report Generation Fails", "Open", "Mike");
-                    this.AddDataRow(table, "004", "API Connection Error", "Resolved", "John");
-                    this.AddDataRow(table, "005", "Data Export Issue", "Closed", "Sarah");
-                });
+                columns.ConstantColumn(50);
+                columns.RelativeColumn();
+                columns.ConstantColumn(125);
             });
+
+            table.Header(header =>
+            {
+                header.Cell().BorderBottom(2).Padding(8).Text("#");
+                header.Cell().BorderBottom(2).Padding(8).Text("Product");
+                header.Cell().BorderBottom(2).Padding(8).AlignRight().Text("Price");
+            });
+
+            foreach (var i in Enumerable.Range(0, 6))
+            {
+                var price = Math.Round(Random.Shared.NextDouble() * 100, 2);
+
+                table.Cell().Padding(8).Text($"{i + 1}");
+                table.Cell().Padding(8).Text(Placeholders.Label());
+                table.Cell().Padding(8).AlignRight().Text($"${price}");
+            }
         });
     }
 
-    private void AddReportSection(ColumnDescriptor column, string title, string description, string[] items)
+    public async Task AddMonthlyTrends(ColumnDescriptor column)
     {
-        column.Item().PaddingVertical(10).Element(container =>
-        {
-            container.Background(Colors.Grey.Lighten3).Padding(10).Column(c =>
-            {
-                c.Item().Text(title).Bold().FontSize(14);
-                c.Item().PaddingTop(5).Text(description);
+        column.Spacing(10);
 
-                foreach (var item in items)
+        column.Item().Text("Popularity of C# versions in 2023").AlignCenter().Bold();
+
+        column.Item()
+            .AspectRatio(2)
+            .Svg(size =>
+            {
+                Plot plot = new();
+
+                var bars = new Bar[]
                 {
-                    c.Item().PaddingTop(10).Text(item);
+                    new() { Position = 1, Value = 2 },
+                    new() { Position = 2, Value = 3 },
+                    new() { Position = 3, Value = 8 },
+                    new() { Position = 4, Value = 13 },
+                    new() { Position = 5, Value = 17 },
+                    new() { Position = 6, Value = 17 },
+                    new() { Position = 7, Value = 32 },
+                    new() { Position = 8, Value = 42 },
+                };
+
+                foreach (var bar in bars)
+                {
+                    bar.FillColor = new Color(Colors.Grey.Medium.Hex);
+                    bar.LineWidth = 0;
+                    bar.Size = 0.5;
                 }
+
+                plot.Add.Bars(bars);
+
+                Tick[] ticks = [
+                    new(1, "Other"),
+                    new(2, "C# 5"),
+                    new(3, "C# 6"),
+                    new(4, "C# 7"),
+                    new(5, "C# 8"),
+                    new(6, "C# 9"),
+                    new(7, "C# 10"),
+                    new(8, "C# 11")
+                ];
+
+                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                plot.Axes.Bottom.MajorTickStyle.Length = 0;
+                plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
+                plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
+                plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
+                plot.Grid.XAxisStyle.IsVisible = false;
+
+                plot.Axes.Margins(bottom: 0, top: 0.25f);
+
+                return plot.GetSvgXml((int)size.Width, (int)size.Height);
             });
+    }
+
+    public async Task AddUserAssignments(ColumnDescriptor column)
+    {
+        column.Spacing(10);
+
+        column.Item().Text("Popularity of C# versions in 2023").AlignCenter().Bold();
+
+        column.Item()
+            .AspectRatio(2)
+            .Svg(size =>
+            {
+                Plot plot = new();
+
+                var bars = new Bar[]
+                {
+                    new() { Position = 1, Value = 2 },
+                    new() { Position = 2, Value = 3 },
+                    new() { Position = 3, Value = 8 },
+                    new() { Position = 4, Value = 13 },
+                    new() { Position = 5, Value = 17 },
+                    new() { Position = 6, Value = 17 },
+                    new() { Position = 7, Value = 32 },
+                    new() { Position = 8, Value = 42 },
+                };
+
+                foreach (var bar in bars)
+                {
+                    bar.FillColor = new Color(Colors.Grey.Medium.Hex);
+                    bar.LineWidth = 0;
+                    bar.Size = 0.5;
+                }
+
+                plot.Add.Bars(bars);
+
+                Tick[] ticks = [
+                    new(1, "Other"),
+                    new(2, "C# 5"),
+                    new(3, "C# 6"),
+                    new(4, "C# 7"),
+                    new(5, "C# 8"),
+                    new(6, "C# 9"),
+                    new(7, "C# 10"),
+                    new(8, "C# 11")
+                ];
+
+                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                plot.Axes.Bottom.MajorTickStyle.Length = 0;
+                plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
+                plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
+                plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
+                plot.Grid.XAxisStyle.IsVisible = false;
+
+                plot.Axes.Margins(bottom: 0, top: 0.25f);
+
+                return plot.GetSvgXml((int)size.Width, (int)size.Height);
+            });
+
+        column.Item().Table(table =>
+        {
+            table.ColumnsDefinition(columns =>
+            {
+                columns.ConstantColumn(50);
+                columns.RelativeColumn();
+                columns.ConstantColumn(125);
+            });
+
+            table.Header(header =>
+            {
+                header.Cell().BorderBottom(2).Padding(8).Text("#");
+                header.Cell().BorderBottom(2).Padding(8).Text("Product");
+                header.Cell().BorderBottom(2).Padding(8).AlignRight().Text("Price");
+            });
+
+            foreach (var i in Enumerable.Range(0, 6))
+            {
+                var price = Math.Round(Random.Shared.NextDouble() * 100, 2);
+
+                table.Cell().Padding(8).Text($"{i + 1}");
+                table.Cell().Padding(8).Text(Placeholders.Label());
+                table.Cell().Padding(8).AlignRight().Text($"${price}");
+            }
         });
     }
 
-    private void AddDataRow(TableDescriptor table, string id, string title, string status, string assignee)
+    public async Task AddResolutionTimes(ColumnDescriptor column)
     {
-        table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Medium).Padding(5).Text(id);
-        table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Medium).Padding(5).Text(title);
-        table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Medium).Padding(5).Text(status);
-        table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Medium).Padding(5).Text(assignee);
+        column.Spacing(10);
+
+        column.Item().Text("Popularity of C# versions in 2023").AlignCenter().Bold();
+
+        column.Item()
+            .AspectRatio(2)
+            .Svg(size =>
+            {
+                Plot plot = new();
+
+                var bars = new Bar[]
+                {
+                    new() { Position = 1, Value = 2 },
+                    new() { Position = 2, Value = 3 },
+                    new() { Position = 3, Value = 8 },
+                    new() { Position = 4, Value = 13 },
+                    new() { Position = 5, Value = 17 },
+                    new() { Position = 6, Value = 17 },
+                    new() { Position = 7, Value = 32 },
+                    new() { Position = 8, Value = 42 },
+                };
+
+                foreach (var bar in bars)
+                {
+                    bar.FillColor = new Color(Colors.Grey.Medium.Hex);
+                    bar.LineWidth = 0;
+                    bar.Size = 0.5;
+                }
+
+                plot.Add.Bars(bars);
+                Tick[] ticks = [
+                    new(1, "Other"),
+                    new(2, "C# 5"),
+                    new(3, "C# 6"),
+                    new(4, "C# 7"),
+                    new(5, "C# 8"),
+                    new(6, "C# 9"),
+                    new(7, "C# 10"),
+                    new(8, "C# 11")
+                ];
+
+                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                plot.Axes.Bottom.MajorTickStyle.Length = 0;
+                plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
+                plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
+                plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
+                plot.Grid.XAxisStyle.IsVisible = false;
+
+                plot.Axes.Margins(bottom: 0, top: 0.25f);
+
+                return plot.GetSvgXml((int)size.Width, (int)size.Height);
+            });
+    }
+
+    public async Task AddPriorityDistribution(ColumnDescriptor column)
+    {
+        column.Spacing(10);
+
+        column.Item().Text("US energy consumption [%]\nby source in 2021").AlignCenter().Bold();
+
+        column.Item()
+            .AspectRatio(1)
+            .Svg(size =>
+            {
+                Plot plot = new();
+
+                var slices = new PieSlice[]
+                {
+                    new() { Value = 8, FillColor = new Color(Colors.Yellow.Medium.Hex), Label = "Nuclear" },
+                    new() { Value = 12, FillColor = new Color(Colors.Green.Medium.Hex), Label = "Renewable" },
+                    new() { Value = 32, FillColor = new Color(Colors.Blue.Medium.Hex), Label = "Natural gas" },
+                    new() { Value = 11, FillColor = new Color(Colors.Grey.Medium.Hex), Label = "Coal" },
+                    new() { Value = 36, FillColor = new Color(Colors.Brown.Medium.Hex), Label = "Petroleum" },
+                };
+
+                var pie = plot.Add.Pie(slices);
+                pie.DonutFraction = 0.5;
+                pie.SliceLabelDistance = 1.5;
+                pie.LineColor = ScottPlot.Colors.White;
+                pie.LineWidth = 3;
+
+                foreach (var pieSlice in pie.Slices)
+                {
+                    pieSlice.LabelStyle.FontName = "Lato";
+                    pieSlice.LabelStyle.FontSize = 16;
+                }
+
+                plot.Axes.Frameless();
+                plot.HideGrid();
+
+                return plot.GetSvgXml((int)size.Width, (int)size.Height);
+            });
+    }
+
+    public async Task AddDeadlineCompliance(ColumnDescriptor column)
+    {
+        column.Spacing(10);
+
+        column.Item().Text("US energy consumption [%]\nby source in 2021").AlignCenter().Bold();
+
+        column.Item()
+            .AspectRatio(1)
+            .Svg(size =>
+            {
+                Plot plot = new();
+
+                var slices = new PieSlice[]
+                {
+                    new() { Value = 8, FillColor = new Color(Colors.Yellow.Medium.Hex), Label = "Nuclear" },
+                    new() { Value = 12, FillColor = new Color(Colors.Green.Medium.Hex), Label = "Renewable" },
+                    new() { Value = 32, FillColor = new Color(Colors.Blue.Medium.Hex), Label = "Natural gas" },
+                    new() { Value = 11, FillColor = new Color(Colors.Grey.Medium.Hex), Label = "Coal" },
+                    new() { Value = 36, FillColor = new Color(Colors.Brown.Medium.Hex), Label = "Petroleum" },
+                };
+
+                var pie = plot.Add.Pie(slices);
+                pie.DonutFraction = 0.5;
+                pie.SliceLabelDistance = 1.5;
+                pie.LineColor = ScottPlot.Colors.White;
+                pie.LineWidth = 3;
+
+                foreach (var pieSlice in pie.Slices)
+                {
+                    pieSlice.LabelStyle.FontName = "Lato";
+                    pieSlice.LabelStyle.FontSize = 16;
+                }
+
+                plot.Axes.Frameless();
+                plot.HideGrid();
+
+                return plot.GetSvgXml((int)size.Width, (int)size.Height);
+            });
     }
 }

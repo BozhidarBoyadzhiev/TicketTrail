@@ -24,5 +24,6 @@ public class StatisticsViewModel
     public int FinishedTickets { get; set; }
     public int InProgressTickets { get; set; }
     public int OverdueTickets { get; set; }
+    public MonthlyTrendModel? MonthlyTrends { get; set; }
     public PageResult<ReportsDataModel>? Reports { get; set; }
 }

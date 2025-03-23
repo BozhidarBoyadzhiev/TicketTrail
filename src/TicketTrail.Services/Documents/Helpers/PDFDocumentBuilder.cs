@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using QuestPDF.Fluent;
@@ -28,6 +29,9 @@ public class PDFDocumentBuilder
     private static SvgImage? nocheck;
     private static SvgImage? marked;
     private static SvgImage? incidentName;
+    private static SvgImage? blueColor;
+    private static SvgImage? redColor;
+    private static SvgImage? greenColor;
 
     public PDFDocumentBuilder()
     {
@@ -45,74 +49,97 @@ public class PDFDocumentBuilder
         nocheck = SvgImage.FromFile("PDFAssets/SVGs/icons/nocheck.svg");
         marked = SvgImage.FromFile("PDFAssets/SVGs/icons/marked.svg");
         incidentName = SvgImage.FromFile("PDFAssets/SVGs/icons/incident.svg");
+        blueColor = SvgImage.FromFile("PDFAssets/SVGs/icons/blue-color.svg");
+        redColor = SvgImage.FromFile("PDFAssets/SVGs/icons/red-color.svg");
+        greenColor = SvgImage.FromFile("PDFAssets/SVGs/icons/green-color.svg");
     }
 
-    public void CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder)
+    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder)
     {
         container.Page(page =>
         {
+            page.Size(PageSizes.A4);
+            page.PageColor(Colors.White);
+            page.DefaultTextStyle(x => x.FontSize(20));
+
+            page.MarginLeft(0);
+            page.MarginRight(0);
+            page.MarginTop(0);
+            page.MarginBottom(0);
+
+            page.Header()
+                .AlignCenter()
+                .Column(column =>
+                {
+                    column.Item().Svg(waveTop!);
+                });
+
             page.Content()
+                .PaddingLeft(45)
+                .PaddingRight(45)
                 .Column(c =>
                 {
                     if (model.IncludeProjectSummary)
                     {
-                        sectionBuilder.AddProjectSummary(c);
-                    }
-
-                    if (model.IncludeIncidentAnalytics)
-                    {
-                        sectionBuilder.AddIncidentAnalytics(c);
-                    }
-
-                    if (model.IncludeTicketMetrics)
-                    {
-                        sectionBuilder.AddTicketMetrics(c);
+                       _ = sectionBuilder.AddProjectSummary(c);
                     }
 
                     if (model.IncludeMonthlyTrends)
                     {
-                        sectionBuilder.AddMonthlyTrends(c);
+                        _ = sectionBuilder.AddMonthlyTrends(c);
                     }
 
                     if (model.IncludeUserAssignments)
                     {
-                        sectionBuilder.AddUserAssignments(c);
+                        _ = sectionBuilder.AddUserAssignments(c);
                     }
 
                     if (model.IncludeResolutionTimes)
                     {
-                        sectionBuilder.AddResolutionTimes(c);
+                        _ = sectionBuilder.AddResolutionTimes(c);
                     }
 
                     if (model.IncludePriorityDistribution)
                     {
-                        sectionBuilder.AddPriorityDistribution(c);
+                        _ = sectionBuilder.AddPriorityDistribution(c);
                     }
 
                     if (model.IncludeDeadlineCompliance)
                     {
-                        sectionBuilder.AddDeadlineCompliance(c);
+                       _ = sectionBuilder.AddDeadlineCompliance(c);
                     }
+                });
 
-                    if (model.IncludeRootCauseAnalysis)
+            page.Footer()
+                .AlignBottom()
+                .Column(column =>
+                {
+                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
                     {
-                        sectionBuilder.AddRootCauseAnalysis(c);
-                    }
+                        row.RelativeItem().AlignRight().Column(col =>
+                        {
+                            col.Item().PaddingRight(15)
+                                .Text(text =>
+                                {
+                                    text.CurrentPageNumber().Format(FormatWithLeadingZeros)
+                                        .FontSize(20)
+                                        .FontColor(Colors.Black)
+                                        .FontFamily("Helvetica");
+                                });
+                        });
+                    });
 
-                    if (model.IncludeDetailedDataTables)
-                    {
-                        sectionBuilder.AddDetailedDataTables(c);
-                    }
+                    column.Item().Svg(waveBottom!);
                 });
         });
     }
 
-    public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel filter, IQueryable<TEntity> query, string? type = null)
+    public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel? filter = null, IQueryable<TEntity>? query = null, string? type = null, Task<MonthlyTrendModel>? monthlyTrend = null)
         where TEntity : class
     {
         return Document.Create(container =>
         {
-            this.CreateLandingPage(container);
+            _ = this.CreateLandingPage(container);
             container.Page(async void (page) =>
             {
                 page.Size(PageSizes.A4);
@@ -133,30 +160,30 @@ public class PDFDocumentBuilder
 
                 if (type == null)
                 {
-                    if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                    if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
                     {
                         await this.CreateIncidentCard(page, incidents);
                     }
-                    else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
+                    else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
                     {
                         await this.CreateTicketCard(page, tickets);
                     }
                     else if (query is IQueryable<TicketTrail.Data.Project> projects)
                     {
-                        await this.CreateProjectCard(page, filter, projects);
+                        await this.CreateProjectCard(page, filter!, projects);
                     }
-                    else
+                    else if (monthlyTrend != null)
                     {
-                        throw new InvalidOperationException("Unsupported entity type.");
+                        await this.CreateLastSixthMonth(page, monthlyTrend);
                     }
                 }
                 else
                 {
-                    if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
+                    if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
                     {
                         await this.CreateIncidentBySeverity(page, incidents);
                     }
-                    else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
+                    else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
                     {
                         await this.CreateTicketByStatus(page, tickets);
                     }
@@ -170,17 +197,21 @@ public class PDFDocumentBuilder
                     {
                         if (type == null)
                         {
-                            if (filter.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident>)
+                            if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident>)
                             {
                                 await this.IncidentCardFooter(row);
                             }
-                            else if (filter.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
+                            else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
                             {
                                 await this.TicketCardFooter(row);
                             }
                             else if (query is IQueryable<TicketTrail.Data.Project>)
                             {
-                                await this.ProjectCardFooter(row, filter);
+                                await this.ProjectCardFooter(row, filter!);
+                            }
+                            else if (monthlyTrend != null)
+                            {
+                                await this.CreateLastSixthMonthFooter(row);
                             }
                         }
 
@@ -203,7 +234,7 @@ public class PDFDocumentBuilder
         });
     }
 
-    public void CreateLandingPage(IDocumentContainer container)
+    public async Task CreateLandingPage(IDocumentContainer container)
     {
         container.Page(page =>
         {
@@ -234,7 +265,7 @@ public class PDFDocumentBuilder
                             .FontFamily("Helvetica");
                     });
 
-                    column.Item().Text("Проекти (Отчет)")
+                    column.Item().Text("Отчет")
                         .FontSize(36)
                         .FontColor(Colors.White)
                         .FontFamily("Helvetica Light");
@@ -265,6 +296,144 @@ public class PDFDocumentBuilder
         const int expectedLength = 2;
         pageNumber ??= 1;
         return pageNumber.Value.ToString($"D{expectedLength}");
+    }
+
+    private static void ReturnLines(Plot plot, double[] positions, List<double[]> valuesList)
+    {
+        ScottPlot.Color[] colors =
+        {
+            new(0, 120, 212),
+            new(240, 113, 133),
+            new(104, 189, 191),
+        };
+
+        for (int i = 0; i < 3; i++)
+        {
+            var values = valuesList[i];
+            var color = colors[i];
+
+            var scatter = plot.Add.Scatter(positions, values);
+            scatter.LineColor = color;
+            scatter.LineWidth = 2;
+            scatter.MarkerSize = 10;
+            scatter.MarkerShape = MarkerShape.OpenCircle;
+            scatter.MarkerLineWidth = 2;
+            scatter.MarkerLineColor = color;
+
+            var outline = plot.Add.Scatter(positions, values);
+            outline.LineWidth = 0;
+            outline.MarkerSize = 8;
+            outline.MarkerShape = MarkerShape.FilledCircle;
+            outline.MarkerFillColor = ScottPlot.Colors.White;
+            outline.MarkerLineColor = color;
+            outline.MarkerLineWidth = 2;
+        }
+    }
+
+    private async Task CreateLastSixthMonthFooter(RowDescriptor row)
+    {
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(blueColor!);
+            col.Item().Text("Брой проекти\nна месец")
+                .FontSize(12)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
+
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(redColor!);
+            col.Item().Text("Брой проблеми\nна месец")
+                .FontSize(12)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
+
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(greenColor!);
+            col.Item().Text("Брой задачи\nна месец")
+                .FontSize(12)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
+    }
+
+    private async Task CreateLastSixthMonth(PageDescriptor page, Task<MonthlyTrendModel> monthlyTrendTask)
+    {
+        var monthlyTrend = await monthlyTrendTask;
+
+        page.Content()
+            .PaddingLeft(45)
+            .PaddingRight(45)
+            .PaddingTop(25)
+            .PaddingBottom(50)
+            .Column(column =>
+            {
+                column.Item().Text("Графа на последните 6 месеца").Bold()
+                    .FontSize(30)
+                    .FontColor(Colors.Black)
+                    .FontFamily("Helvetica");
+
+                column.Item().Column(chartColumn =>
+                {
+                    chartColumn.Item()
+                        .PaddingTop(20)
+                        .AspectRatio(1.2f)
+                        .Svg(size =>
+                        {
+                            Plot plot = new();
+
+                            int monthCount = Math.Min(monthlyTrend.Months?.Count ?? 0, 6);
+
+                            double[] positions = Enumerable.Range(1, monthCount).Select(i => (double)i).ToArray();
+
+                            List<double[]> valuesList = new List<double[]>();
+
+                            if (monthlyTrend.NewProjects != null && monthlyTrend.NewProjects.Count > 0)
+                            {
+                                valuesList.Add(monthlyTrend.NewProjects.Take(monthCount).Select(v => (double)v).ToArray());
+                            }
+
+                            if (monthlyTrend.NewIncidents != null && monthlyTrend.NewIncidents.Count > 0)
+                            {
+                                valuesList.Add(monthlyTrend.NewIncidents.Take(monthCount).Select(v => (double)v).ToArray());
+                            }
+
+                            if (monthlyTrend.NewTickets != null && monthlyTrend.NewTickets.Count > 0)
+                            {
+                                valuesList.Add(monthlyTrend.NewTickets.Take(monthCount).Select(v => (double)v).ToArray());
+                            }
+
+                            ReturnLines(plot, positions, valuesList);
+
+                            Tick[] ticks = monthlyTrend.Months?
+                                .Take(monthCount)
+                                .Select((month, index) => new Tick(index + 1, month))
+                                .ToArray() ?? Array.Empty<Tick>();
+
+                            plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                            plot.Axes.Bottom.MajorTickStyle.Length = 0;
+                            plot.Axes.Bottom.TickLabelStyle.FontName = "Helvetica";
+                            plot.Axes.Bottom.TickLabelStyle.FontSize = 12;
+                            plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
+                            plot.Axes.Right.IsVisible = false;
+                            plot.Axes.Top.IsVisible = false;
+                            plot.HideGrid();
+
+                            return plot.GetSvgXml((int)size.Width, (int)size.Height);
+                        });
+                });
+
+                column.Item()
+                    .PaddingTop(10)
+                    .AlignCenter()
+                    .Text(
+                        $"Фиг. 1: За период от {monthlyTrend.Months?.FirstOrDefault() ?? "януари"} до {monthlyTrend.Months?.LastOrDefault() ?? "юни"}")
+                    .FontSize(16)
+                    .FontColor(Colors.Black);
+            });
     }
 
     private async Task CreateProjectCard<TEntity>(PageDescriptor page, ReportFilterModel filter, IQueryable<TEntity> projects)

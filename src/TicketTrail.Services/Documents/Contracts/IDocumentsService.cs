@@ -10,4 +10,5 @@ public interface IDocumentsService
     Task<SystemStatisticsModel> GetSystemStatistics(PaginationModel paginationModel, ReportFilterModel reportFilterModel, GeneratedReportsFilterModel generatedReportsFilterModel);
     Task<Data.GenerateReport?> GetReportById(long reportId);
     Task DeleteReportAsync(long ticketId);
+    Task<MonthlyTrendModel> GetMonthlyTrends();
 }

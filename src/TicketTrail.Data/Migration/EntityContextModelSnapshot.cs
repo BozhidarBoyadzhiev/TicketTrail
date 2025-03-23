@@ -372,16 +372,6 @@ namespace TicketTrail.Data.Migration
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<bool>("IncludeDetailedDataTables")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<bool>("IncludeIncidentAnalytics")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
                     b.Property<bool>("IncludeMonthlyTrends")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -398,16 +388,6 @@ namespace TicketTrail.Data.Migration
                         .HasDefaultValue(false);
 
                     b.Property<bool>("IncludeResolutionTimes")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<bool>("IncludeRootCauseAnalysis")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<bool>("IncludeTicketMetrics")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);

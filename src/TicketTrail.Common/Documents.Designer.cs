@@ -195,7 +195,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Месечни тенденции.
+        ///   Looks up a localized string similar to Последни 6 месеца.
         /// </summary>
         public static string MonthlyTrendsHeader {
             get {

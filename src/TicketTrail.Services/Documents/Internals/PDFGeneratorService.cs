@@ -24,12 +24,15 @@ public class PDFGeneratorService : IPDFGeneratorService
     private readonly PDFSectionBuilder sectionBuilder;
     private readonly PDFDocumentBuilder documentBuilder;
     private readonly PDFFileManager fileManager;
+    private readonly IDocumentsService documentsService;
 
     public PDFGeneratorService(
         EntityContext dbContext,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IDocumentsService documentsService)
     {
         this.dbContext = dbContext;
+        this.documentsService = documentsService;
         this.uploadDirectory = configuration.GetValue<string>("GenerateReport:Path")!;
         this.sectionBuilder = new PDFSectionBuilder();
         this.documentBuilder = new PDFDocumentBuilder();
@@ -42,8 +45,8 @@ public class PDFGeneratorService : IPDFGeneratorService
 
         var document = Document.Create(container =>
         {
-            this.documentBuilder.CreateLandingPage(container);
-            this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder);
+            _ = this.documentBuilder.CreateLandingPage(container);
+            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder);
         });
 
         var pdfBytes = document.GeneratePdf();
@@ -148,20 +151,13 @@ public class PDFGeneratorService : IPDFGeneratorService
         return await this.fileManager.CreatePdfModel(await document, "IncidentsBySeverity.pdf");
     }
 
-    public async Task<PDFModel> GenerateMonthlyTrendsPdf(ReportFilterModel filter)
+    public async Task<PDFModel> GenerateMonthlyTrendsPdf()
     {
-        IQueryable<Data.Incident> incidents = this.dbContext.Incidents.AsNoTracking()
-            .Include(i => i.AssignedUsers)
-            .Include(i => i.Tickets);
-
-        if (filter.CreatedAfter.HasValue && filter.CreatedBefore.HasValue)
-        {
-            incidents = incidents.Where(i => i.CreatedOn >= filter.CreatedAfter.Value && i.CreatedOn <= filter.CreatedBefore.Value);
-        }
+        var data = await this.documentsService.GetMonthlyTrends();
 
         await FontInitialization.Value;
-        var document = this.documentBuilder.CreateSingleSectionDocument(filter, incidents);
-        return await this.fileManager.CreatePdfModel(await document, "Incident.pdf");
+        var document = await this.documentBuilder.CreateSingleSectionDocument<Data.Project>(monthlyTrend: Task.FromResult(data));
+        return await this.fileManager.CreatePdfModel(document, "LastSixMonths.pdf");
     }
 
     private static async Task InitializeFontsAsync()
@@ -223,15 +219,11 @@ public class PDFGeneratorService : IPDFGeneratorService
             DateRangeAfter = model.DateRangeAfter,
             DateRangeBefore = model.DateRangeBefore,
             IncludeProjectSummary = model.IncludeProjectSummary,
-            IncludeIncidentAnalytics = model.IncludeIncidentAnalytics,
-            IncludeTicketMetrics = model.IncludeTicketMetrics,
             IncludeMonthlyTrends = model.IncludeMonthlyTrends,
             IncludeUserAssignments = model.IncludeUserAssignments,
             IncludeResolutionTimes = model.IncludeResolutionTimes,
             IncludePriorityDistribution = model.IncludePriorityDistribution,
             IncludeDeadlineCompliance = model.IncludeDeadlineCompliance,
-            IncludeRootCauseAnalysis = model.IncludeRootCauseAnalysis,
-            IncludeDetailedDataTables = model.IncludeDetailedDataTables,
             FilePath = Path.Combine(this.uploadDirectory, fileName),
             GeneratedBy = userId,
             CreatedOn = DateTime.Now,

@@ -1,9 +1,18 @@
 ﻿$(document).ready(function () {
+    if (localStorage.getItem('scrollToBottom') === 'true') {
+        setTimeout(function() {
+            window.scrollTo(0, document.body.scrollHeight);
+        }, 100);
+
+        localStorage.removeItem('scrollToBottom');
+    }
     const statistics = modelData;
     const today = new Date();
+    const twoDaysAhead = new Date(today);
+    twoDaysAhead.setDate(twoDaysAhead.getDate() + 2);
 
     const startDateValue = $('#CreatedAfter').val() || new Date(today.getFullYear(), today.getMonth() - 1, 1).toISOString().split('T')[0];
-    const endDateValue = $('#CreatedBefore').val() || today.toISOString().split('T')[0];
+    const endDateValue = $('#CreatedBefore').val() || twoDaysAhead.toISOString().split('T')[0];
 
     $('input[name="CreatedAfter"]').val(startDateValue);
     $('input[name="CreatedBefore"]').val(endDateValue);
@@ -27,16 +36,19 @@
 
     $('#pdfGenerationForm').submit(function(e) {
         e.preventDefault();
+        localStorage.setItem('scrollToBottom', 'true');
 
         $('.validation-summary').remove();
         $('.is-invalid').removeClass('is-invalid');
 
         const reportName = $('#reportName').val().trim();
-        const isAnyCheckboxChecked = $('input[type="checkbox"][id^="include"]').is(':checked');
+        const isAnyCheckboxChecked = $('input[type="checkbox"][name^="Include"]').is(':checked');
 
         let isValid = true;
         let errorMessages = [];
 
+        console.log($('input[type="checkbox"][name^="Include"]').map(function() { return this.checked; }).get());
+        
         if (!reportName) {
             isValid = false;
             errorMessages.push('Въведете име на отчета');
@@ -47,7 +59,7 @@
 
         if (!isAnyCheckboxChecked) {
             isValid = false;
-            errorMessages.push('Изберете поне една секция за съдържание');
+            errorMessages.push('Изберете поне една секция от секциите');
             $('.card-body .form-check-input').addClass('is-invalid');
         } else {
             $('.card-body .form-check-input').removeClass('is-invalid');
@@ -78,9 +90,8 @@
         $('#pdfGenerationForm').append(`<input type="hidden" name="CreatedBefore" value="${createdBefore}">`);
 
         $('#generateReportBtn').html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Генериране...');
-
+        
         this.submit();
-
         setTimeout(function() {
             $('#pdfGenerationModal').modal('hide');
             $('#generateReportBtn').html('<i class="fas fa-file-pdf me-2"></i>Генерирай отчет');
@@ -88,7 +99,7 @@
             $('#pdfGenerationForm')[0].reset();
             $('.validation-summary').remove();
             $('.is-invalid').removeClass('is-invalid');
-        }, 2000);
+        }, 500);
     });
 
     $('#pdfGenerationModal').on('shown.bs.modal', function() {
@@ -124,14 +135,16 @@
 });
 
 function initializeCharts(statistics) {
-    const months = [];
-    const monthNames = ['Яну', 'Фев', 'Мар', 'Апр', 'Май', 'Юни', 'Юли', 'Авг', 'Сеп', 'Окт', 'Ное', 'Дек'];
-    const today = new Date();
+    const months = statistics.months || [];
+    if (months.length === 0) {
+        const monthNames = ['Яну', 'Фев', 'Мар', 'Апр', 'Май', 'Юни', 'Юли', 'Авг', 'Сеп', 'Окт', 'Ное', 'Дек'];
+        const today = new Date();
 
-    for (let i = 5; i >= 0; i--) {
-        const d = new Date(today);
-        d.setMonth(d.getMonth() - i);
-        months.push(monthNames[d.getMonth()]);
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(today);
+            d.setMonth(d.getMonth() - i);
+            months.push(monthNames[d.getMonth()]);
+        }
     }
 
     const ticketStatusCtx = document.getElementById('ticketStatusChart').getContext('2d');
@@ -198,7 +211,7 @@ function initializeCharts(statistics) {
             datasets: [
                 {
                     label: 'Нови проекти',
-                    data: projectsData,
+                    data: statistics.monthlyProjects || getActualMonthlyData(statistics.totalProjects),
                     borderColor: '#36A2EB',
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderWidth: 2,
@@ -207,7 +220,7 @@ function initializeCharts(statistics) {
                 },
                 {
                     label: 'Нови проблеми',
-                    data: incidentsData,
+                    data: statistics.monthlyIncidents || getActualMonthlyData(statistics.totalIncidents),
                     borderColor: '#FF6384',
                     backgroundColor: 'rgba(255, 99, 132, 0.2)',
                     borderWidth: 2,
@@ -216,7 +229,7 @@ function initializeCharts(statistics) {
                 },
                 {
                     label: 'Нови задачи',
-                    data: ticketsData,
+                    data: statistics.monthlyTickets || getActualMonthlyData(statistics.totalTickets),
                     borderColor: '#4BC0C0',
                     backgroundColor: 'rgba(75, 192, 192, 0.2)',
                     borderWidth: 2,

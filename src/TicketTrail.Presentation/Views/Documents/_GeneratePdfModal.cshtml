@@ -1,5 +1,24 @@
 ﻿@model GeneratePDFViewModel
 
+<style>
+    .form-check-input[type="checkbox"] {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.2rem;
+        cursor: pointer;
+        border: 1px solid black;
+    }
+
+    .form-check-label {
+        padding-left: 0.25rem;
+        cursor: pointer;
+    }
+
+    .form-check {
+        padding-left: 1.8rem;
+    }
+</style>
+
 <div class="modal fade" id="pdfGenerationModal" tabindex="-1" aria-labelledby="pdfGenerationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
@@ -56,31 +75,19 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludeProjectSummary" class="form-check-input" type="checkbox" id="includeProjectSummary">
+                                        <input asp-for="IncludeProjectSummary" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludeProjectSummary" class="form-check-label">
                                             @Documents.ProjectSummary
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludeIncidentAnalytics" class="form-check-input" type="checkbox" id="includeIncidentAnalytics">
-                                        <label asp-for="IncludeIncidentAnalytics" class="form-check-label">
-                                            @Documents.IncidentAnalytics
-                                        </label>
-                                    </div>
-                                    <div class="form-check mb-3">
-                                        <input asp-for="IncludeTicketMetrics" class="form-check-input" type="checkbox" id="includeTicketMetrics">
-                                        <label asp-for="IncludeTicketMetrics" class="form-check-label">
-                                            @Documents.TicketMetrics
-                                        </label>
-                                    </div>
-                                    <div class="form-check mb-3">
-                                        <input asp-for="IncludeMonthlyTrends" class="form-check-input" type="checkbox" id="includeMonthlyTrends">
+                                        <input asp-for="IncludeMonthlyTrends" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludeMonthlyTrends" class="form-check-label">
                                             @Documents.MonthlyTrends
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludeUserAssignments" class="form-check-input" type="checkbox" id="includeUserAssignments">
+                                        <input asp-for="IncludeUserAssignments" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludeUserAssignments" class="form-check-label">
                                             @Documents.UserAssignments
                                         </label>
@@ -88,33 +95,21 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludeResolutionTimes" class="form-check-input" type="checkbox" id="includeResolutionTimes">
+                                        <input asp-for="IncludeResolutionTimes" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludeResolutionTimes" class="form-check-label">
                                             @Documents.ResolutionTimes
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludePriorityDistribution" class="form-check-input" type="checkbox" id="includePriorityDistribution">
+                                        <input asp-for="IncludePriorityDistribution" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludePriorityDistribution" class="form-check-label">
                                             @Documents.PriorityDistribution
                                         </label>
                                     </div>
                                     <div class="form-check mb-3">
-                                        <input asp-for="IncludeDeadlineCompliance" class="form-check-input" type="checkbox" id="includeDeadlineCompliance">
+                                        <input asp-for="IncludeDeadlineCompliance" class="form-check-input" type="checkbox">
                                         <label asp-for="IncludeDeadlineCompliance" class="form-check-label">
                                             @Documents.DeadlineCompliance
-                                        </label>
-                                    </div>
-                                    <div class="form-check mb-3">
-                                        <input asp-for="IncludeRootCauseAnalysis" class="form-check-input" type="checkbox" id="includeRootCauseAnalysis">
-                                        <label asp-for="IncludeRootCauseAnalysis" class="form-check-label">
-                                            @Documents.RootCauseAnalysis
-                                        </label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input asp-for="IncludeDetailedDataTables" class="form-check-input" type="checkbox" id="includeDetailedDataTables">
-                                        <label asp-for="IncludeDetailedDataTables" class="form-check-label">
-                                            @Documents.DetailedDataTables
                                         </label>
                                     </div>
                                 </div>
