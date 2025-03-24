@@ -39,14 +39,29 @@ public class PDFGeneratorService : IPDFGeneratorService
         this.fileManager = new PDFFileManager(this.uploadDirectory);
     }
 
+    public void ReturnQuery(ReportGenerationOptionsModel model)
+    {
+    }
+
     public async Task<PDFModel> GenerateReport(ReportGenerationOptionsModel model, Guid userId)
     {
+        IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking();
+
+        query = query.Where(p =>
+            (p.CreatedOn >= model.DateRangeAfter && p.CreatedOn <= model.DateRangeBefore) ||
+            p.Incidents.Any(i => i.CreatedOn >= model.DateRangeAfter && i.CreatedOn <= model.DateRangeBefore) ||
+            p.Tickets.Any(t => t.CreatedOn >= model.DateRangeAfter && t.CreatedOn <= model.DateRangeBefore));
+
+        query = query
+            .Include(p => p.Incidents)
+            .Include(p => p.Tickets);
+
         await FontInitialization.Value;
 
         var document = Document.Create(container =>
         {
             _ = this.documentBuilder.CreateLandingPage(container);
-            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder);
+            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, query);
         });
 
         var pdfBytes = document.GeneratePdf();

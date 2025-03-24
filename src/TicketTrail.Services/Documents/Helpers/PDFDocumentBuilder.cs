@@ -32,6 +32,7 @@ public class PDFDocumentBuilder
     private static SvgImage? blueColor;
     private static SvgImage? redColor;
     private static SvgImage? greenColor;
+    private static SvgImage? grayColor;
 
     public PDFDocumentBuilder()
     {
@@ -52,11 +53,12 @@ public class PDFDocumentBuilder
         blueColor = SvgImage.FromFile("PDFAssets/SVGs/icons/blue-color.svg");
         redColor = SvgImage.FromFile("PDFAssets/SVGs/icons/red-color.svg");
         greenColor = SvgImage.FromFile("PDFAssets/SVGs/icons/green-color.svg");
+        grayColor = SvgImage.FromFile("PDFAssets/SVGs/icons/gray-color.svg");
     }
 
-    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder)
+    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder, IQueryable<Data.Project> query)
     {
-        container.Page(page =>
+        container.Page(async page =>
         {
             page.Size(PageSizes.A4);
             page.PageColor(Colors.White);
@@ -69,7 +71,7 @@ public class PDFDocumentBuilder
 
             page.Header()
                 .AlignCenter()
-                .Column(column =>
+                .Column(async column =>
                 {
                     column.Item().Svg(waveTop!);
                 });
@@ -77,7 +79,7 @@ public class PDFDocumentBuilder
             page.Content()
                 .PaddingLeft(45)
                 .PaddingRight(45)
-                .Column(c =>
+                .Column(async c =>
                 {
                     if (model.IncludeProjectSummary)
                     {
@@ -106,7 +108,7 @@ public class PDFDocumentBuilder
 
                     if (model.IncludeDeadlineCompliance)
                     {
-                       _ = sectionBuilder.AddDeadlineCompliance(c);
+                       _ = sectionBuilder.AddDeadlineCompliance(c, query);
                     }
                 });
 
@@ -116,6 +118,36 @@ public class PDFDocumentBuilder
                 {
                     column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
                     {
+                        if (model.IncludeProjectSummary)
+                        {
+                            _ = sectionBuilder.AddProjectSummaryFooter(row);
+                        }
+
+                        if (model.IncludeMonthlyTrends)
+                        {
+                            _ = sectionBuilder.AddMonthlyTrendsFooter(row);
+                        }
+
+                        if (model.IncludeUserAssignments)
+                        {
+                            _ = sectionBuilder.AddUserAssignmentsFooter(row);
+                        }
+
+                        if (model.IncludeResolutionTimes)
+                        {
+                            _ = sectionBuilder.AddResolutionTimesFooter(row);
+                        }
+
+                        if (model.IncludePriorityDistribution)
+                        {
+                            _ = sectionBuilder.AddPriorityDistributionFooter(row);
+                        }
+
+                        if (model.IncludeDeadlineCompliance)
+                        {
+                            _ = sectionBuilder.AddDeadlineComplianceFooter(row, greenColor!, redColor!, grayColor!);
+                        }
+
                         row.RelativeItem().AlignRight().Column(col =>
                         {
                             col.Item().PaddingRight(15)
