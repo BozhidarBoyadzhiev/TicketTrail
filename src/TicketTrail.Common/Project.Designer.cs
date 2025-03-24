@@ -78,29 +78,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Добави проект.
-        /// </summary>
-        public static string AddProjectButtonText {
-            get {
-                return ResourceManager.GetString("AddProjectButtonText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to от.
         /// </summary>
         public static string ByText {
             get {
                 return ResourceManager.GetString("ByText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Не може да се прегледа описанието.
-        /// </summary>
-        public static string CannotPreviewText {
-            get {
-                return ResourceManager.GetString("CannotPreviewText", resourceCulture);
             }
         }
         

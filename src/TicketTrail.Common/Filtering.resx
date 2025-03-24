@@ -82,7 +82,7 @@
         <value>Статус</value>
     </data>
     <data name="SeverityText" xml:space="preserve">
-        <value>Сериозност</value>
+        <value>Приоритет</value>
     </data>
     <data name="DateOfResolution" xml:space="preserve">
         <value>Дата на разрешение</value>

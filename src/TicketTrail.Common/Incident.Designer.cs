@@ -87,7 +87,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Критична.
+        ///   Looks up a localized string similar to Критичен.
         /// </summary>
         public static string CriticalText {
             get {
@@ -204,7 +204,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Сериозност.
+        ///   Looks up a localized string similar to Приоритет.
         /// </summary>
         public static string IncidentSeverityFormText {
             get {
@@ -267,7 +267,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ниска.
+        ///   Looks up a localized string similar to Нисък.
         /// </summary>
         public static string LowText {
             get {
@@ -276,7 +276,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Средна.
+        ///   Looks up a localized string similar to Среден.
         /// </summary>
         public static string MediumText {
             get {
@@ -402,7 +402,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Сериозност.
+        ///   Looks up a localized string similar to Приоритет.
         /// </summary>
         public static string SeverityHeaderText {
             get {

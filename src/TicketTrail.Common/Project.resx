@@ -114,14 +114,8 @@
     <data name="UpdatedProjectDetailsText" xml:space="preserve">
         <value>Актуализирани детайли на проекта</value>
     </data>
-    <data name="AddProjectButtonText" xml:space="preserve">
-        <value>Добави проект</value>
-    </data>
     <data name="ViewMoreDetailsButtonText" xml:space="preserve">
         <value>Виж повече</value>
-    </data>
-    <data name="CannotPreviewText" xml:space="preserve">
-        <value>Не може да се прегледа описанието</value>
     </data>
     <data name="ManageIncidentsButtonText" xml:space="preserve">
         <value>Управлявай проблемите</value>

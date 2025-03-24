@@ -177,7 +177,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Проблеми по сериозност.
+        ///   Looks up a localized string similar to Проблеми по приоритет.
         /// </summary>
         public static string IncidentsBySeverityHeader {
             get {
@@ -222,7 +222,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Разпределение по приоритет.
+        ///   Looks up a localized string similar to Разпределение на задачите по приоритет.
         /// </summary>
         public static string PriorityDistribution {
             get {

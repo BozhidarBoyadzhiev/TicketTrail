@@ -34,7 +34,7 @@
         <value>Задачи по статус</value>
     </data>
     <data name="IncidentsBySeverityHeader" xml:space="preserve">
-        <value>Проблеми по сериозност</value>
+        <value>Проблеми по приоритет</value>
     </data>
     <data name="MonthlyTrendsHeader" xml:space="preserve">
         <value>Последни 6 месеца</value>
@@ -88,7 +88,7 @@
         <value>Време за разрешаване</value>
     </data>
     <data name="PriorityDistribution" xml:space="preserve">
-        <value>Разпределение по приоритет</value>
+        <value>Разпределение на задачите по приоритет</value>
     </data>
     <data name="DeadlineCompliance" xml:space="preserve">
         <value>Спазване на крайни срокове</value>

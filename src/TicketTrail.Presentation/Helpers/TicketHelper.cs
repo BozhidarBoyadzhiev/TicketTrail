@@ -15,8 +15,6 @@ public static class TicketHelper
         { Incident.OpenText, "success" },
         { Ticket.InProgressText, "warning" },
         { Incident.ClosedText, "danger" },
-        { Incident.LowText, "secondary" },
-        { Incident.MediumText, "warning" },
         { Incident.CriticalText, "danger" },
     };
 

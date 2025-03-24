@@ -70,7 +70,7 @@
         <value>Заглавие</value>
     </data>
     <data name="IncidentSeverityHeaderTable" xml:space="preserve">
-        <value>Сериозност</value>
+        <value>Приоритет</value>
     </data>
     <data name="IncidentStatusHeaderTable" xml:space="preserve">
         <value>Статус</value>

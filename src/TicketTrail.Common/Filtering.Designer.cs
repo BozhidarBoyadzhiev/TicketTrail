@@ -339,7 +339,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Сериозност.
+        ///   Looks up a localized string similar to Приоритет.
         /// </summary>
         public static string SeverityText {
             get {

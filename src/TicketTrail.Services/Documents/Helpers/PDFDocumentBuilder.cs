@@ -33,6 +33,11 @@ public class PDFDocumentBuilder
     private static SvgImage? redColor;
     private static SvgImage? greenColor;
     private static SvgImage? grayColor;
+    private static SvgImage? orangeColor;
+    private static SvgImage? projectsCount;
+    private static SvgImage? incidentsCount;
+    private static SvgImage? ticketsCount;
+    private static SvgImage? allTasksCount;
 
     public PDFDocumentBuilder()
     {
@@ -54,124 +59,88 @@ public class PDFDocumentBuilder
         redColor = SvgImage.FromFile("PDFAssets/SVGs/icons/red-color.svg");
         greenColor = SvgImage.FromFile("PDFAssets/SVGs/icons/green-color.svg");
         grayColor = SvgImage.FromFile("PDFAssets/SVGs/icons/gray-color.svg");
+        orangeColor = SvgImage.FromFile("PDFAssets/SVGs/icons/orange-color.svg");
+        projectsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/projects-count.svg");
+        incidentsCount = SvgImage.FromFile("PDFAssets/SVGs/icons//incidents-count.svg");
+        ticketsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-count.svg");
+        allTasksCount = SvgImage.FromFile("PDFAssets/SVGs/icons/all-tasks-count.svg");
     }
 
-    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder, IQueryable<Data.Project> query)
+    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder, List<Data.Project> query)
     {
-        container.Page(async page =>
+        if (model.IncludeProjectSummary)
         {
-            page.Size(PageSizes.A4);
-            page.PageColor(Colors.White);
-            page.DefaultTextStyle(x => x.FontSize(20));
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddProjectSummary(c, query));
+                await this.AddProjectSummaryFooter(page, sectionBuilder);
+            });
+        }
 
-            page.MarginLeft(0);
-            page.MarginRight(0);
-            page.MarginTop(0);
-            page.MarginBottom(0);
+        if (model.IncludeMonthlyTrends)
+        {
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddMonthlyTrends(c, query));
+                await this.AddMonthlyTrendsFooter(page, sectionBuilder);
+            });
+        }
 
-            page.Header()
-                .AlignCenter()
-                .Column(async column =>
-                {
-                    column.Item().Svg(waveTop!);
-                });
+        if (model.IncludeUserAssignments)
+        {
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddUserAssignments(c, query, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!));
+                await this.AddUserAssignmentsFooter(page, sectionBuilder);
+            });
+        }
 
-            page.Content()
-                .PaddingLeft(45)
-                .PaddingRight(45)
-                .Column(async c =>
-                {
-                    if (model.IncludeProjectSummary)
-                    {
-                       _ = sectionBuilder.AddProjectSummary(c);
-                    }
+        if (model.IncludeResolutionTimes)
+        {
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddResolutionTimes(c, query));
+                await this.AddResolutionTimesFooter(page, sectionBuilder);
+            });
+        }
 
-                    if (model.IncludeMonthlyTrends)
-                    {
-                        _ = sectionBuilder.AddMonthlyTrends(c);
-                    }
+        if (model.IncludePriorityDistribution)
+        {
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddPriorityDistribution(c, query));
+                await this.AddPriorityDistributionFooter(page, sectionBuilder);
+            });
+        }
 
-                    if (model.IncludeUserAssignments)
-                    {
-                        _ = sectionBuilder.AddUserAssignments(c);
-                    }
-
-                    if (model.IncludeResolutionTimes)
-                    {
-                        _ = sectionBuilder.AddResolutionTimes(c);
-                    }
-
-                    if (model.IncludePriorityDistribution)
-                    {
-                        _ = sectionBuilder.AddPriorityDistribution(c);
-                    }
-
-                    if (model.IncludeDeadlineCompliance)
-                    {
-                       _ = sectionBuilder.AddDeadlineCompliance(c, query);
-                    }
-                });
-
-            page.Footer()
-                .AlignBottom()
-                .Column(column =>
-                {
-                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
-                    {
-                        if (model.IncludeProjectSummary)
-                        {
-                            _ = sectionBuilder.AddProjectSummaryFooter(row);
-                        }
-
-                        if (model.IncludeMonthlyTrends)
-                        {
-                            _ = sectionBuilder.AddMonthlyTrendsFooter(row);
-                        }
-
-                        if (model.IncludeUserAssignments)
-                        {
-                            _ = sectionBuilder.AddUserAssignmentsFooter(row);
-                        }
-
-                        if (model.IncludeResolutionTimes)
-                        {
-                            _ = sectionBuilder.AddResolutionTimesFooter(row);
-                        }
-
-                        if (model.IncludePriorityDistribution)
-                        {
-                            _ = sectionBuilder.AddPriorityDistributionFooter(row);
-                        }
-
-                        if (model.IncludeDeadlineCompliance)
-                        {
-                            _ = sectionBuilder.AddDeadlineComplianceFooter(row, greenColor!, redColor!, grayColor!);
-                        }
-
-                        row.RelativeItem().AlignRight().Column(col =>
-                        {
-                            col.Item().PaddingRight(15)
-                                .Text(text =>
-                                {
-                                    text.CurrentPageNumber().Format(FormatWithLeadingZeros)
-                                        .FontSize(20)
-                                        .FontColor(Colors.Black)
-                                        .FontFamily("Helvetica");
-                                });
-                        });
-                    });
-
-                    column.Item().Svg(waveBottom!);
-                });
-        });
+        if (model.IncludeDeadlineCompliance)
+        {
+            container.Page(async void (page) =>
+            {
+                await this.ConfigurePage(page);
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
+                    .Column(async void (c) => await sectionBuilder.AddDeadlineCompliance(c, query));
+                await this.AddDeadlineComplianceFooter(page, sectionBuilder);
+            });
+        }
     }
 
     public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel? filter = null, IQueryable<TEntity>? query = null, string? type = null, Task<MonthlyTrendModel>? monthlyTrend = null)
         where TEntity : class
     {
-        return Document.Create(container =>
+        return Document.Create(async void (container) =>
         {
-            _ = this.CreateLandingPage(container);
+            await this.CreateLandingPage(container);
             container.Page(async void (page) =>
             {
                 page.Size(PageSizes.A4);
@@ -268,7 +237,7 @@ public class PDFDocumentBuilder
 
     public async Task CreateLandingPage(IDocumentContainer container)
     {
-        container.Page(page =>
+        container.Page(async void (page) =>
         {
             page.Size(PageSizes.A4);
             page.PageColor("#69B1FF");
@@ -297,7 +266,7 @@ public class PDFDocumentBuilder
                             .FontFamily("Helvetica");
                     });
 
-                    column.Item().Text("Отчет")
+                    column.Item().Text($"Отчет на {DateTime.Now.ToString(T.DateFormat)}")
                         .FontSize(36)
                         .FontColor(Colors.White)
                         .FontFamily("Helvetica Light");
@@ -360,6 +329,105 @@ public class PDFDocumentBuilder
             outline.MarkerLineColor = color;
             outline.MarkerLineWidth = 2;
         }
+    }
+
+    private async Task AddProjectSummaryFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddProjectSummaryFooter(row);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddMonthlyTrendsFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddMonthlyTrendsFooter(row);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddUserAssignmentsFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddUserAssignmentsFooter(row, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddResolutionTimesFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddResolutionTimesFooter(row);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddPriorityDistributionFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddPriorityDistributionFooter(row, greenColor!, orangeColor!, redColor!);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddDeadlineComplianceFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    {
+        page.Footer().AlignBottom().Column(column =>
+        {
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            {
+                await sectionBuilder.AddDeadlineComplianceFooter(row, greenColor!, redColor!, grayColor!);
+                await this.AddPageNumber(row);
+            });
+
+            column.Item().Svg(waveBottom!);
+        });
+    }
+
+    private async Task AddPageNumber(RowDescriptor row)
+    {
+        row.RelativeItem().AlignRight().Column(col =>
+        {
+            col.Item().PaddingRight(15)
+                .Text(text =>
+                {
+                    text.CurrentPageNumber().Format(FormatWithLeadingZeros)
+                        .FontSize(20)
+                        .FontColor(Colors.Black)
+                        .FontFamily("Helvetica");
+                });
+        });
     }
 
     private async Task CreateLastSixthMonthFooter(RowDescriptor row)
@@ -1026,7 +1094,7 @@ public class PDFDocumentBuilder
         row.AutoItem().PaddingRight(20).Column(col =>
         {
             col.Item().Width(16).Svg(taskLevel!);
-            col.Item().Text("Сериозност")
+            col.Item().Text("Приоритет")
                 .FontSize(12)
                 .FontColor(Colors.Black)
                 .FontFamily("Helvetica Light");
@@ -1097,5 +1165,24 @@ public class PDFDocumentBuilder
                 .FontColor(Colors.Black)
                 .FontFamily("Helvetica Light");
         });
+    }
+
+    private async Task ConfigurePage(PageDescriptor page)
+    {
+        page.Size(PageSizes.A4);
+        page.PageColor(Colors.White);
+        page.DefaultTextStyle(x => x.FontSize(20));
+
+        page.MarginLeft(0);
+        page.MarginRight(0);
+        page.MarginTop(0);
+        page.MarginBottom(0);
+
+        page.Header()
+            .AlignCenter()
+            .Column(column =>
+            {
+                column.Item().Svg(waveTop!);
+            });
     }
 }

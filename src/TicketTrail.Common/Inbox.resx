@@ -28,7 +28,7 @@
         <value>Статус</value>
     </data>
     <data name="SeverityColumnHeaderText" xml:space="preserve">
-        <value>Сериозност</value>
+        <value>Приоритет</value>
     </data>
     <data name="LastUpdatedColumnHeaderText" xml:space="preserve">
         <value>Последно обновен на</value>

@@ -43,7 +43,7 @@
         <value>Статус</value>
     </data>
     <data name="SeverityHeaderText" xml:space="preserve">
-        <value>Сериозност</value>
+        <value>Приоритет</value>
     </data>
     <data name="ResolutionHeaderText" xml:space="preserve">
         <value>Решение</value>
@@ -64,16 +64,16 @@
         <value>Описание на проблема</value>
     </data>
     <data name="IncidentSeverityFormText" xml:space="preserve">
-        <value>Сериозност</value>
+        <value>Приоритет</value>
     </data>
     <data name="LowText" xml:space="preserve">
-        <value>Ниска</value>
+        <value>Нисък</value>
     </data>
     <data name="MediumText" xml:space="preserve">
-        <value>Средна</value>
+        <value>Среден</value>
     </data>
     <data name="CriticalText" xml:space="preserve">
-        <value>Критична</value>
+        <value>Критичен</value>
     </data>
     <data name="OpenText" xml:space="preserve">
         <value>Отворен</value>

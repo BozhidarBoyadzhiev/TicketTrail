@@ -45,23 +45,28 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateReport(ReportGenerationOptionsModel model, Guid userId)
     {
-        IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking();
-
-        query = query.Where(p =>
-            (p.CreatedOn >= model.DateRangeAfter && p.CreatedOn <= model.DateRangeBefore) ||
-            p.Incidents.Any(i => i.CreatedOn >= model.DateRangeAfter && i.CreatedOn <= model.DateRangeBefore) ||
-            p.Tickets.Any(t => t.CreatedOn >= model.DateRangeAfter && t.CreatedOn <= model.DateRangeBefore));
-
-        query = query
+        var query = this.dbContext.Projects
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(p =>
+                (p.CreatedOn >= model.DateRangeAfter && p.CreatedOn <= model.DateRangeBefore) ||
+                p.Incidents.Any(i => i.CreatedOn >= model.DateRangeAfter && i.CreatedOn <= model.DateRangeBefore) ||
+                p.Tickets.Any(t => t.CreatedOn >= model.DateRangeAfter && t.CreatedOn <= model.DateRangeBefore))
+            .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents)
-            .Include(p => p.Tickets);
+            .ThenInclude(i => i.AssignedUsers)
+            .Include(p => p.Tickets)
+            .ThenInclude(t => t.Incident!)
+            .ThenInclude(t => t.AssignedUsers);
+
+        var projects = await query.ToListAsync();
 
         await FontInitialization.Value;
 
         var document = Document.Create(container =>
         {
             _ = this.documentBuilder.CreateLandingPage(container);
-            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, query);
+            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, projects);
         });
 
         var pdfBytes = document.GeneratePdf();
