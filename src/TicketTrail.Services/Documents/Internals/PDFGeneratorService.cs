@@ -1,11 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.IdentityModel.Tokens;
 using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using TicketTrail.Common;
@@ -39,10 +39,6 @@ public class PDFGeneratorService : IPDFGeneratorService
         this.sectionBuilder = new PDFSectionBuilder(userManager);
         this.documentBuilder = new PDFDocumentBuilder();
         this.fileManager = new PDFFileManager(this.uploadDirectory);
-    }
-
-    public void ReturnQuery(ReportGenerationOptionsModel model)
-    {
     }
 
     public async Task<PDFModel> GenerateReport(ReportGenerationOptionsModel model, Guid userId)
@@ -82,20 +78,21 @@ public class PDFGeneratorService : IPDFGeneratorService
         var projects = await projectsQuery.ToListAsync();
         var incidents = await incidentsQuery.ToListAsync();
         var tickets = await ticketsQuery.ToListAsync();
+        var yearlyData = await this.GetYearlyDataAsync();
 
         await FontInitialization.Value;
 
         var document = Document.Create(container =>
         {
             _ = this.documentBuilder.CreateLandingPage(container);
-            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, projects, incidents, tickets);
+            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, projects, incidents, tickets, yearlyData);
         });
 
         var pdfBytes = document.GeneratePdf();
         var fileName = $"{model.ReportName!.Trim()}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-        var fullPath = await this.fileManager.SavePdfFile(pdfBytes, fileName);
+        await this.fileManager.SavePdfFile(pdfBytes, fileName);
 
-        await this.SaveReportToDatabase(model, userId, fileName, fullPath);
+        await this.SaveReportToDatabase(model, userId, fileName);
 
         return new PDFModel
         {
@@ -253,7 +250,71 @@ public class PDFGeneratorService : IPDFGeneratorService
         return query;
     }
 
-    private async Task SaveReportToDatabase(ReportGenerationOptionsModel model, Guid userId, string fileName, string fullPath)
+    private async Task<List<YearlyReportDataModel>> GetYearlyDataAsync()
+    {
+        var yearAgo = DateTime.Now.AddYears(-1).AddMonths(1);
+        var today = DateTime.Now.AddMonths(1);
+
+        var allMonths = this.GenerateAllMonths(yearAgo);
+
+        var monthlyData = await this.GetMonthlyCountsAsync(yearAgo, today);
+
+        var yearlyData = allMonths
+            .GroupJoin(
+                monthlyData,
+                m => new { m.Year, m.Month },
+                d => new { d.Year, d.Month },
+                (m, data) => data.FirstOrDefault() ?? new YearlyReportDataModel
+                {
+                    Year = m.Year,
+                    Month = m.Month,
+                    AllTasks = 0,
+                })
+            .OrderBy(x => x.Year)
+            .ThenBy(x => x.Month)
+            .ToList();
+
+        return yearlyData;
+    }
+
+    private List<YearlyReportDataModel> GenerateAllMonths(DateTime startDate)
+    {
+        return Enumerable.Range(0, 12)
+            .Select(i => new YearlyReportDataModel
+            {
+                Year = startDate.AddMonths(i).Year,
+                Month = startDate.AddMonths(i).Month,
+                AllTasks = 0,
+            })
+            .ToList();
+    }
+
+    private async Task<List<YearlyReportDataModel>> GetMonthlyCountsAsync(DateTime startDate, DateTime endDate)
+    {
+        return await this.dbContext.Projects
+            .Where(p => p.CreatedOn >= startDate && p.CreatedOn <= endDate)
+            .Select(p => new YearlyReportDataModel { Year = p.CreatedOn!.Value.Year, Month = p.CreatedOn!.Value.Month, Type = "Project" })
+            .Concat(
+                this.dbContext.Incidents
+                    .Where(i => i.CreatedOn >= startDate && i.CreatedOn <= endDate)
+                    .Select(i => new YearlyReportDataModel { Year = i.CreatedOn!.Value.Year, Month = i.CreatedOn!.Value.Month, Type = "Incident" }))
+            .Concat(
+                this.dbContext.Tickets
+                    .Where(t => t.CreatedOn >= startDate && t.CreatedOn <= endDate)
+                    .Select(t => new YearlyReportDataModel { Year = t.CreatedOn!.Value.Year, Month = t.CreatedOn!.Value.Month, Type = "Ticket" }))
+            .GroupBy(x => new { x.Year, x.Month })
+            .Select(g => new YearlyReportDataModel
+            {
+                Year = g.Key.Year,
+                Month = g.Key.Month,
+                AllTasks = g.Count(x => x.Type == "Project")
+                           + g.Count(x => x.Type == "Incident")
+                           + g.Count(x => x.Type == "Ticket"),
+            })
+            .ToListAsync();
+    }
+
+    private async Task SaveReportToDatabase(ReportGenerationOptionsModel model, Guid userId, string fileName)
     {
         var generateReport = new Data.GenerateReport
         {

@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using ScottPlot;
+using ScottPlot.TickGenerators;
 using TicketTrail.Data;
 using TicketTrail.Services.Documents.Helpers.Models;
+using TicketTrail.Services.Documents.Models;
 using Color = ScottPlot.Color;
 using Colors = QuestPDF.Helpers.Colors;
 
@@ -56,72 +57,66 @@ public class PDFSectionBuilder
     {
     }
 
-    public async Task AddMonthlyTrends(ColumnDescriptor column, List<Data.Project> query)
+    public async Task AddMonthlyTrends(ColumnDescriptor column, List<YearlyReportDataModel> yearlyData)
     {
-        column.Spacing(10);
+        column.Item().Text("Месечни тенденции")
+            .Bold()
+            .FontSize(36)
+            .FontColor(Colors.Black)
+            .FontFamily("Helvetica");
 
-        column.Item().Text("Popularity of C# versions in 2023").AlignCenter().Bold();
+        var firstHalfData = yearlyData.Take(6).ToList();
 
-        column.Item()
-            .AspectRatio(2)
-            .Svg(size =>
-            {
-                Plot plot = new();
+        var secondHalfData = yearlyData.Skip(6).Take(6).ToList();
 
-                var bars = new Bar[]
+        column.Item().PaddingTop(40).Column(chartSection =>
+        {
+            chartSection.Item()
+                .PaddingTop(20)
+                .AspectRatio(2.75f)
+                .Svg(size =>
                 {
-                    new() { Position = 1, Value = 2 },
-                    new() { Position = 2, Value = 3 },
-                    new() { Position = 3, Value = 8 },
-                    new() { Position = 4, Value = 13 },
-                    new() { Position = 5, Value = 17 },
-                    new() { Position = 6, Value = 17 },
-                    new() { Position = 7, Value = 32 },
-                    new() { Position = 8, Value = 42 },
-                };
+                    return GenerateMonthlyChart(
+                        size,
+                        firstHalfData.Select(y => this.GetMonthName(y.Month)).ToArray(),
+                        firstHalfData.Select(y => y.AllTasks).ToArray());
+                });
 
-                foreach (var bar in bars)
+            chartSection.Item()
+                .PaddingTop(10)
+                .AlignCenter()
+                .Text("Фиг. 1: Първа половина на годината")
+                .FontSize(16)
+                .FontColor(Colors.Black);
+        });
+
+        column.Item().Height(20);
+
+        column.Item().Column(chartSection =>
+        {
+            chartSection.Item()
+                .PaddingTop(20)
+                .AspectRatio(2.75f)
+                .Svg(size =>
                 {
-                    bar.FillColor = new Color(Colors.Grey.Medium.Hex);
-                    bar.LineWidth = 0;
-                    bar.Size = 0.5;
-                }
+                    return GenerateMonthlyChart(
+                        size,
+                        secondHalfData.Select(y => this.GetMonthName(y.Month)).ToArray(),
+                        secondHalfData.Select(y => y.AllTasks).ToArray());
+                });
 
-                plot.Add.Bars(bars);
-
-                Tick[] ticks = [
-                    new(1, "Other"),
-                    new(2, "C# 5"),
-                    new(3, "C# 6"),
-                    new(4, "C# 7"),
-                    new(5, "C# 8"),
-                    new(6, "C# 9"),
-                    new(7, "C# 10"),
-                    new(8, "C# 11")
-                ];
-
-                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
-                plot.Axes.Bottom.MajorTickStyle.Length = 0;
-                plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
-                plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
-                plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
-                plot.Grid.XAxisStyle.IsVisible = false;
-
-                plot.Axes.Margins(bottom: 0, top: 0.25f);
-
-                return plot.GetSvgXml((int)size.Width, (int)size.Height);
-            });
-    }
-
-    public async Task AddMonthlyTrendsFooter(RowDescriptor row)
-    {
+            chartSection.Item()
+                .PaddingTop(10)
+                .AlignCenter()
+                .Text("Фиг. 2: Втора половина на годината")
+                .FontSize(16)
+                .FontColor(Colors.Black);
+        });
     }
 
     public async Task AddUserAssignments(
         ColumnDescriptor column,
-        List<Data.Project> projects,
-        List<Data.Incident> incidents,
-        List<Data.Ticket> tickets,
+        List<UserStatModel> userStats,
         SvgImage projectsCount,
         SvgImage incidentsCount,
         SvgImage ticketsCount,
@@ -131,8 +126,6 @@ public class PDFSectionBuilder
             .FontSize(38)
             .FontColor(Colors.Black)
             .FontFamily("Helvetica");
-
-        var userStats = await this.GetUserAssignmentStats(projects, incidents, tickets, this.userManager);
 
         column.Item()
             .Width(500)
@@ -156,7 +149,7 @@ public class PDFSectionBuilder
                 plot.Axes.Bottom.TickLabelStyle.FontSize = 7.5f;
 
                 var ticks = userStats.Select((item, index) => new Tick(index, item.Email!)).ToArray();
-                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                plot.Axes.Bottom.TickGenerator = new NumericManual(ticks);
                 plot.Axes.Bottom.MajorTickStyle.Length = 0;
                 plot.HideGrid();
 
@@ -304,7 +297,7 @@ public class PDFSectionBuilder
                     new(8, "C# 11")
                 ];
 
-                plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+                plot.Axes.Bottom.TickGenerator = new NumericManual(ticks);
                 plot.Axes.Bottom.MajorTickStyle.Length = 0;
                 plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
                 plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
@@ -559,14 +552,11 @@ public class PDFSectionBuilder
         });
     }
 
-    public async Task<List<UserStatModel>> GetUserAssignmentStats(
+    public async Task<List<UserStatModel>> GetUserAssignmentStatsAsync(
         List<Data.Project> projects,
         List<Data.Incident> incidents,
-        List<Data.Ticket> tickets,
-        UserManager<ApplicationUser> userManager)
+        List<Data.Ticket> tickets)
     {
-        var userStats = new List<UserStatModel>();
-
         var userIds = projects
             .SelectMany(p => p.AssignedProjMaster.Select(u => u.Id))
             .Concat(incidents.SelectMany(i => i.AssignedUsers.Select(u => u.Id)))
@@ -574,9 +564,12 @@ public class PDFSectionBuilder
             .Distinct()
             .ToList();
 
+        var userStats = new List<UserStatModel>();
+
         foreach (var userId in userIds)
         {
-            var user = await userManager.FindByIdAsync(userId.ToString());
+            var user = await this.userManager.FindByIdAsync(userId.ToString());
+
             if (user == null)
             {
                 continue;
@@ -591,10 +584,12 @@ public class PDFSectionBuilder
             var ticketsCount = tickets.Count(t =>
                 t.AssignedUsers.Any(u => u.Id == userId));
 
+            var roles = await this.userManager.GetRolesAsync(user);
+
             userStats.Add(new UserStatModel
             {
                 Email = user.Email,
-                Role = (await userManager.GetRolesAsync(user)).FirstOrDefault(),
+                Role = roles.FirstOrDefault(),
                 ProjectsCount = projectsCount,
                 IncidentsCount = incidentsCount,
                 TicketsCount = ticketsCount,
@@ -602,6 +597,70 @@ public class PDFSectionBuilder
             });
         }
 
-        return userStats.OrderByDescending(u => u.AllTasksCount).ToList();
+        return userStats;
+    }
+
+    private static string GenerateMonthlyChart(Size size, string[] months, int[] values)
+    {
+        Plot plot = new();
+
+        double[] positions = Enumerable.Range(1, months.Length).Select(i => (double)i).ToArray();
+
+        var scatter = plot.Add.Scatter(positions, values);
+        scatter.LineColor = new Color(0, 120, 212);
+        scatter.LineWidth = 2;
+        scatter.MarkerSize = 10;
+        scatter.MarkerShape = MarkerShape.OpenCircle;
+        scatter.MarkerLineWidth = 2;
+        scatter.MarkerLineColor = new Color(0, 120, 212);
+
+        var outline = plot.Add.Scatter(positions, values);
+        outline.LineWidth = 0;
+        outline.MarkerSize = 8;
+        outline.MarkerShape = MarkerShape.FilledCircle;
+        outline.MarkerFillColor = ScottPlot.Colors.White;
+        outline.MarkerLineColor = new Color(0, 120, 212);
+        outline.MarkerLineWidth = 2;
+
+        plot.Axes.Left.Min = 0;
+        plot.Axes.Left.Max = 50;
+        plot.Axes.Left.MajorTickStyle.Length = 0;
+
+        Tick[] ticks = months
+            .Select((month, index) => new Tick(index + 1, month))
+            .ToArray();
+
+        plot.Axes.Bottom.TickGenerator = new NumericManual(ticks);
+        plot.Axes.Bottom.MajorTickStyle.Length = 0;
+        plot.Axes.Bottom.TickLabelStyle.FontName = "Helvetica";
+        plot.Axes.Bottom.TickLabelStyle.FontSize = 12;
+        plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
+
+        plot.Axes.Right.IsVisible = false;
+        plot.Axes.Top.IsVisible = false;
+
+        plot.HideGrid();
+
+        return plot.GetSvgXml((int)size.Width, (int)size.Height);
+    }
+
+    private string GetMonthName(int month)
+    {
+        return month switch
+        {
+            1 => "Януари",
+            2 => "Февруари",
+            3 => "Март",
+            4 => "Април",
+            5 => "Май",
+            6 => "Юни",
+            7 => "Юли",
+            8 => "Август",
+            9 => "Септември",
+            10 => "Октомври",
+            11 => "Ноември",
+            12 => "Декември",
+            _ => string.Empty,
+        };
     }
 }

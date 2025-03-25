@@ -149,7 +149,7 @@ public class DocumentsController : Controller
             IncludeDeadlineCompliance = model.IncludeDeadlineCompliance,
         };
 
-        await this.auditLogService.RecordCreateAuditLogAsync<ReportGenerationOptionsModel>(this, options);
+        await this.auditLogService.RecordCreateAuditLogAsync(this, options);
 
         await this.pdfGeneratorService.GenerateReport(options, user!.Id);
         return this.RedirectToAction(nameof(this.Documents));

@@ -8,6 +8,7 @@ using QuestPDF.Infrastructure;
 using ScottPlot;
 using TicketTrail.Common;
 using TicketTrail.Services.Common.Models.Filtering;
+using TicketTrail.Services.Documents.Helpers.Models;
 using TicketTrail.Services.Documents.Models;
 using Colors = QuestPDF.Helpers.Colors;
 
@@ -15,55 +16,55 @@ namespace TicketTrail.Services.Documents.Helpers;
 
 public class PDFDocumentBuilder
 {
-    private static SvgImage? waveBottom;
-    private static SvgImage? waveTop;
-    private static SvgImage? ticketsOpen;
-    private static SvgImage? ticketsClosed;
-    private static SvgImage? incidentsOpened;
-    private static SvgImage? incidentsClosed;
-    private static SvgImage? taskLevel;
-    private static SvgImage? status;
-    private static SvgImage? assignedUsers;
-    private static SvgImage? calendar;
-    private static SvgImage? check;
-    private static SvgImage? nocheck;
-    private static SvgImage? marked;
-    private static SvgImage? incidentName;
-    private static SvgImage? blueColor;
-    private static SvgImage? redColor;
-    private static SvgImage? greenColor;
-    private static SvgImage? grayColor;
-    private static SvgImage? orangeColor;
-    private static SvgImage? projectsCount;
-    private static SvgImage? incidentsCount;
-    private static SvgImage? ticketsCount;
-    private static SvgImage? allTasksCount;
+    private readonly SvgImage waveBottom;
+    private readonly SvgImage waveTop;
+    private readonly SvgImage ticketsOpen;
+    private readonly SvgImage ticketsClosed;
+    private readonly SvgImage incidentsOpened;
+    private readonly SvgImage incidentsClosed;
+    private readonly SvgImage taskLevel;
+    private readonly SvgImage status;
+    private readonly SvgImage assignedUsers;
+    private readonly SvgImage calendar;
+    private readonly SvgImage check;
+    private readonly SvgImage nocheck;
+    private readonly SvgImage marked;
+    private readonly SvgImage incidentName;
+    private readonly SvgImage blueColor;
+    private readonly SvgImage redColor;
+    private readonly SvgImage greenColor;
+    private readonly SvgImage grayColor;
+    private readonly SvgImage orangeColor;
+    private readonly SvgImage projectsCount;
+    private readonly SvgImage incidentsCount;
+    private readonly SvgImage ticketsCount;
+    private readonly SvgImage allTasksCount;
 
     public PDFDocumentBuilder()
     {
-        waveBottom = SvgImage.FromFile("PDFAssets/SVGs/wave-bottom.svg");
-        waveTop = SvgImage.FromFile("PDFAssets/SVGs/wave-top.svg");
-        ticketsOpen = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-open.svg");
-        ticketsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-closed.svg");
-        incidentsOpened = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-open.svg");
-        incidentsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-closed.svg");
-        taskLevel = SvgImage.FromFile("PDFAssets/SVGs/icons/taskLevel.svg");
-        status = SvgImage.FromFile("PDFAssets/SVGs/icons/status.svg");
-        assignedUsers = SvgImage.FromFile("PDFAssets/SVGs/icons/assigned-users.svg");
-        calendar = SvgImage.FromFile("PDFAssets/SVGs/icons/calendar.svg");
-        check = SvgImage.FromFile("PDFAssets/SVGs/icons/check.svg");
-        nocheck = SvgImage.FromFile("PDFAssets/SVGs/icons/nocheck.svg");
-        marked = SvgImage.FromFile("PDFAssets/SVGs/icons/marked.svg");
-        incidentName = SvgImage.FromFile("PDFAssets/SVGs/icons/incident.svg");
-        blueColor = SvgImage.FromFile("PDFAssets/SVGs/icons/blue-color.svg");
-        redColor = SvgImage.FromFile("PDFAssets/SVGs/icons/red-color.svg");
-        greenColor = SvgImage.FromFile("PDFAssets/SVGs/icons/green-color.svg");
-        grayColor = SvgImage.FromFile("PDFAssets/SVGs/icons/gray-color.svg");
-        orangeColor = SvgImage.FromFile("PDFAssets/SVGs/icons/orange-color.svg");
-        projectsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/projects-count.svg");
-        incidentsCount = SvgImage.FromFile("PDFAssets/SVGs/icons//incidents-count.svg");
-        ticketsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-count.svg");
-        allTasksCount = SvgImage.FromFile("PDFAssets/SVGs/icons/all-tasks-count.svg");
+        this.waveBottom = SvgImage.FromFile("PDFAssets/SVGs/wave-bottom.svg");
+        this.waveTop = SvgImage.FromFile("PDFAssets/SVGs/wave-top.svg");
+        this.ticketsOpen = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-open.svg");
+        this.ticketsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-closed.svg");
+        this.incidentsOpened = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-open.svg");
+        this.incidentsClosed = SvgImage.FromFile("PDFAssets/SVGs/icons/incidents-closed.svg");
+        this.taskLevel = SvgImage.FromFile("PDFAssets/SVGs/icons/taskLevel.svg");
+        this.status = SvgImage.FromFile("PDFAssets/SVGs/icons/status.svg");
+        this.assignedUsers = SvgImage.FromFile("PDFAssets/SVGs/icons/assigned-users.svg");
+        this.calendar = SvgImage.FromFile("PDFAssets/SVGs/icons/calendar.svg");
+        this.check = SvgImage.FromFile("PDFAssets/SVGs/icons/check.svg");
+        this.nocheck = SvgImage.FromFile("PDFAssets/SVGs/icons/nocheck.svg");
+        this.marked = SvgImage.FromFile("PDFAssets/SVGs/icons/marked.svg");
+        this.incidentName = SvgImage.FromFile("PDFAssets/SVGs/icons/incident.svg");
+        this.blueColor = SvgImage.FromFile("PDFAssets/SVGs/icons/blue-color.svg");
+        this.redColor = SvgImage.FromFile("PDFAssets/SVGs/icons/red-color.svg");
+        this.greenColor = SvgImage.FromFile("PDFAssets/SVGs/icons/green-color.svg");
+        this.grayColor = SvgImage.FromFile("PDFAssets/SVGs/icons/gray-color.svg");
+        this.orangeColor = SvgImage.FromFile("PDFAssets/SVGs/icons/orange-color.svg");
+        this.projectsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/projects-count.svg");
+        this.incidentsCount = SvgImage.FromFile("PDFAssets/SVGs/icons//incidents-count.svg");
+        this.ticketsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-count.svg");
+        this.allTasksCount = SvgImage.FromFile("PDFAssets/SVGs/icons/all-tasks-count.svg");
     }
 
     public async Task CreateContentPage(
@@ -72,71 +73,73 @@ public class PDFDocumentBuilder
         PDFSectionBuilder sectionBuilder,
         List<Data.Project> projects,
         List<Data.Incident> incidents,
-        List<Data.Ticket> tickets)
+        List<Data.Ticket> tickets,
+        List<YearlyReportDataModel> yearlyData)
     {
         if (model.IncludeProjectSummary)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddProjectSummary(c, projects));
-                await this.AddProjectSummaryFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddProjectSummary(c, projects));
+                _ = this.AddProjectSummaryFooter(page, sectionBuilder);
             });
         }
 
         if (model.IncludeMonthlyTrends)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddMonthlyTrends(c, projects));
-                await this.AddMonthlyTrendsFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddMonthlyTrends(c, yearlyData));
+                _ = this.AddMonthlyTrendsFooter(page);
             });
         }
 
         if (model.IncludeUserAssignments)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                List<UserStatModel> userStats = sectionBuilder.GetUserAssignmentStatsAsync(projects, incidents, tickets).Result;
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddUserAssignments(c, projects, incidents, tickets, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!));
-                await this.AddUserAssignmentsFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddUserAssignments(c, userStats, this.projectsCount, this.incidentsCount, this.ticketsCount, this.allTasksCount));
+                _ = this.AddUserAssignmentsFooter(page, sectionBuilder);
             });
         }
 
         if (model.IncludeResolutionTimes)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddResolutionTimes(c, incidents));
-                await this.AddResolutionTimesFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddResolutionTimes(c, incidents));
+                _ = this.AddResolutionTimesFooter(page, sectionBuilder);
             });
         }
 
         if (model.IncludePriorityDistribution)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddPriorityDistribution(c, tickets));
-                await this.AddPriorityDistributionFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddPriorityDistribution(c, tickets));
+                _ = this.AddPriorityDistributionFooter(page, sectionBuilder);
             });
         }
 
         if (model.IncludeDeadlineCompliance)
         {
-            container.Page(async void (page) =>
+            container.Page(page =>
             {
-                await this.ConfigurePage(page);
+                _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddDeadlineCompliance(c, tickets));
-                await this.AddDeadlineComplianceFooter(page, sectionBuilder);
+                    .Column(c => _ = sectionBuilder.AddDeadlineCompliance(c, tickets));
+                _ = this.AddDeadlineComplianceFooter(page, sectionBuilder);
             });
         }
     }
@@ -144,10 +147,10 @@ public class PDFDocumentBuilder
     public async Task<Document> CreateSingleSectionDocument<TEntity>(ReportFilterModel? filter = null, IQueryable<TEntity>? query = null, string? type = null, Task<MonthlyTrendModel>? monthlyTrend = null)
         where TEntity : class
     {
-        return Document.Create(async void (container) =>
+        return Document.Create(container =>
         {
-            await this.CreateLandingPage(container);
-            container.Page(async void (page) =>
+            _ = this.CreateLandingPage(container);
+            container.Page(page =>
             {
                 page.Size(PageSizes.A4);
                 page.PageColor(Colors.White);
@@ -162,37 +165,37 @@ public class PDFDocumentBuilder
                 .AlignCenter()
                 .Column(column =>
                 {
-                    column.Item().Svg(waveTop!);
+                    column.Item().Svg(this.waveTop);
                 });
 
                 if (type == null)
                 {
                     if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
                     {
-                        await this.CreateIncidentCard(page, incidents);
+                        _ = this.CreateIncidentCard(page, incidents);
                     }
                     else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
                     {
-                        await this.CreateTicketCard(page, tickets);
+                        _ = this.CreateTicketCard(page, tickets);
                     }
                     else if (query is IQueryable<TicketTrail.Data.Project> projects)
                     {
-                        await this.CreateProjectCard(page, filter!, projects);
+                        _ = this.CreateProjectCard(page, filter!, projects);
                     }
                     else if (monthlyTrend != null)
                     {
-                        await this.CreateLastSixthMonth(page, monthlyTrend);
+                        _ = this.CreateLastSixthMonth(page, monthlyTrend);
                     }
                 }
                 else
                 {
                     if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident> incidents)
                     {
-                        await this.CreateIncidentBySeverity(page, incidents);
+                        _ = this.CreateIncidentBySeverity(page, incidents);
                     }
                     else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket> tickets)
                     {
-                        await this.CreateTicketByStatus(page, tickets);
+                        _ = this.CreateTicketByStatus(page, tickets);
                     }
                 }
 
@@ -200,25 +203,25 @@ public class PDFDocumentBuilder
                 .AlignBottom()
                 .Column(column =>
                 {
-                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+                    column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
                     {
                         if (type == null)
                         {
                             if (filter?.EntityType == Filtering.Incidents && query is IQueryable<TicketTrail.Data.Incident>)
                             {
-                                await this.IncidentCardFooter(row);
+                                _ = this.IncidentCardFooter(row);
                             }
                             else if (filter?.EntityType == Filtering.Tickets && query is IQueryable<TicketTrail.Data.Ticket>)
                             {
-                                await this.TicketCardFooter(row);
+                                _ = this.TicketCardFooter(row);
                             }
                             else if (query is IQueryable<TicketTrail.Data.Project>)
                             {
-                                await this.ProjectCardFooter(row, filter!);
+                                _ = this.ProjectCardFooter(row, filter!);
                             }
                             else if (monthlyTrend != null)
                             {
-                                await this.CreateLastSixthMonthFooter(row);
+                                _ = this.CreateLastSixthMonthFooter(row);
                             }
                         }
 
@@ -235,7 +238,7 @@ public class PDFDocumentBuilder
                         });
                     });
 
-                    column.Item().Svg(waveBottom!);
+                    column.Item().Svg(this.waveBottom);
                 });
             });
         });
@@ -243,7 +246,7 @@ public class PDFDocumentBuilder
 
     public async Task CreateLandingPage(IDocumentContainer container)
     {
-        container.Page(async void (page) =>
+        container.Page(page =>
         {
             page.Size(PageSizes.A4);
             page.PageColor("#69B1FF");
@@ -341,27 +344,26 @@ public class PDFDocumentBuilder
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddProjectSummaryFooter(row);
-                await this.AddPageNumber(row);
+                _ = sectionBuilder.AddProjectSummaryFooter(row);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
-    private async Task AddMonthlyTrendsFooter(PageDescriptor page, PDFSectionBuilder sectionBuilder)
+    private async Task AddMonthlyTrendsFooter(PageDescriptor page)
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddMonthlyTrendsFooter(row);
-                await this.AddPageNumber(row);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
@@ -369,13 +371,13 @@ public class PDFDocumentBuilder
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddUserAssignmentsFooter(row, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!);
-                await this.AddPageNumber(row);
+                _ = sectionBuilder.AddUserAssignmentsFooter(row, this.projectsCount, this.incidentsCount, this.ticketsCount, this.allTasksCount);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
@@ -383,13 +385,13 @@ public class PDFDocumentBuilder
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddResolutionTimesFooter(row);
-                await this.AddPageNumber(row);
+                _ = sectionBuilder.AddResolutionTimesFooter(row);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
@@ -397,13 +399,13 @@ public class PDFDocumentBuilder
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddPriorityDistributionFooter(row, greenColor!, orangeColor!, redColor!);
-                await this.AddPageNumber(row);
+                _ = sectionBuilder.AddPriorityDistributionFooter(row, this.greenColor, this.orangeColor, this.redColor);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
@@ -411,13 +413,13 @@ public class PDFDocumentBuilder
     {
         page.Footer().AlignBottom().Column(column =>
         {
-            column.Item().PaddingLeft(20).PaddingBottom(10).Row(async void (row) =>
+            column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                await sectionBuilder.AddDeadlineComplianceFooter(row, greenColor!, redColor!, grayColor!);
-                await this.AddPageNumber(row);
+                _ = sectionBuilder.AddDeadlineComplianceFooter(row, this.greenColor, this.redColor, this.grayColor);
+                _ = this.AddPageNumber(row);
             });
 
-            column.Item().Svg(waveBottom!);
+            column.Item().Svg(this.waveBottom);
         });
     }
 
@@ -440,7 +442,7 @@ public class PDFDocumentBuilder
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(blueColor!);
+            col.Item().Width(16).Svg(this.blueColor);
             col.Item().Text("Брой проекти\nна месец")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -449,7 +451,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(redColor!);
+            col.Item().Width(16).Svg(this.redColor);
             col.Item().Text("Брой проблеми\nна месец")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -458,7 +460,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(greenColor!);
+            col.Item().Width(16).Svg(this.greenColor);
             col.Item().Text("Брой задачи\nна месец")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -583,14 +585,14 @@ public class PDFDocumentBuilder
 
                     if (filter.EntityType != Filtering.Incidents)
                     {
-                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsOpen!);
-                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(ticketsClosed!);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(this.ticketsOpen);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(this.ticketsClosed);
                     }
 
                     if (filter.EntityType != Filtering.Tickets)
                     {
-                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsOpened!);
-                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(incidentsClosed!);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(this.incidentsOpened);
+                        header.Cell().BorderBottom(2).Padding(8).AlignRight().Width(20).Svg(this.incidentsClosed);
                     }
                 });
 
@@ -666,27 +668,27 @@ public class PDFDocumentBuilder
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(incidentName!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.incidentName);
                 });
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(taskLevel!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.taskLevel);
                 });
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(status!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.status);
                 });
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(marked!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.marked);
                 });
 
                 header.Cell().BorderBottom(2).Padding(8).Row(row =>
                 {
-                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(calendar!);
+                    row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.calendar);
                 });
             });
 
@@ -704,7 +706,7 @@ public class PDFDocumentBuilder
                     table.Cell().AlignCenter().AlignMiddle().Text(ticket.Incident!.Title).FontSize(9);
                     table.Cell().AlignCenter().AlignMiddle().Text(ticket.Priority).FontSize(9);
                     table.Cell().AlignCenter().AlignMiddle().Text(ticket.Status).FontSize(9);
-                    table.Cell().AlignCenter().AlignMiddle().Width(15).Svg((ticket.MarkForReview ? check : nocheck)!);
+                    table.Cell().AlignCenter().AlignMiddle().Width(15).Svg(ticket.MarkForReview ? this.check : this.nocheck);
                     table.Cell().AlignCenter().AlignMiddle().Text(ticket.DueTo.ToString("dd.MM.yyyy")).FontSize(9);
                     counter++;
                 }
@@ -747,27 +749,27 @@ public class PDFDocumentBuilder
 
                     header.Cell().BorderBottom(2).Padding(8).Row(row =>
                     {
-                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(ticketsOpen!);
+                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.ticketsOpen);
                     });
 
                     header.Cell().BorderBottom(2).Padding(8).Row(row =>
                     {
-                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(ticketsClosed!);
+                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.ticketsClosed);
                     });
 
                     header.Cell().BorderBottom(2).Padding(8).Row(row =>
                     {
-                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(taskLevel!);
+                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.taskLevel);
                     });
 
                     header.Cell().BorderBottom(2).Padding(8).Row(row =>
                     {
-                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(status!);
+                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.status);
                     });
 
                     header.Cell().BorderBottom(2).Padding(8).Row(row =>
                     {
-                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(assignedUsers!);
+                        row.RelativeItem().AlignCenter().AlignMiddle().Width(20).Svg(this.assignedUsers);
                     });
                 });
 
@@ -1038,7 +1040,7 @@ public class PDFDocumentBuilder
         {
             row.AutoItem().PaddingRight(20).Column(col =>
             {
-                col.Item().Width(16).Svg(ticketsOpen!);
+                col.Item().Width(16).Svg(this.ticketsOpen);
                 col.Item().Text("Недовършени\nзадачи")
                     .FontSize(12)
                     .FontColor(Colors.Black)
@@ -1047,7 +1049,7 @@ public class PDFDocumentBuilder
 
             row.AutoItem().PaddingRight(20).Column(col =>
             {
-                col.Item().Width(16).Svg(ticketsClosed!);
+                col.Item().Width(16).Svg(this.ticketsClosed);
                 col.Item().Text("Завършени\nзадачи")
                     .FontSize(12)
                     .FontColor(Colors.Black)
@@ -1059,7 +1061,7 @@ public class PDFDocumentBuilder
         {
             row.AutoItem().PaddingRight(20).Column(col =>
             {
-                col.Item().Width(16).Svg(incidentsOpened!);
+                col.Item().Width(16).Svg(this.incidentsOpened);
                 col.Item().Text("Недовършени\nпроблеми")
                     .FontSize(12)
                     .FontColor(Colors.Black)
@@ -1068,7 +1070,7 @@ public class PDFDocumentBuilder
 
             row.AutoItem().Column(col =>
             {
-                col.Item().Width(16).Svg(incidentsClosed!);
+                col.Item().Width(16).Svg(this.incidentsClosed);
                 col.Item().Text("Завършени\nпроблеми")
                     .FontSize(12)
                     .FontColor(Colors.Black)
@@ -1081,7 +1083,7 @@ public class PDFDocumentBuilder
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(ticketsOpen!);
+            col.Item().Width(16).Svg(this.ticketsOpen);
             col.Item().Text("Недовършени\nзадачи")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1090,7 +1092,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(ticketsClosed!);
+            col.Item().Width(16).Svg(this.ticketsClosed);
             col.Item().Text("Завършени\nзадачи")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1099,7 +1101,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(taskLevel!);
+            col.Item().Width(16).Svg(this.taskLevel);
             col.Item().Text("Приоритет")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1108,7 +1110,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(status!);
+            col.Item().Width(16).Svg(this.status);
             col.Item().Text("Статус")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1117,7 +1119,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(assignedUsers!);
+            col.Item().Width(16).Svg(this.assignedUsers);
             col.Item().Text("Брой назначени\nпотребители")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1129,7 +1131,7 @@ public class PDFDocumentBuilder
     {
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(incidentName!);
+            col.Item().Width(16).Svg(this.incidentName);
             col.Item().Text("Име на\nпроблема")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1138,7 +1140,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(taskLevel!);
+            col.Item().Width(16).Svg(this.taskLevel);
             col.Item().Text("Приоритет")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1147,7 +1149,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(status!);
+            col.Item().Width(16).Svg(this.status);
             col.Item().Text("Статус")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1156,7 +1158,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(marked!);
+            col.Item().Width(16).Svg(this.marked);
             col.Item().Text("Маркиран за\nпреглед")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1165,7 +1167,7 @@ public class PDFDocumentBuilder
 
         row.AutoItem().PaddingRight(20).Column(col =>
         {
-            col.Item().Width(16).Svg(calendar!);
+            col.Item().Width(16).Svg(this.calendar);
             col.Item().Text("Краен\nсрок")
                 .FontSize(12)
                 .FontColor(Colors.Black)
@@ -1188,7 +1190,7 @@ public class PDFDocumentBuilder
             .AlignCenter()
             .Column(column =>
             {
-                column.Item().Svg(waveTop!);
+                column.Item().Svg(this.waveTop);
             });
     }
 }
