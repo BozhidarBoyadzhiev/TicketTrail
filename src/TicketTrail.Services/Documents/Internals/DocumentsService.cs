@@ -166,7 +166,7 @@ public class DocumentsService : IDocumentsService
 
     private async Task<List<Data.Project>> SystemStatistics(ReportFilterModel reportFilterModel)
     {
-        IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking()
+        IQueryable<Data.Project> query = this.dbContext.Projects.AsNoTracking().AsSplitQuery()
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents)
             .ThenInclude(i => i.AssignedUsers)

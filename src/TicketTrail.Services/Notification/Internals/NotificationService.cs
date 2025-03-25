@@ -86,7 +86,7 @@ internal class NotificationService : INotificationService
 
     public async Task<int> GetUnreadCountAsync(Guid userId)
     {
-        return await this.dbContext.Notifications
+        return await this.dbContext.Notifications.AsNoTracking().AsSplitQuery()
             .CountAsync(n => n.UserId == userId && !n.IsRead);
     }
 

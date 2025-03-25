@@ -53,7 +53,7 @@ internal class ProjectService : IProjectService
 
     public async Task<Data.Project> UpdateProjectAsync(Data.Project project)
     {
-        var existingProject = await this.dbContext.Projects
+        var existingProject = await this.dbContext.Projects.AsSplitQuery()
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents).ThenInclude(incident => incident.AssignedUsers)
             .Include(p => p.Tickets)
@@ -110,7 +110,7 @@ internal class ProjectService : IProjectService
 
     public async Task<Data.Project> DeleteProjectAsync(long projectId)
     {
-        var project = await this.dbContext.Projects
+        var project = await this.dbContext.Projects.AsSplitQuery()
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.AssignedUsers)
@@ -171,7 +171,7 @@ internal class ProjectService : IProjectService
 
     public async Task<Data.Project?> GetProjectByIdAsync(long ticketId)
     {
-        return await this.dbContext.Projects
+        return await this.dbContext.Projects.AsNoTracking().AsSplitQuery()
             .Include(p => p.AssignedProjMaster)
             .Include(p => p.Incidents)
             .Include(p => p.Tickets)

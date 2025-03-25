@@ -1,21 +1,15 @@
 ﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using TicketTrail.Presentation.Helpers
 @model List<TicketViewModel>
-@{
-    var ticketsRows = InboxHelper.SplitIntoRows(Model);
-}
 
-@foreach (var row in ticketsRows)
-{
-    <div class="row g-4 @(row == ticketsRows.FirstOrDefault() ? "mb-4" : "")">
-        @{
-            var tickets = row.ToList();
-        }
-        @for (var i = 0; i < tickets.Count; i++)
+<div class="container">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
+        @foreach (var tickets in Model)
         {
-            <div class="@InboxHelper.GetColumnClass(tickets.Count, i)">
-                <partial name="_TicketCard" model="tickets[i]" />
+            <div class="col">
+                <partial name="_TicketCard" model="tickets" />
             </div>
         }
     </div>
-}
+</div>
+

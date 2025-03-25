@@ -242,7 +242,7 @@ internal class TicketService : ITicketService
 
     public async Task<PageResult<Data.Ticket>> GetFilteredTicketsByAssignedUserAsync(PaginationModel paginationParams, string email, TicketFilterModel? ticketFilterModel = null)
     {
-        var query = this.dbContext.Tickets
+        var query = this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Include(t => t.AssignedUsers)
             .Include(t => t.Incident)
             .Include(t => t.Project)
@@ -257,7 +257,7 @@ internal class TicketService : ITicketService
 
     public async Task<Data.Ticket?> GetTicketByIdAsync(long ticketId)
     {
-        return await this.dbContext.Tickets
+        return await this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Include(t => t.Project)
             .ThenInclude(p => p!.AssignedProjMaster)
             .Include(t => t.Incident)
@@ -273,7 +273,7 @@ internal class TicketService : ITicketService
         this.dbContext.Comments.Add(comment);
         await this.dbContext.SaveChangesAsync();
 
-        var ticket = await this.dbContext.Tickets
+        var ticket = await this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Include(t => t.AssignedUsers)
             .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
 
@@ -299,7 +299,7 @@ internal class TicketService : ITicketService
 
     public async Task<PageResult<Data.Ticket>> GetFilteredTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams, TicketFilterModel filterModel)
     {
-        var query = this.dbContext.Tickets
+        var query = this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId);
 
         query = query.ApplyFilters(filterModel);
@@ -313,7 +313,7 @@ internal class TicketService : ITicketService
     {
         bool isQaTester = await this.userManager.IsInRoleAsync(user, DefaultRoles.QaTester);
 
-        var query = this.dbContext.Tickets
+        var query = this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Include(t => t.Project)
             .Include(t => t.Incident)
             .Include(t => t.AssignedUsers)

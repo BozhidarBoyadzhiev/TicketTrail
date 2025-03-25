@@ -133,7 +133,7 @@ internal class IncidentService : IIncidentService
 
     public async Task<Data.Incident> DeleteIncidentAsync(long incidentId)
     {
-        var incident = await this.dbContext.Incidents
+        var incident = await this.dbContext.Incidents.AsNoTracking().AsSplitQuery()
             .Include(i => i.AssignedUsers)
             .Include(i => i.Tickets)
             .ThenInclude(t => t.AssignedUsers)
@@ -192,7 +192,7 @@ internal class IncidentService : IIncidentService
 
     public async Task<Data.Incident?> GetIncidentByIdAsync(long incidentId)
     {
-        return await this.dbContext.Incidents
+        return await this.dbContext.Incidents.AsNoTracking().AsSplitQuery()
             .Include(i => i.Project)
             .ThenInclude(p => p!.AssignedProjMaster)
             .Include(i => i.AssignedUsers)

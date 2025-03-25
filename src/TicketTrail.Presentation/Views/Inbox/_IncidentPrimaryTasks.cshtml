@@ -1,21 +1,15 @@
 ﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using TicketTrail.Presentation.Helpers
 @model List<IncidentViewModel>
-@{
-    var incidentsRows = InboxHelper.SplitIntoRows(Model);
-}
 
-@foreach (var row in incidentsRows)
-{
-    <div class="row g-4 @(row == incidentsRows.FirstOrDefault() ? "mb-4" : "")">
-        @{
-            var incidents = row.ToList();
-        }
-        @for (var i = 0; i < incidents.Count; i++)
+<div class="container">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
+        @foreach (var incident in Model)
         {
-            <div class="@InboxHelper.GetColumnClass(incidents.Count, i)">
-                <partial name="_IncidentCard" model="incidents[i]" />
-            </div>
+        <div class="col">
+            <partial name="_IncidentCard" model="incident" />
+        </div>
         }
     </div>
-}
+</div>
+
