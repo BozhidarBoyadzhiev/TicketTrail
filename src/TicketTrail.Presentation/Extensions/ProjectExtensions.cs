@@ -9,7 +9,7 @@ namespace TicketTrail.Presentation.Extensions;
 
 public static class ProjectExtensions
 {
-    public static ProjectsViewModel ToViewModel(this Project? project, ICollection<Data.Incident> incidents = null!, ICollection<Data.Ticket> tickets = null!, PaginationViewModel pagination = null!)
+    public static ProjectsViewModel ToViewModel(this Project? project, ICollection<Data.Incident> incidents = null!, ICollection<Data.Ticket>? tickets = null, PaginationViewModel pagination = null!)
     {
         if (project is null)
         {
@@ -42,7 +42,7 @@ public static class ProjectExtensions
             TicketCount = tickets?.Count() ?? 0,
             Tickets = tickets?.Select(t => new TicketViewModel
             {
-                Id = (int)t.Id,
+                Id = t.Id,
                 Title = t.Title,
                 Description = t.Description,
                 Status = t.Status,

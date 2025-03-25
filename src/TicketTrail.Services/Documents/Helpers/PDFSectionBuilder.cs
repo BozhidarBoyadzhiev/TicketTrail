@@ -17,6 +17,12 @@ namespace TicketTrail.Services.Documents.Helpers;
 
 public class PDFSectionBuilder
 {
+    private UserManager<ApplicationUser> userManager;
+    public PDFSectionBuilder(UserManager<ApplicationUser> userManager)
+    {
+        this.userManager = userManager;
+    }
+
     public async Task AddProjectSummary(ColumnDescriptor column, List<Data.Project> query)
     {
         column.Item().Table(table =>
@@ -111,46 +117,27 @@ public class PDFSectionBuilder
     {
     }
 
-    public async Task AddUserAssignments(ColumnDescriptor column, List<Data.Project> query, SvgImage projectsCount, SvgImage incidentsCount, SvgImage ticketsCount, SvgImage allTasksCount)
+    public async Task AddUserAssignments(
+        ColumnDescriptor column,
+        List<Data.Project> projects,
+        List<Data.Incident> incidents,
+        List<Data.Ticket> tickets,
+        SvgImage projectsCount,
+        SvgImage incidentsCount,
+        SvgImage ticketsCount,
+        SvgImage allTasksCount)
     {
         column.Item().Text("Разпределение по потребители").Bold()
             .FontSize(38)
             .FontColor(Colors.Black)
             .FontFamily("Helvetica");
 
-        var userStats = query
-            .SelectMany(p => p.AssignedProjMaster
-                .Select(u => new { User = u, ProjectCount = 1, IncidentCount = 0, TicketCount = 0 }))
-            .Concat(query.SelectMany(p => p.Incidents
-                .SelectMany(i => i.AssignedUsers
-                    .Select(u => new { User = u, ProjectCount = 0, IncidentCount = 1, TicketCount = 0 }))))
-            .Concat(query.SelectMany(p => p.Tickets
-                .SelectMany(t => t.AssignedUsers
-                    .Select(u => new { User = u, ProjectCount = 0, IncidentCount = 0, TicketCount = 1 }))))
-            .GroupBy(x => x.User.Email)
-            .Select(g => new
-            {
-                Email = g.Key,
-                ProjectsCount = g.Sum(x => x.ProjectCount),
-                IncidentsCount = g.Sum(x => x.IncidentCount),
-                TicketsCount = g.Sum(x => x.TicketCount),
-            })
-            .Select(user => new
-            {
-                user.Email,
-                user.ProjectsCount,
-                user.IncidentsCount,
-                user.TicketsCount,
-                AllTasksCount = user.ProjectsCount + user.IncidentsCount + user.TicketsCount,
-            })
-            .OrderByDescending(user => user.AllTasksCount)
-            .Take(10)
-            .ToList();
+        var userStats = await this.GetUserAssignmentStats(projects, incidents, tickets, this.userManager);
 
         column.Item()
             .Width(500)
             .Height(200)
-            .PaddingBottom(20)
+            .PaddingBottom(50)
             .Svg(size =>
             {
                 Plot plot = new();
@@ -164,12 +151,18 @@ public class PDFSectionBuilder
                     barPlot.Bars[i].LineColor = new Color(18, 132, 255);
                 }
 
+                plot.Axes.Bottom.TickLabelStyle.Rotation = -45;
+                plot.Axes.Bottom.TickLabelStyle.Alignment = Alignment.MiddleRight;
+                plot.Axes.Bottom.TickLabelStyle.FontSize = 7.5f;
+
                 var ticks = userStats.Select((item, index) => new Tick(index, item.Email!)).ToArray();
                 plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
                 plot.Axes.Bottom.MajorTickStyle.Length = 0;
                 plot.HideGrid();
+
                 barPlot.ValueLabelStyle.Bold = true;
-                barPlot.ValueLabelStyle.FontSize = 18;
+                barPlot.ValueLabelStyle.FontSize = 14;
+
                 plot.Axes.Margins(bottom: 0, top: .2);
 
                 return plot.GetSvgXml((int)(size.Width * 1.5), (int)(size.Height * 1.5));
@@ -219,7 +212,7 @@ public class PDFSectionBuilder
             {
                 table.Cell().Padding(8).Text($"{counter}").FontSize(11);
                 table.Cell().ShowEntire().Padding(8).Text(user.Email).FontSize(11);
-                table.Cell().Padding(8).AlignCenter().AlignMiddle().Text("testovo").FontSize(11);
+                table.Cell().Padding(8).AlignCenter().AlignMiddle().Text(user.Role).FontSize(11);
                 table.Cell().Padding(8).AlignRight().Text($"{user.ProjectsCount}").FontSize(11);
                 table.Cell().Padding(8).AlignRight().Text($"{user.IncidentsCount}").FontSize(11);
                 table.Cell().Padding(8).AlignRight().Text($"{user.TicketsCount}").FontSize(11);
@@ -268,7 +261,7 @@ public class PDFSectionBuilder
         });
     }
 
-    public async Task AddResolutionTimes(ColumnDescriptor column, List<Data.Project> query)
+    public async Task AddResolutionTimes(ColumnDescriptor column, List<Data.Incident> incidents)
     {
         column.Spacing(10);
 
@@ -328,12 +321,8 @@ public class PDFSectionBuilder
     {
     }
 
-    public async Task AddPriorityDistribution(ColumnDescriptor column, List<Data.Project> query)
+    public async Task AddPriorityDistribution(ColumnDescriptor column, List<Data.Ticket> tickets)
     {
-        var tickets = query.SelectMany(p => p.Tickets).ToList();
-
-        tickets.RemoveAt(0);
-
         var lowPriority = tickets.Count(t => t.Priority == TicketTrail.Common.Ticket.LowText);
         var mediumPriority = tickets.Count(t => t.Priority == TicketTrail.Common.Ticket.MediumText);
         var highPriority = tickets.Count(t => t.Priority == TicketTrail.Common.Ticket.HighText);
@@ -448,32 +437,11 @@ public class PDFSectionBuilder
         });
     }
 
-    public async Task AddDeadlineCompliance(ColumnDescriptor column, List<Data.Project> query)
+    public async Task AddDeadlineCompliance(ColumnDescriptor column, List<Data.Ticket> tickets)
     {
-        var tickets = query.SelectMany(p => p.Tickets);
-
-        var unFinishedTickets = 0;
-        var finishedInDueDate = 0;
-        var finishedOutsideOfDueDate = 0;
-
-        foreach (var ticket in tickets)
-        {
-            if (ticket.Status != TicketTrail.Common.Ticket.ClosedText)
-            {
-                unFinishedTickets++;
-            }
-            else if (ticket.Incident?.ResolvedOn != null)
-            {
-                if (ticket.Incident.ResolvedOn <= ticket.DueTo)
-                {
-                    finishedInDueDate++;
-                }
-                else
-                {
-                    finishedOutsideOfDueDate++;
-                }
-            }
-        }
+        var unFinishedTickets = tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText);
+        var finishedInDueDate = tickets.Count(t => t.Status == TicketTrail.Common.Incident.ClosedText && t.DueTo > t.UpdatedOn);
+        var finishedOutsideOfDueDate = tickets.Count(t => t.Status == TicketTrail.Common.Incident.ClosedText && t.DueTo < t.UpdatedOn);
 
         column.Item().Text("Спазване на крайни\nсрокове").Bold()
             .FontSize(42)
@@ -589,5 +557,51 @@ public class PDFSectionBuilder
                 .FontColor(Colors.Black)
                 .FontFamily("Helvetica Light");
         });
+    }
+
+    public async Task<List<UserStatModel>> GetUserAssignmentStats(
+        List<Data.Project> projects,
+        List<Data.Incident> incidents,
+        List<Data.Ticket> tickets,
+        UserManager<ApplicationUser> userManager)
+    {
+        var userStats = new List<UserStatModel>();
+
+        var userIds = projects
+            .SelectMany(p => p.AssignedProjMaster.Select(u => u.Id))
+            .Concat(incidents.SelectMany(i => i.AssignedUsers.Select(u => u.Id)))
+            .Concat(tickets.SelectMany(t => t.AssignedUsers.Select(u => u.Id)))
+            .Distinct()
+            .ToList();
+
+        foreach (var userId in userIds)
+        {
+            var user = await userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+            {
+                continue;
+            }
+
+            var projectsCount = projects.Count(p =>
+                p.AssignedProjMaster.Any(u => u.Id == userId));
+
+            var incidentsCount = incidents.Count(i =>
+                i.AssignedUsers.Any(u => u.Id == userId));
+
+            var ticketsCount = tickets.Count(t =>
+                t.AssignedUsers.Any(u => u.Id == userId));
+
+            userStats.Add(new UserStatModel
+            {
+                Email = user.Email,
+                Role = (await userManager.GetRolesAsync(user)).FirstOrDefault(),
+                ProjectsCount = projectsCount,
+                IncidentsCount = incidentsCount,
+                TicketsCount = ticketsCount,
+                AllTasksCount = projectsCount + incidentsCount + ticketsCount,
+            });
+        }
+
+        return userStats.OrderByDescending(u => u.AllTasksCount).ToList();
     }
 }

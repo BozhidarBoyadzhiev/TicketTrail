@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -29,12 +30,13 @@ public class PDFGeneratorService : IPDFGeneratorService
     public PDFGeneratorService(
         EntityContext dbContext,
         IConfiguration configuration,
-        IDocumentsService documentsService)
+        IDocumentsService documentsService,
+        UserManager<ApplicationUser> userManager)
     {
         this.dbContext = dbContext;
         this.documentsService = documentsService;
         this.uploadDirectory = configuration.GetValue<string>("GenerateReport:Path")!;
-        this.sectionBuilder = new PDFSectionBuilder();
+        this.sectionBuilder = new PDFSectionBuilder(userManager);
         this.documentBuilder = new PDFDocumentBuilder();
         this.fileManager = new PDFFileManager(this.uploadDirectory);
     }
@@ -45,8 +47,7 @@ public class PDFGeneratorService : IPDFGeneratorService
 
     public async Task<PDFModel> GenerateReport(ReportGenerationOptionsModel model, Guid userId)
     {
-        var query = this.dbContext.Projects
-            .AsNoTracking()
+        var projectsQuery = this.dbContext.Projects
             .AsSplitQuery()
             .Where(p =>
                 (p.CreatedOn >= model.DateRangeAfter && p.CreatedOn <= model.DateRangeBefore) ||
@@ -57,16 +58,37 @@ public class PDFGeneratorService : IPDFGeneratorService
             .ThenInclude(i => i.AssignedUsers)
             .Include(p => p.Tickets)
             .ThenInclude(t => t.Incident!)
-            .ThenInclude(t => t.AssignedUsers);
+            .ThenInclude(t => t.AssignedUsers)
+            .AsNoTracking();
 
-        var projects = await query.ToListAsync();
+        var incidentsQuery = this.dbContext.Incidents
+            .AsSplitQuery()
+            .Where(i =>
+                i.CreatedOn >= model.DateRangeAfter && i.CreatedOn <= model.DateRangeBefore)
+            .Include(i => i.Project)
+            .Include(i => i.AssignedUsers)
+            .Include(i => i.Tickets)
+            .AsNoTracking();
+
+        var ticketsQuery = this.dbContext.Tickets
+            .AsSplitQuery()
+            .Where(t =>
+                t.CreatedOn >= model.DateRangeAfter && t.CreatedOn <= model.DateRangeBefore)
+            .Include(t => t.Project)
+            .Include(t => t.AssignedUsers)
+            .Include(t => t.Incident)
+            .AsNoTracking();
+
+        var projects = await projectsQuery.ToListAsync();
+        var incidents = await incidentsQuery.ToListAsync();
+        var tickets = await ticketsQuery.ToListAsync();
 
         await FontInitialization.Value;
 
         var document = Document.Create(container =>
         {
             _ = this.documentBuilder.CreateLandingPage(container);
-            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, projects);
+            _ = this.documentBuilder.CreateContentPage(container, model, this.sectionBuilder, projects, incidents, tickets);
         });
 
         var pdfBytes = document.GeneratePdf();

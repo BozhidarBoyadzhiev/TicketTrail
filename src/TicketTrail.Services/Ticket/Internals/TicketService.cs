@@ -299,7 +299,7 @@ internal class TicketService : ITicketService
 
     public async Task<PageResult<Data.Ticket>> GetFilteredTicketsByProjectIdAndIncidentIdAsync(long projectId, long incidentId, PaginationModel paginationParams, TicketFilterModel filterModel)
     {
-        var query = this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
+        var query = this.dbContext.Tickets.Include(t => t.Incident).AsNoTracking().AsSplitQuery()
             .Where(t => t.ProjectId == projectId && t.IncidentId == incidentId);
 
         query = query.ApplyFilters(filterModel);

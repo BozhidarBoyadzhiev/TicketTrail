@@ -66,7 +66,13 @@ public class PDFDocumentBuilder
         allTasksCount = SvgImage.FromFile("PDFAssets/SVGs/icons/all-tasks-count.svg");
     }
 
-    public async Task CreateContentPage(IDocumentContainer container, ReportGenerationOptionsModel model, PDFSectionBuilder sectionBuilder, List<Data.Project> query)
+    public async Task CreateContentPage(
+        IDocumentContainer container,
+        ReportGenerationOptionsModel model,
+        PDFSectionBuilder sectionBuilder,
+        List<Data.Project> projects,
+        List<Data.Incident> incidents,
+        List<Data.Ticket> tickets)
     {
         if (model.IncludeProjectSummary)
         {
@@ -74,7 +80,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddProjectSummary(c, query));
+                    .Column(async void (c) => await sectionBuilder.AddProjectSummary(c, projects));
                 await this.AddProjectSummaryFooter(page, sectionBuilder);
             });
         }
@@ -85,7 +91,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddMonthlyTrends(c, query));
+                    .Column(async void (c) => await sectionBuilder.AddMonthlyTrends(c, projects));
                 await this.AddMonthlyTrendsFooter(page, sectionBuilder);
             });
         }
@@ -96,7 +102,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddUserAssignments(c, query, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!));
+                    .Column(async void (c) => await sectionBuilder.AddUserAssignments(c, projects, incidents, tickets, projectsCount!, incidentsCount!, ticketsCount!, allTasksCount!));
                 await this.AddUserAssignmentsFooter(page, sectionBuilder);
             });
         }
@@ -107,7 +113,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddResolutionTimes(c, query));
+                    .Column(async void (c) => await sectionBuilder.AddResolutionTimes(c, incidents));
                 await this.AddResolutionTimesFooter(page, sectionBuilder);
             });
         }
@@ -118,7 +124,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddPriorityDistribution(c, query));
+                    .Column(async void (c) => await sectionBuilder.AddPriorityDistribution(c, tickets));
                 await this.AddPriorityDistributionFooter(page, sectionBuilder);
             });
         }
@@ -129,7 +135,7 @@ public class PDFDocumentBuilder
             {
                 await this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(async void (c) => await sectionBuilder.AddDeadlineCompliance(c, query));
+                    .Column(async void (c) => await sectionBuilder.AddDeadlineCompliance(c, tickets));
                 await this.AddDeadlineComplianceFooter(page, sectionBuilder);
             });
         }
