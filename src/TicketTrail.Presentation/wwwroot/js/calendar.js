@@ -403,11 +403,11 @@
 
     function getSeverityBadge(severity) {
         switch (severity?.toLowerCase()) {
-            case 'критична':
+            case 'критичен':
                 return 'danger';
-            case 'средна':
+            case 'среден':
                 return 'warning';
-            case 'ниска':
+            case 'нисък':
                 return 'success';
             default:
                 return 'secondary';

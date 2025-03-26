@@ -324,7 +324,7 @@ public class PDFGeneratorService : IPDFGeneratorService
             IncludeProjectSummary = model.IncludeProjectSummary,
             IncludeMonthlyTrends = model.IncludeMonthlyTrends,
             IncludeUserAssignments = model.IncludeUserAssignments,
-            IncludeResolutionTimes = model.IncludeResolutionTimes,
+            IncludeResolutionTimes = model.IncludeAnalyzeIncidents,
             IncludePriorityDistribution = model.IncludePriorityDistribution,
             IncludeDeadlineCompliance = model.IncludeDeadlineCompliance,
             FilePath = Path.Combine(this.uploadDirectory, fileName),

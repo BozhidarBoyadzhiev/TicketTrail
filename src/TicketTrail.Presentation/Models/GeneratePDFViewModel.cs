@@ -18,7 +18,7 @@ public class GeneratePDFViewModel
     public bool IncludeProjectSummary { get; set; }
     public bool IncludeMonthlyTrends { get; set; }
     public bool IncludeUserAssignments { get; set; }
-    public bool IncludeResolutionTimes { get; set; }
+    public bool IncludeAnalyzeIncidents { get; set; }
     public bool IncludePriorityDistribution { get; set; }
     public bool IncludeDeadlineCompliance { get; set; }
 }

@@ -72,11 +72,8 @@
     <data name="ProjectSummary" xml:space="preserve">
         <value>Обобщение на проекти</value>
     </data>
-    <data name="IncidentAnalytics" xml:space="preserve">
+    <data name="AnalyzeIncidents" xml:space="preserve">
         <value>Анализ на проблеми</value>
-    </data>
-    <data name="TicketMetrics" xml:space="preserve">
-        <value>Метрики на задачи</value>
     </data>
     <data name="MonthlyTrends" xml:space="preserve">
         <value>Месечни тенденции</value>
@@ -84,20 +81,11 @@
     <data name="UserAssignments" xml:space="preserve">
         <value>Разпределение по потребители</value>
     </data>
-    <data name="ResolutionTimes" xml:space="preserve">
-        <value>Време за разрешаване</value>
-    </data>
     <data name="PriorityDistribution" xml:space="preserve">
         <value>Разпределение на задачите по приоритет</value>
     </data>
     <data name="DeadlineCompliance" xml:space="preserve">
         <value>Спазване на крайни срокове</value>
-    </data>
-    <data name="RootCauseAnalysis" xml:space="preserve">
-        <value>Анализ на първопричините</value>
-    </data>
-    <data name="DetailedDataTables" xml:space="preserve">
-        <value>Подробни таблици с данни</value>
     </data>
     <data name="StartDate" xml:space="preserve">
         <value>Начална дата</value>

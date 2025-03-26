@@ -60,6 +60,15 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Анализ на проблеми.
+        /// </summary>
+        public static string AnalyzeIncidents {
+            get {
+                return ResourceManager.GetString("AnalyzeIncidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Налични отчети.
         /// </summary>
         public static string AvailableReportsHeader {
@@ -101,15 +110,6 @@ namespace TicketTrail.Common {
         public static string DeadlineCompliance {
             get {
                 return ResourceManager.GetString("DeadlineCompliance", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Подробни таблици с данни.
-        /// </summary>
-        public static string DetailedDataTables {
-            get {
-                return ResourceManager.GetString("DetailedDataTables", resourceCulture);
             }
         }
         
@@ -164,15 +164,6 @@ namespace TicketTrail.Common {
         public static string GeneratePDFButton {
             get {
                 return ResourceManager.GetString("GeneratePDFButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Анализ на проблеми.
-        /// </summary>
-        public static string IncidentAnalytics {
-            get {
-                return ResourceManager.GetString("IncidentAnalytics", resourceCulture);
             }
         }
         
@@ -267,38 +258,11 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Време за разрешаване.
-        /// </summary>
-        public static string ResolutionTimes {
-            get {
-                return ResourceManager.GetString("ResolutionTimes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Анализ на първопричините.
-        /// </summary>
-        public static string RootCauseAnalysis {
-            get {
-                return ResourceManager.GetString("RootCauseAnalysis", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Начална дата.
         /// </summary>
         public static string StartDate {
             get {
                 return ResourceManager.GetString("StartDate", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Метрики на задачи.
-        /// </summary>
-        public static string TicketMetrics {
-            get {
-                return ResourceManager.GetString("TicketMetrics", resourceCulture);
             }
         }
         

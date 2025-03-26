@@ -144,7 +144,7 @@ public class DocumentsController : Controller
             IncludeProjectSummary = model.IncludeProjectSummary,
             IncludeMonthlyTrends = model.IncludeMonthlyTrends,
             IncludeUserAssignments = model.IncludeUserAssignments,
-            IncludeResolutionTimes = model.IncludeResolutionTimes,
+            IncludeAnalyzeIncidents = model.IncludeAnalyzeIncidents,
             IncludePriorityDistribution = model.IncludePriorityDistribution,
             IncludeDeadlineCompliance = model.IncludeDeadlineCompliance,
         };

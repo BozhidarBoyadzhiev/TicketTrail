@@ -13,6 +13,7 @@ using TicketTrail.Services.Documents.Helpers.Models;
 using TicketTrail.Services.Documents.Models;
 using Color = ScottPlot.Color;
 using Colors = QuestPDF.Helpers.Colors;
+using CustomColor = QuestPDF.Infrastructure.Color;
 
 namespace TicketTrail.Services.Documents.Helpers;
 
@@ -24,33 +25,221 @@ public class PDFSectionBuilder
         this.userManager = userManager;
     }
 
-    public async Task AddProjectSummary(ColumnDescriptor column, List<Data.Project> query)
+    public async Task AddProjectSummary(ColumnDescriptor column, List<Data.Project> projects, SvgImage projectIcon)
     {
-        column.Item().Table(table =>
+        column.Item().Text("Анализ на проектите").Bold()
+            .FontSize(36)
+            .FontColor(Colors.Black)
+            .FontFamily("Helvetica");
+
+        column.Item().Height(20);
+
+        foreach (var project in projects)
         {
-            table.ColumnsDefinition(columns =>
-            {
-                columns.ConstantColumn(50);
-                columns.RelativeColumn();
-                columns.ConstantColumn(125);
-            });
+            column.Item().ShowEntire().Background(Colors.Grey.Lighten5)
+                .Border(1)
+                .BorderColor(Colors.Grey.Lighten2)
+                .Padding(15)
+                .Column(projectColumn =>
+                {
+                    projectColumn.Item().Row(row =>
+                    {
+                        row.AutoItem().AlignMiddle().Width(16).Svg(projectIcon);
+                        row.ConstantItem(10);
+                        row.RelativeItem().Text(project.Name)
+                            .FontSize(16)
+                            .SemiBold();
+                    });
 
-            table.Header(header =>
-            {
-                header.Cell().BorderBottom(2).Padding(8).Text("#");
-                header.Cell().BorderBottom(2).Padding(8).Text("Product");
-                header.Cell().BorderBottom(2).Padding(8).AlignRight().Text("Price");
-            });
+                    projectColumn.Item().Height(10);
 
-            foreach (var i in Enumerable.Range(0, 6))
-            {
-                var price = Math.Round(Random.Shared.NextDouble() * 100, 2);
+                    if (!string.IsNullOrEmpty(project.Description))
+                    {
+                        projectColumn.Item()
+                            .Text(text =>
+                            {
+                                text.Span("Описание:\n").SemiBold().FontSize(14);
+                                text.Span(project.Description).FontSize(14);
+                            });
 
-                table.Cell().Padding(8).Text($"{i + 1}");
-                table.Cell().Padding(8).Text(Placeholders.Label());
-                table.Cell().Padding(8).AlignRight().Text($"${price}");
-            }
-        });
+                        projectColumn.Item().Height(10);
+                    }
+
+                    if (project.AssignedProjMaster.Any())
+                    {
+                        projectColumn.Item()
+                            .Text(text =>
+                            {
+                                text.Span("Отговорници:\n").SemiBold().FontSize(14);
+                                text.Span(string.Join(", ", project.AssignedProjMaster.Select(u => u.UserName)))
+                                    .FontSize(14);
+                            });
+
+                        projectColumn.Item().Height(10);
+                    }
+
+                    if (project.Incidents.Any())
+                    {
+                        projectColumn.Item()
+                            .Text("Проблеми")
+                            .SemiBold()
+                            .FontSize(15)
+                            .FontColor(Colors.Green.Medium);
+
+                        projectColumn.Item().Height(5);
+
+                        foreach (var incident in project.Incidents)
+                        {
+                            projectColumn.Item().Background(Colors.Grey.Lighten4)
+                                .Padding(10)
+                                .Column(incidentColumn =>
+                                {
+                                    incidentColumn.Item().Row(row =>
+                                    {
+                                        row.RelativeItem().Text(incident.Title)
+                                            .FontSize(14)
+                                            .SemiBold();
+
+                                        row.AutoItem()
+                                            .Padding(5)
+                                            .Width(110)
+                                            .Background(this.GetSeverityColor(incident.Severity))
+                                            .AlignCenter()
+                                            .AlignMiddle()
+                                            .Text(incident.Severity)
+                                            .FontColor(Colors.White)
+                                            .FontSize(12)
+                                            .SemiBold();
+                                    });
+
+                                    incidentColumn.Item().PaddingTop(5)
+                                        .Row(row =>
+                                        {
+                                            row.RelativeItem()
+                                                .Text(text =>
+                                                {
+                                                    text.Span("Статус: ").SemiBold().FontSize(12);
+                                                    text.Span(incident.Status).FontSize(12);
+                                                });
+
+                                            row.AutoItem()
+                                                .Text(text =>
+                                                {
+                                                    text.Span("Разрешен на: ").SemiBold().FontSize(12);
+                                                    text.Span(incident.ResolvedOn?.ToString(TicketTrail.Common.T.DateFormat) ?? "Не е разрешен")
+                                                        .FontSize(12);
+                                                });
+                                        });
+
+                                    if (!string.IsNullOrEmpty(incident.Description) || !string.IsNullOrEmpty(incident.RootCause))
+                                    {
+                                        incidentColumn.Item().PaddingTop(5)
+                                            .Text(text =>
+                                            {
+                                                if (!string.IsNullOrEmpty(incident.Description))
+                                                {
+                                                    text.Span("Описание:\n").SemiBold().FontSize(12);
+                                                    text.Span(incident.Description).FontSize(12);
+                                                    text.EmptyLine();
+                                                }
+
+                                                if (!string.IsNullOrEmpty(incident.RootCause))
+                                                {
+                                                    text.Span("Причина:\n").SemiBold().FontSize(12);
+                                                    text.Span(incident.RootCause).FontSize(12);
+                                                }
+                                            });
+                                    }
+                                });
+
+                            projectColumn.Item().Height(5);
+                        }
+
+                        projectColumn.Item().Height(10);
+                    }
+
+                    if (project.Tickets.Any())
+                    {
+                        projectColumn.Item()
+                            .Text("Задачи")
+                            .SemiBold()
+                            .FontSize(15)
+                            .FontColor(Colors.Blue.Medium);
+
+                        projectColumn.Item().Height(5);
+
+                        foreach (var ticket in project.Tickets)
+                        {
+                            projectColumn.Item().Background(Colors.Grey.Lighten4)
+                                .Padding(10)
+                                .Column(ticketColumn =>
+                                {
+                                    ticketColumn.Item().Row(row =>
+                                    {
+                                        row.RelativeItem().Text(ticket.Title)
+                                            .FontSize(14)
+                                            .SemiBold();
+
+                                        row.AutoItem()
+                                            .Padding(5)
+                                            .Width(110)
+                                            .Background(this.GetSeverityColor(ticket.Priority))
+                                            .AlignCenter()
+                                            .AlignMiddle()
+                                            .Text(ticket.Priority)
+                                            .FontColor(Colors.White)
+                                            .FontSize(12)
+                                            .SemiBold();
+                                    });
+
+                                    ticketColumn.Item().PaddingTop(5)
+                                        .Row(row =>
+                                        {
+                                            row.RelativeItem()
+                                                .Text(text =>
+                                                {
+                                                    text.Span("Статус: ").SemiBold().FontSize(12);
+                                                    text.Span(ticket.Status).FontSize(12);
+                                                });
+
+                                            row.AutoItem()
+                                                .Text(text =>
+                                                {
+                                                    text.Span("Краен срок: ").SemiBold().FontSize(12);
+                                                    text.Span(ticket.DueTo.ToString(TicketTrail.Common.T.DateFormat))
+                                                        .FontSize(12);
+                                                });
+                                        });
+
+                                    if (!string.IsNullOrEmpty(ticket.Description))
+                                    {
+                                        ticketColumn.Item().PaddingTop(5)
+                                            .Text(text =>
+                                            {
+                                                text.Span("Описание:\n").SemiBold().FontSize(12);
+                                                text.Span(ticket.Description).FontSize(12);
+                                            });
+                                    }
+
+                                    if (ticket.AssignedUsers.Any())
+                                    {
+                                        ticketColumn.Item().PaddingTop(5)
+                                            .Text(text =>
+                                            {
+                                                text.Span("Отговорни потребители:\n").SemiBold().FontSize(12);
+                                                text.Span(string.Join(", ", ticket.AssignedUsers.Select(u => u.UserName)))
+                                                    .FontSize(12);
+                                            });
+                                    }
+                                });
+
+                            projectColumn.Item().Height(5);
+                        }
+                    }
+                });
+
+            column.Item().Height(15);
+        }
     }
 
     public async Task AddProjectSummaryFooter(RowDescriptor row)
@@ -254,64 +443,177 @@ public class PDFSectionBuilder
         });
     }
 
-    public async Task AddResolutionTimes(ColumnDescriptor column, List<Data.Incident> incidents)
+    public async Task AddAnalyzeIncidents(ColumnDescriptor column, List<Data.Incident> incidents, SvgImage incidentIcon, SvgImage whiteTaskLevel, SvgImage whiteStatus)
     {
-        column.Spacing(10);
+        column.Item().Text("Анализ на проблемите").Bold()
+            .FontSize(36)
+            .FontColor(Colors.Black)
+            .FontFamily("Helvetica");
 
-        column.Item().Text("Popularity of C# versions in 2023").AlignCenter().Bold();
+        column.Item().Height(20);
 
-        column.Item()
-            .AspectRatio(2)
-            .Svg(size =>
+        foreach (var incident in incidents)
+        {
+            incident.Resolution = StripHtmlTags(incident.Resolution);
+            incident.Description = StripHtmlTags(incident.Description);
+            incident.RootCause = StripHtmlTags(incident.RootCause);
+            if (incident.Resolution != null)
             {
-                Plot plot = new();
+                incident.Status = "Разрешен";
+            }
 
-                var bars = new Bar[]
+            column.Item().ShowEntire().Background(Colors.Grey.Lighten5)
+                .Border(1)
+                .BorderColor(Colors.Grey.Lighten2)
+                .Padding(15)
+                .Column(incidentColumn =>
                 {
-                    new() { Position = 1, Value = 2 },
-                    new() { Position = 2, Value = 3 },
-                    new() { Position = 3, Value = 8 },
-                    new() { Position = 4, Value = 13 },
-                    new() { Position = 5, Value = 17 },
-                    new() { Position = 6, Value = 17 },
-                    new() { Position = 7, Value = 32 },
-                    new() { Position = 8, Value = 42 },
-                };
+                    incidentColumn.Item().Row(row =>
+                    {
+                        row.AutoItem().AlignMiddle().Width(16).Svg(incidentIcon);
+                        row.ConstantItem(10);
+                        row.RelativeItem().Text(incident.Title)
+                            .FontSize(16)
+                            .SemiBold();
+                    });
 
-                foreach (var bar in bars)
-                {
-                    bar.FillColor = new Color(Colors.Grey.Medium.Hex);
-                    bar.LineWidth = 0;
-                    bar.Size = 0.5;
-                }
+                    incidentColumn.Item().Height(10);
 
-                plot.Add.Bars(bars);
-                Tick[] ticks = [
-                    new(1, "Other"),
-                    new(2, "C# 5"),
-                    new(3, "C# 6"),
-                    new(4, "C# 7"),
-                    new(5, "C# 8"),
-                    new(6, "C# 9"),
-                    new(7, "C# 10"),
-                    new(8, "C# 11")
-                ];
+                    incidentColumn.Item().Row(attributeRow =>
+                    {
+                        attributeRow.AutoItem()
+                            .Padding(5)
+                            .Width(110)
+                            .Background(this.GetSeverityColor(incident.Severity))
+                            .AlignCenter()
+                            .AlignMiddle()
+                            .Row(attRow =>
+                            {
+                                attRow.AutoItem().Width(20)
+                                    .Padding(2)
+                                    .AlignMiddle()
+                                    .Svg(whiteTaskLevel);
 
-                plot.Axes.Bottom.TickGenerator = new NumericManual(ticks);
-                plot.Axes.Bottom.MajorTickStyle.Length = 0;
-                plot.Axes.Bottom.TickLabelStyle.FontName = "Lato";
-                plot.Axes.Bottom.TickLabelStyle.FontSize = 16;
-                plot.Axes.Bottom.TickLabelStyle.OffsetY = 8;
-                plot.Grid.XAxisStyle.IsVisible = false;
+                                attRow.AutoItem()
+                                    .AlignMiddle()
+                                    .AlignCenter()
+                                    .Text(incident.Severity)
+                                    .FontColor(Colors.White)
+                                    .FontSize(16)
+                                    .SemiBold();
+                            });
 
-                plot.Axes.Margins(bottom: 0, top: 0.25f);
+                        attributeRow.RelativeItem();
 
-                return plot.GetSvgXml((int)size.Width, (int)size.Height);
-            });
+                        attributeRow.AutoItem()
+                            .Padding(5)
+                            .Width(130)
+                            .Background(this.GetStatusColor(incident.Status))
+                            .AlignCenter()
+                            .AlignMiddle()
+                            .Row(attRow =>
+                            {
+                                attRow.AutoItem().Width(20)
+                                    .Padding(2)
+                                    .AlignMiddle()
+                                    .Svg(whiteStatus);
+
+                                attRow.AutoItem()
+                                    .AlignMiddle()
+                                    .AlignCenter()
+                                    .Text(incident.Status)
+                                    .FontColor(Colors.White)
+                                    .FontSize(16)
+                                    .SemiBold();
+                            });
+                    });
+
+                    incidentColumn.Item().Height(10);
+
+                    if (incident.Resolution != null)
+                    {
+                        incidentColumn.Item().Background(Colors.Green.Lighten4)
+                            .Padding(10)
+                            .Text(text =>
+                            {
+                                text.Span("✓ Разрешен на: ").SemiBold().FontColor(Colors.Green.Medium).FontSize(14);
+                                text.Span(incident.ResolvedOn?.ToString(TicketTrail.Common.T.DateFormat)).FontSize(14);
+
+                                if (!string.IsNullOrEmpty(incident.Resolution))
+                                {
+                                    text.EmptyLine();
+                                    text.Span("Разрешение:\n").SemiBold().FontSize(14);
+                                    text.Span(incident.Resolution).FontSize(14);
+                                }
+                            });
+                    }
+                    else
+                    {
+                        incidentColumn.Item().Background(Colors.Orange.Lighten4)
+                            .Padding(10)
+                            .Text(text =>
+                            {
+                                text.Span("⚠ Неразрешен").SemiBold().FontColor(Colors.Orange.Medium).FontSize(14);
+                            });
+
+                        if (!string.IsNullOrEmpty(incident.Description))
+                        {
+                            incidentColumn.Item()
+                                .PaddingTop(5)
+                                .Text(text =>
+                                {
+                                    text.Span("Описание:\n").SemiBold().FontSize(14);
+                                    text.Span(incident.Description)
+                                        .FontSize(14);
+                                });
+                        }
+
+                        if (!string.IsNullOrEmpty(incident.RootCause))
+                        {
+                            incidentColumn.Item()
+                                .PaddingTop(10)
+                                .Text(text =>
+                                {
+                                    text.Span("Причина:\n").SemiBold().FontSize(14);
+                                    text.Span(incident.RootCause)
+                                        .FontSize(14);
+                                });
+                        }
+                    }
+                });
+
+            column.Item().Height(15);
+        }
     }
 
-    public async Task AddResolutionTimesFooter(RowDescriptor row)
+    public async Task AddAnalyzeIncidentsFooter(RowDescriptor row, SvgImage incidentIcon, SvgImage taskLevel, SvgImage status)
     {
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(incidentIcon);
+            col.Item().Text("Име на\nпроблема")
+                .FontSize(10)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
+
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(taskLevel);
+            col.Item().Text("Приоритет")
+                .FontSize(10)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
+
+        row.AutoItem().PaddingRight(20).Column(col =>
+        {
+            col.Item().Width(16).Svg(status);
+            col.Item().Text("Статус")
+                .FontSize(10)
+                .FontColor(Colors.Black)
+                .FontFamily("Helvetica Light");
+        });
     }
 
     public async Task AddPriorityDistribution(ColumnDescriptor column, List<Data.Ticket> tickets)
@@ -644,6 +946,16 @@ public class PDFSectionBuilder
         return plot.GetSvgXml((int)size.Width, (int)size.Height);
     }
 
+    private static string StripHtmlTags(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return input!;
+        }
+
+        return System.Text.RegularExpressions.Regex.Replace(input, "<.*?>", string.Empty);
+    }
+
     private string GetMonthName(int month)
     {
         return month switch
@@ -661,6 +973,28 @@ public class PDFSectionBuilder
             11 => "Ноември",
             12 => "Декември",
             _ => string.Empty,
+        };
+    }
+
+    private CustomColor GetSeverityColor(string? severity)
+    {
+        return severity?.ToLower() switch
+        {
+            "критичен" => CustomColor.FromHex("#e21838"),
+            "среден" => CustomColor.FromHex("#F2A354"),
+            "нисък" => CustomColor.FromHex("#8C8C8C"),
+            _ => CustomColor.FromHex("#539FE7"),
+        };
+    }
+
+    private CustomColor GetStatusColor(string? status)
+    {
+        return status?.ToLower() switch
+        {
+            "отворен" => CustomColor.FromHex("#68BDBF"),
+            "в процес" => CustomColor.FromHex("#F2A354"),
+            "затворен" => CustomColor.FromHex("#F07185"),
+            _ => CustomColor.FromHex("#539FE7"),
         };
     }
 }

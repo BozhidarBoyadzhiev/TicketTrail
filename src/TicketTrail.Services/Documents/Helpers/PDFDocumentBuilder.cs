@@ -39,6 +39,8 @@ public class PDFDocumentBuilder
     private readonly SvgImage incidentsCount;
     private readonly SvgImage ticketsCount;
     private readonly SvgImage allTasksCount;
+    private readonly SvgImage whiteTaskLevel;
+    private readonly SvgImage whiteStatus;
 
     public PDFDocumentBuilder()
     {
@@ -65,6 +67,8 @@ public class PDFDocumentBuilder
         this.incidentsCount = SvgImage.FromFile("PDFAssets/SVGs/icons//incidents-count.svg");
         this.ticketsCount = SvgImage.FromFile("PDFAssets/SVGs/icons/tickets-count.svg");
         this.allTasksCount = SvgImage.FromFile("PDFAssets/SVGs/icons/all-tasks-count.svg");
+        this.whiteTaskLevel = SvgImage.FromFile("PDFAssets/SVGs/icons/white-taskLevel.svg");
+        this.whiteStatus = SvgImage.FromFile("PDFAssets/SVGs/icons/white-status.svg");
     }
 
     public async Task CreateContentPage(
@@ -82,7 +86,7 @@ public class PDFDocumentBuilder
             {
                 _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(c => _ = sectionBuilder.AddProjectSummary(c, projects));
+                    .Column(c => _ = sectionBuilder.AddProjectSummary(c, projects, this.incidentName));
                 _ = this.AddProjectSummaryFooter(page, sectionBuilder);
             });
         }
@@ -110,13 +114,13 @@ public class PDFDocumentBuilder
             });
         }
 
-        if (model.IncludeResolutionTimes)
+        if (model.IncludeAnalyzeIncidents)
         {
             container.Page(page =>
             {
                 _ = this.ConfigurePage(page);
-                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(c => _ = sectionBuilder.AddResolutionTimes(c, incidents));
+                page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50).AlignCenter().AlignMiddle()
+                    .Column(c => _ = sectionBuilder.AddAnalyzeIncidents(c, incidents, this.incidentName, this.whiteTaskLevel, this.whiteStatus));
                 _ = this.AddResolutionTimesFooter(page, sectionBuilder);
             });
         }
@@ -387,7 +391,7 @@ public class PDFDocumentBuilder
         {
             column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                _ = sectionBuilder.AddResolutionTimesFooter(row);
+                _ = sectionBuilder.AddAnalyzeIncidentsFooter(row, this.incidentName, this.taskLevel, this.status);
                 _ = this.AddPageNumber(row);
             });
 
