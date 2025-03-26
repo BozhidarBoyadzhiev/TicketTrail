@@ -1,4 +1,16 @@
-﻿$(document).ready(function () {
+﻿function isValidFileName(fileName) {
+    const fileNameRegex = /^[a-zA-Z0-9]([a-zA-Z0-9\s_-]*[a-zA-Z0-9])?$/;
+
+    if (!fileName) return false;
+    if (fileName.length > 255) return false;
+
+    const invalidChars = /[<>:"/\\|?*]/;
+    if (invalidChars.test(fileName)) return false;
+
+    return fileNameRegex.test(fileName);
+}
+
+$(document).ready(function () {
     if (localStorage.getItem('scrollToBottom') === 'true') {
         setTimeout(function() {
             window.scrollTo(0, document.body.scrollHeight);
@@ -47,11 +59,13 @@
         let isValid = true;
         let errorMessages = [];
 
-        console.log($('input[type="checkbox"][name^="Include"]').map(function() { return this.checked; }).get());
-        
         if (!reportName) {
             isValid = false;
             errorMessages.push('Въведете име на отчета');
+            $('#reportName').addClass('is-invalid');
+        } else if (!isValidFileName(reportName)) {
+            isValid = false;
+            errorMessages.push('Невалидно име на файл. Използвайте букви, цифри, интервали, долни черти и тирета.');
             $('#reportName').addClass('is-invalid');
         } else {
             $('#reportName').removeClass('is-invalid');

@@ -80,13 +80,14 @@ public class PDFDocumentBuilder
         List<Data.Ticket> tickets,
         List<YearlyReportDataModel> yearlyData)
     {
+        projects.RemoveAt(0);
         if (model.IncludeProjectSummary)
         {
             container.Page(page =>
             {
                 _ = this.ConfigurePage(page);
                 page.Content().PaddingLeft(45).PaddingRight(45).PaddingTop(25).PaddingBottom(50)
-                    .Column(c => _ = sectionBuilder.AddProjectSummary(c, projects, this.incidentName));
+                    .Column(c => _ = sectionBuilder.AddProjectSummary(c, projects));
                 _ = this.AddProjectSummaryFooter(page, sectionBuilder);
             });
         }
@@ -350,7 +351,6 @@ public class PDFDocumentBuilder
         {
             column.Item().PaddingLeft(20).PaddingBottom(10).Row(row =>
             {
-                _ = sectionBuilder.AddProjectSummaryFooter(row);
                 _ = this.AddPageNumber(row);
             });
 
