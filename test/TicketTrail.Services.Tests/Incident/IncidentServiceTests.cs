@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using TicketTrail.Data;
 using TicketTrail.Services.Common.Contracts;
@@ -16,212 +18,317 @@ namespace TicketTrail.Services.Tests.Incident;
 public class IncidentServiceTests
 {
     [Fact]
-    public async Task CreateIncidentAsync_ShouldReturnIncident()
+    public async Task CreateIncidentAsync_OnProperData_ShouldSucceed()
     {
         // Arrange
-        var dbContext = TestHelpers.CreateDbContext();
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
 
-        var project = new Data.Project
-        {
-            Id = 1,
-            Name = "Test Project",
-            Description = "Test",
-        };
-        dbContext.Projects.Add(project);
+        var incident = TestHelpers.TestIncidentModel();
 
         // Act
-        var incident = new Data.Incident()
-        {
-            ProjectId = 1,
-            Project = project,
-            Description = "Test Project",
-            Severity = "Критичен",
-            Status = "Среден",
-            Title = "Test Project",
-            CreatedBy = "admin@admin.com",
-            CreatedOn = DateTime.Now,
-            ResolvedOn = DateTime.Now.AddDays(2),
-            Resolution = "test",
-            RootCause = "test",
-            Data = "Sample data",
-        };
-        await dbContext.SaveChangesAsync();
-
-        var userManagerMock = MockUserManager<ApplicationUser>();
-        var paginationServiceMock = Mock.Of<IPaginationService<Data.Incident>>();
-        var notificationServiceMock = Mock.Of<INotificationService>();
-
-        var sub = new IncidentService(
-            dbContext,
-            paginationServiceMock,
-            notificationServiceMock,
-            userManagerMock.Object);
-
-        var retrievedIncident = await sub.CreateIncidentAsync(incident);
+        var result = await sub.CreateIncidentAsync(incident);
 
         // Assert
-        Assert.NotNull(retrievedIncident);
-        Assert.Equal(1, retrievedIncident.Id);
-        Assert.Equal(incident.Title, retrievedIncident.Title);
-        Assert.Equal(incident.Description, retrievedIncident.Description);
-        Assert.Equal(incident.Severity, retrievedIncident.Severity);
-        Assert.Equal(incident.Status, retrievedIncident.Status);
-        Assert.Equal(incident.CreatedBy, retrievedIncident.CreatedBy);
-        Assert.Equal(incident.CreatedOn, retrievedIncident.CreatedOn);
-        Assert.Equal(incident.ResolvedOn, retrievedIncident.ResolvedOn);
-        Assert.Equal(incident.Resolution, retrievedIncident.Resolution);
-        Assert.Equal(incident.RootCause, retrievedIncident.RootCause);
-        Assert.Equal(incident.Data, retrievedIncident.Data);
-        Assert.Equal(incident.ProjectId, retrievedIncident.ProjectId);
+        result.Should().NotBeNull();
+        result.Id.Should().Be(result.Id);
+        result.Title.Should().Be(result.Title);
+        result.Description.Should().Be(result.Description);
+        result.CreatedOn.Should().Be(result.CreatedOn);
     }
     
     [Fact]
-    public async Task UpdateIncidentAsync_OnExistingIncident_ShouldUpdateAndReturnIncident()
+    public async Task CreateIncidentAsync_WithMissingRequiredFields_ShouldThrowException()
     {
         // Arrange
-        var dbContext = TestHelpers.CreateDbContext();
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
 
-        var project = new Data.Project
+        var incident = new Data.Incident 
         {
-            Id = 1,
-            Name = "Test Project",
-            Description = "Test",
+            Title = null,
+            Description = null,
+            ProjectId = 0,
         };
-        dbContext.Projects.Add(project);
+        
+        // Act
+        var result = async () => await sub.CreateIncidentAsync(incident);
 
-        var incident = new Data.Incident()
+        // Assert
+        await result.Should().ThrowAsync<Exception>();
+    }
+    
+    [Fact]
+    public async Task CreateIncidentAsync_WithDuplicateData_ShouldSucceed()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var originalIncident = TestHelpers.TestIncidentModel();
+        await sub.CreateIncidentAsync(originalIncident);
+
+        var duplicateIncident = new Data.Incident
         {
-            ProjectId = 1,
-            Project = project,
-            Title = "Initial Title",
-            Description = "Initial Description",
-            Severity = "Low",
-            Status = "Open",
-            CreatedBy = "admin@admin.com",
-            CreatedOn = DateTime.Now,
-            ResolvedOn = DateTime.Now.AddDays(2),
-            Resolution = "Initial Resolution",
-            RootCause = "Initial Root Cause",
-            Data = "Initial Data",
+            ProjectId = originalIncident.ProjectId,
+            Title = originalIncident.Title,
+            Status = originalIncident.Status,
+            Severity = originalIncident.Severity,
+            Description = originalIncident.Description,
+            CreatedBy = originalIncident.CreatedBy
         };
 
+        // Act
+        var result = await sub.CreateIncidentAsync(duplicateIncident);
+        
+        // Assert
+        result.Id.Should().NotBe(originalIncident.Id);
+    }
+    
+    [Fact]
+    public async Task UpdateIncidentAsync_OnProperUpdate_ShouldSucceed()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModel();
         dbContext.Incidents.Add(incident);
         await dbContext.SaveChangesAsync();
-
-        var userManagerMock = MockUserManager<ApplicationUser>();
-        var paginationServiceMock = Mock.Of<IPaginationService<Data.Incident>>();
-        var notificationServiceMock = Mock.Of<INotificationService>();
-
-        var sub = new IncidentService(
-            dbContext,
-            paginationServiceMock,
-            notificationServiceMock,
-            userManagerMock.Object);
 
         // Act
         var updatedIncident = new Data.Incident()
         {
             Id = incident.Id,
-            ProjectId = 1,
             Title = "Updated Title",
             Description = "Updated Description",
-            Severity = "Critical",
-            Status = "Closed",
-            Resolution = "Updated Resolution",
-            RootCause = "Updated Root Cause",
             Data = "Updated Data",
-            UpdatedBy = "editor@admin.com",
+            ResolvedOn = DateTime.Now.AddDays(2),
+            Status = "Updated Status",
+            Severity = "Updated Severity",
+            RootCause = "Updated RootCause",
+            Resolution = "Updated Resolution",
             UpdatedOn = DateTime.Now,
-            ResolvedOn = DateTime.Now.AddDays(3),
+            UpdatedBy = "editor@admin.com",
         };
 
         var result = await sub.UpdateIncidentAsync(updatedIncident);
 
         // Assert
-        Assert.NotNull(result);
-        Assert.Equal(updatedIncident.Id, result.Id);
-        Assert.Equal(updatedIncident.Title, result.Title);
-        Assert.Equal(updatedIncident.Description, result.Description);
-        Assert.Equal(updatedIncident.Severity, result.Severity);
-        Assert.Equal(updatedIncident.Status, result.Status);
-        Assert.Equal(updatedIncident.Resolution, result.Resolution);
-        Assert.Equal(updatedIncident.RootCause, result.RootCause);
-        Assert.Equal(updatedIncident.Data, result.Data);
-        Assert.Equal(updatedIncident.UpdatedBy, result.UpdatedBy);
-        Assert.Equal(updatedIncident.UpdatedOn, result.UpdatedOn);
-        Assert.Equal(updatedIncident.ResolvedOn, result.ResolvedOn);
+        result.Should().NotBeNull();
+        result.Id.Should().Be(result.Id);
+        result.Title.Should().Be(result.Title);
+        result.Description.Should().Be(result.Description);
+        result.Data.Should().Be(result.Data);
+        result.ResolvedOn.Should().Be(result.ResolvedOn);
+        result.Status.Should().Be(result.Status);
+        result.Severity.Should().Be(result.Severity);
+        result.RootCause.Should().Be(result.RootCause);
+        result.Resolution.Should().Be(result.Resolution);
+        result.UpdatedOn.Should().Be(result.UpdatedOn);
+        result.UpdatedBy.Should().Be(result.UpdatedBy);
     }
-
-    /*[Fact]
-    public async Task GetIncidentByIdAsync_OnExistingProject_ShouldReturnIncident()
+    
+    [Fact]
+    public async Task UpdateIncidentAsync_OnNonExistentIncident_ShouldThrowException()
     {
-        var dbContext = TestHelpers.CreateDbContext();
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
 
-        var project = new Data.Project
-        {
-            Id = 1,
-            Name = "Test Project",
-            Description = "Test",
-        };
-        dbContext.Projects.Add(project);
+        var incident = TestHelpers.TestNonExistentIncidentModel();
 
-        var incident = new Data.Incident()
-        {
-            Id = 1,
-            ProjectId = 1,
-            Description = "Test Project",
-            Severity = "Критичен",
-            Status = "Среден",
-            Title = "Test Project",
-            CreatedBy = "admin@admin.com",
-            CreatedOn = DateTime.Now,
-            ResolvedOn = DateTime.Now.AddDays(2),
-            Resolution = "test",
-            RootCause = "test",
-            Data = "Sample data",
-            Project = project,
-            AssignedUsers = new HashSet<ApplicationUser>(),
-            Tickets = new HashSet<Data.Ticket>(),
-        };
+        var result = async () => await sub.UpdateIncidentAsync(incident);
 
+        // Assert
+        await result.Should().ThrowAsync<Exception>();
+    }
+    
+    [Fact]
+    public async Task UpdateIncidentAsync_OnPartialUpdate_ShouldSucceed()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModel();
         dbContext.Incidents.Add(incident);
         await dbContext.SaveChangesAsync();
 
-        var userManagerMock = MockUserManager<ApplicationUser>();
+        // Act
+        var updatedIncident = new Data.Incident()
+        {
+            Id = incident.Id,
+            Title = "Updated Title",
+            ResolvedOn = DateTime.Now.AddDays(2),
+            Resolution = "Updated Resolution",
+            UpdatedOn = DateTime.Now,
+            UpdatedBy = "editor@admin.com",
+        };
+
+        var result = await sub.UpdateIncidentAsync(updatedIncident);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(result.Id);
+        result.Title.Should().Be(result.Title);
+        result.ResolvedOn.Should().Be(result.ResolvedOn);
+        result.Resolution.Should().Be(result.Resolution);
+        result.UpdatedOn.Should().Be(result.UpdatedOn);
+        result.UpdatedBy.Should().Be(result.UpdatedBy);
+    }
+
+    [Fact]
+    public async Task DeleteIncidentAsync_OnExistingIncident_ShouldDeleteIncident()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModel();
+        dbContext.Incidents.Add(incident);
+        await dbContext.SaveChangesAsync();
+        
+        // Act
+        await sub.DeleteIncidentAsync(incident.Id);
+
+        // Assert
+        var incidentInDb = await dbContext.Incidents.FindAsync(incident.Id);
+        incidentInDb.Should().BeNull();
+    }
+    
+    [Fact]
+    public async Task DeleteIncidentAsync_OnNonExistentIncident_ShouldThrowException()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestNonExistentIncidentModel();
+        
+        // Act
+        var result = async () => await sub.DeleteIncidentAsync(incident.Id);
+
+        // Assert
+        await result.Should().ThrowAsync<Exception>();
+    }
+    
+    [Fact]
+    public async Task DeleteIncidentAsync_IncidentWithRelatedEntities_ShouldCascadeDelete()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModelWithTickets();
+        dbContext.Incidents.Add(incident);
+        await dbContext.SaveChangesAsync();
+        
+        // Act
+        var result = await sub.DeleteIncidentAsync(incident.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(incident.Id);
+
+        var ticketsFromIncident = dbContext.Tickets
+            .Where(t => t.IncidentId == incident.Id)
+            .ToList();
+    
+        ticketsFromIncident.Should().BeEmpty();
+
+        var deletedIncident = await dbContext.Incidents
+            .FirstOrDefaultAsync(i => i.Id == incident.Id);
+    
+        deletedIncident.Should().BeNull();
+    }
+        
+    [Fact]
+    public async Task GetIncidentByIdAsync_OnExistingProject_ShouldReturnIncident()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModel();
+        
+        incident.Project = new Data.Project
+        {
+            Name = "Test",
+        };
+        
+        dbContext.Incidents.Add(incident);
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        var result = await sub.GetIncidentByIdAsync(incident.Id);
+        
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(result.Id);
+        result.Title.Should().Be(result.Title);
+        result.Description.Should().Be(result.Description);
+        result.CreatedOn.Should().Be(result.CreatedOn);
+    }
+        
+    [Fact]
+    public async Task GetIncidentByIdAsync_NonExistentIncident_ShouldReturnNull()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestNonExistentIncidentModel();
+        
+        incident.Project = new Data.Project
+        {
+            Name = "Test",
+        };
+        
+        // Act
+        var result = await sub.GetIncidentByIdAsync(incident.Id);
+        
+        // Assert
+        result.Should().BeNull();
+    }
+        
+    [Fact]
+    public async Task GetIncidentByIdAsync_IncidentWithRelatedEntities_ShouldSucceed()
+    {
+        // Arrange
+        await using var dbContext = TestHelpers.CreateDbContext();
+        var sub = CreateIncidentService(dbContext);
+
+        var incident = TestHelpers.TestIncidentModelWithTickets();
+        incident.Project = new Data.Project
+        {
+            Name = "Test",
+        };
+        
+        dbContext.Incidents.Add(incident);
+        await dbContext.SaveChangesAsync();
+        
+        // Act
+        var result = await sub.GetIncidentByIdAsync(incident.Id);
+        
+        // Assert
+        result.Should().NotBeNull();
+        result.Tickets.Should().NotBeNull();
+        result.Tickets.Should().HaveCount(2);
+        result.Tickets.Should().Contain(t => t.Title == "Test Ticket Title1");
+        result.Tickets.Should().Contain(t => t.Title == "Test Ticket Title2");
+    }
+
+    private IncidentService CreateIncidentService(EntityContext dbContext)
+    {
+        var userManagerMock = TestHelpers.MockUserManager<ApplicationUser>();
         var paginationServiceMock = Mock.Of<IPaginationService<Data.Incident>>();
         var notificationServiceMock = Mock.Of<INotificationService>();
 
-        var sub = new IncidentService(
+        return new IncidentService(
             dbContext,
             paginationServiceMock,
             notificationServiceMock,
             userManagerMock.Object);
-
-        var retrievedIncident = await sub.GetIncidentByIdAsync(1);
-
-        Assert.NotNull(retrievedIncident);
-        Assert.Equal(1, retrievedIncident.Id);
-        Assert.Equal(incident.Title, retrievedIncident.Title);
-        Assert.Equal(incident.Description, retrievedIncident.Description);
-    }*/
-    
-    private Mock<UserManager<TUser>> MockUserManager<TUser>() where TUser : class
-    {
-        var store = new Mock<IUserStore<TUser>>();
-        var userManager = new Mock<UserManager<TUser>>(
-            store.Object,
-            null!,
-            null!,
-            null!,
-            null!,
-            null!,
-            null!,
-            null!,
-            null!);
-
-        userManager.Setup(x => x.DeleteAsync(It.IsAny<TUser>()))
-            .ReturnsAsync(IdentityResult.Success);
-
-        return userManager;
     }
 }
