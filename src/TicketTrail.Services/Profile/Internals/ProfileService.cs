@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TicketTrail.Common;
 using TicketTrail.Data;
 using TicketTrail.Services.AuditLog.Contracts;
 using TicketTrail.Services.Common.Contracts;
@@ -85,34 +86,35 @@ internal class ProfileService : IProfileService
         return (true, Enumerable.Empty<IdentityError>());
     }
 
-    public async Task<IEnumerable<UserDto>> GetAllUsersWithDetailsAsync()
+    public async Task<PageResult<UserDto>> GetPagedUsersAsync(PaginationModel paginationParams)
     {
-        var users = this.userManager.Users.ToList();
-        var userDtos = new List<UserDto>();
+        var query = this.userManager.Users.AsQueryable();
 
-        foreach (var user in users)
+        var pagedUsers = await this.paginationService.GetPagedAsync(query, paginationParams);
+
+        var userViewModels = new List<UserDto>();
+        foreach (var user in pagedUsers.Items!)
         {
             var role = await this.userManager.GetRolesAsync(user);
             var lastLogin = await this.auditLogService.GetLastActionTimestampAsync(user.Email!, "Login");
 
-            userDtos.Add(new UserDto
+            userViewModels.Add(new UserDto
             {
                 Id = user.Id,
                 Email = user.Email,
-                Role = role,
-                CreatedOn = user.CreatedOn,
-                LastLogin = lastLogin,
+                Role = string.Join(", ", role),
+                CreatedOn = user.CreatedOn.ToString(T.DateFormat),
+                LastLogin = lastLogin?.ToString(T.DateFormat),
             });
         }
 
-        return userDtos;
-    }
-
-    public async Task<PageResult<ApplicationUser>> GetPagedLogsAsync(PaginationModel paginationParams)
-    {
-        var query = this.userManager.Users;
-
-        return await this.paginationService.GetPagedAsync(query, paginationParams);
+        return new PageResult<UserDto>
+        {
+            Items = userViewModels,
+            CurrentPage = pagedUsers.CurrentPage,
+            TotalPages = pagedUsers.TotalPages,
+            TotalItems = pagedUsers.TotalItems,
+        };
     }
 
     public async Task<(bool Success, string ErrorMessage)> UpdateUserAsync(Guid userId, string? newEmail, string? newPassword, string? newRole)
@@ -124,21 +126,6 @@ internal class ProfileService : IProfileService
         }
 
         using var transaction = await this.dbContext.Database.BeginTransactionAsync();
-
-        if (!string.IsNullOrEmpty(newEmail) && newEmail != user.Email)
-        {
-            var existingUser = await this.userManager.FindByEmailAsync(newEmail);
-            if (existingUser != null && existingUser.Id != userId)
-            {
-                return (false, TicketTrail.Common.Profile.EmailAlreadyInUseErrorMessage);
-            }
-
-            await this.dbContext.Database.ExecuteSqlRawAsync(
-                "UPDATE AspNetUsers SET Email = {0}, NormalizedEmail = {1}, UserName = {0}, NormalizedUserName = {1} WHERE Id = {2}",
-                newEmail,
-                newEmail.ToUpper(),
-                userId.ToString());
-        }
 
         if (!string.IsNullOrEmpty(newPassword))
         {
@@ -158,6 +145,21 @@ internal class ProfileService : IProfileService
 
                 await this.userManager.AddToRoleAsync(user, newRole);
             }
+        }
+
+        if (!string.IsNullOrEmpty(newEmail) && newEmail != user.Email)
+        {
+            var existingUser = await this.userManager.FindByEmailAsync(newEmail);
+            if (existingUser != null && existingUser.Id != userId)
+            {
+                return (false, TicketTrail.Common.Profile.EmailAlreadyInUseErrorMessage);
+            }
+
+            await this.dbContext.Database.ExecuteSqlRawAsync(
+                "UPDATE AspNetUsers SET Email = {0}, NormalizedEmail = {1}, UserName = {0}, NormalizedUserName = {1} WHERE Id = {2}",
+                newEmail,
+                newEmail.ToUpper(),
+                userId.ToString());
         }
 
         await transaction.CommitAsync();

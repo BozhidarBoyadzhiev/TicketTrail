@@ -24,7 +24,9 @@ namespace TicketTrail.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<ApplicationUser>().HasAlternateKey(u => u.Email);
+            builder.Entity<ApplicationUser>()
+                .HasIndex(u => u.Email)
+                .IsUnique();
 
             builder.ApplyConfigurationsFromAssembly(typeof(EntityContext).Assembly);
         }

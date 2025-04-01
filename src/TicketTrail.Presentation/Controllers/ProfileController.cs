@@ -139,23 +139,17 @@ public class ProfileController : Controller
     [HttpGet("/manage-users")]
     public async Task<IActionResult> Read([FromQuery] PaginationModel paginationParams)
     {
-        var userDtos = await this.profileService.GetAllUsersWithDetailsAsync();
-        var pagedResult = await this.profileService.GetPagedLogsAsync(paginationParams);
+        var pagedResult = await this.profileService.GetPagedUsersAsync(paginationParams);
 
-        var viewModels = userDtos.Select(dto => new UsersTableViewModel
+        var users = new UsersViewModel
         {
-            Id = dto.Id,
-            Email = dto.Email,
-            Role = string.Join(", ", dto.Role!),
-            CreatedOn = dto.CreatedOn?.ToString(T.DateFormat) ?? "---",
-            LastLogin = dto.LastLogin?.ToString(T.DateFormat) ?? "---",
-            IsActive = dto.LastLogin.HasValue,
+            Users = pagedResult.Items,
             CurrentPage = pagedResult.CurrentPage,
             TotalPages = pagedResult.TotalPages,
             ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString(),
-        });
+        };
 
-        return this.View(viewModels);
+        return this.View(users);
     }
 
     [Breadcrumb("UpdateUser")]

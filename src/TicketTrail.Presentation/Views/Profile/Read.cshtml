@@ -1,14 +1,14 @@
 ﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using TicketTrail.Presentation.Helpers
-@model IEnumerable<UsersTableViewModel>
+@model UsersViewModel
 
 @{
     Layout = "_Layout";
     var paginationModel = new PaginationViewModel
     {
-        CurrentPage = Model.First().CurrentPage,
-        TotalPages = Model.First().TotalPages,
-        ActionName = Model.First().ActionName,
+        CurrentPage = Model.CurrentPage,
+        TotalPages = Model.TotalPages,
+        ActionName = Model.ActionName,
     };
 }
 
@@ -42,7 +42,7 @@
                 </tr>
                 </thead>
                 <tbody class="text-center">
-                @foreach (var user in Model)
+                @foreach (var user in Model.Users!)
                 {
                     <tr>
                         <td class="text-muted">@user.Email</td>
