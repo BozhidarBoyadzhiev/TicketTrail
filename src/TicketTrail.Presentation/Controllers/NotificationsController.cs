@@ -118,9 +118,10 @@ public class NotificationsController : Controller
         var type = notification.Type switch
         {
             NotificationType.IncidentUpdated or
+                NotificationType.MarkedForReview or
                 NotificationType.NewIncidentCreated =>
                 notification.IncidentId.HasValue
-                    ? $"/{notification.Project?.Name}/incidents/view?incidentId={notification.IncidentId}"
+                    ? $"/projects/{notification.ProjectId}/incidents/{notification.IncidentId}"
                     : "#",
 
             NotificationType.NewTicketCreated or
@@ -131,12 +132,12 @@ public class NotificationsController : Controller
                 NotificationType.UpdateTicket or
                 NotificationType.NewCommentAdded =>
                 notification.TicketId.HasValue
-                    ? $"/{notification.Project?.Name}/{notification.Incident?.Title}/tickets/view?ticketId={notification.TicketId}"
+                    ? $"/projects/{notification.ProjectId}/incidents/{notification.IncidentId}/tickets/{notification.TicketId}"
                     : "#",
 
             NotificationType.NewProjectCreated or
                 NotificationType.ProjectUpdated =>
-                notification.ProjectId.HasValue ? $"/projects/view?projectId={notification.ProjectId}" : "#",
+                notification.ProjectId.HasValue ? $"/projects/{notification.ProjectId}" : "#",
 
             _ => "#",
         };

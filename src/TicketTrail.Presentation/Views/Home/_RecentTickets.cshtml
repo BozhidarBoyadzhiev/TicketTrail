@@ -32,8 +32,8 @@
                     <td>@(ticket.UpdatedOn?.ToString(@T.DateFormat) ?? "---")</td>
                     <td>@ticket.DueTo?.ToString(@T.DateFormat)</td>
                     <td>
-                        <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@ticket.ProjectName" asp-route-ticketId="@ticket.Id"
-                           asp-route-incidentName="@ticket.IncidentName"
+                        <a asp-action="Read" asp-controller="Tickets" asp-route-projectId="@ticket.ProjectId" asp-route-ticketId="@ticket.Id"
+                           asp-route-incidentId="@ticket.IncidentId"
                            class="btn btn-sm btn-read">
                             <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
                         </a>

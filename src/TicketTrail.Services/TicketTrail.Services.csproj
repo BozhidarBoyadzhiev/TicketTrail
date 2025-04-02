@@ -20,8 +20,4 @@
         </PackageReference>
     </ItemGroup>
 
-    <ItemGroup>
-      <PackageReference Include="Essentials" Version="0.0.10" />
-    </ItemGroup>
-
 </Project>

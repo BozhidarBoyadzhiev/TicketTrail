@@ -6,7 +6,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -50,10 +49,8 @@ public class TicketsController : Controller
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("Tickets")]
-    [HttpGet("{projectName}/{incidentName}/tickets")]
+    [HttpGet("projects/{projectId}/incidents/{incidentId}/tickets")]
     public async Task<IActionResult> Tickets(
-        string projectName,
-        string incidentName,
         long incidentId,
         long projectId,
         [FromQuery] PaginationModel paginationParams,
@@ -74,9 +71,7 @@ public class TicketsController : Controller
             ActionName = this.ControllerContext.RouteData.Values["action"]!.ToString()!,
             RouteValues = new Dictionary<string, string>
             {
-                { "projectName", projectName },
                 { "projectId", projectId.ToString() },
-                { "incidentName", incidentName },
                 { "incidentId", incidentId.ToString() },
             },
         };
@@ -90,9 +85,7 @@ public class TicketsController : Controller
             }
         }
 
-        this.ViewBag.IncidentName = incidentName;
         this.ViewBag.IncidentId = incidentId;
-        this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
         this.ViewBag.CurrentFilter = filterModel;
         this.ViewBag.PaginationModel = paginationViewModel;
@@ -106,8 +99,8 @@ public class TicketsController : Controller
 
     [Authorize]
     [Breadcrumb("ViewTicket")]
-    [HttpGet("{projectName}/{incidentName}/tickets/view")]
-    public async Task<IActionResult> Read(string projectName, string incidentName, long ticketId)
+    [HttpGet("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}")]
+    public async Task<IActionResult> Read(long incidentId, long projectId, long ticketId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
@@ -138,6 +131,8 @@ public class TicketsController : Controller
         {
             Id = (int)ticketDb.Id,
             ProjectId = (int)ticketDb.ProjectId,
+            ProjectName = ticketDb.Project!.Name,
+            IncidentName = ticketDb.Incident!.Title,
             Title = ticketDb.Title,
             Description = ticketDb.Description,
             Status = ticketDb.Status,
@@ -148,8 +143,6 @@ public class TicketsController : Controller
             UpdatedOn = ticketDb.UpdatedOn,
             UpdatedBy = ticketDb.UpdatedBy,
             MarkedForReview = ticketDb.MarkForReview,
-            ProjectName = projectName,
-            IncidentName = incidentName,
             IncidentId = ticketDb.IncidentId,
             Comments = allComments,
             AssignedUserEmails = (ticketDb.AssignedUsers?
@@ -173,11 +166,9 @@ public class TicketsController : Controller
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("CreateTicket")]
-    [HttpGet("{projectName}/{incidentName}/tickets/create")]
-    public async Task<IActionResult> Create(string projectName, string incidentName, long projectId, long incidentId)
+    [HttpGet("projects/{projectId}/incidents/{incidentId}/tickets/create")]
+    public async Task<IActionResult> Create(long projectId, long incidentId)
     {
-        var projectDb = await this.projectService.GetProjectByIdAsync(projectId);
-
         var users = await this.userManager.Users.ToListAsync();
         var userSelectList = users.Select(u => new SelectListItem
         {
@@ -189,8 +180,6 @@ public class TicketsController : Controller
         {
             ProjectId = projectId,
             IncidentId = incidentId,
-            ProjectName = projectName,
-            IncidentName = incidentName,
             AvailableUsers = userSelectList,
         };
 
@@ -200,8 +189,8 @@ public class TicketsController : Controller
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [Breadcrumb("UpdateTicket")]
     [Authorize(Policy = DefaultPolicies.AdminPolicy)]
-    [HttpGet("{projectName}/{incidentName}/tickets/update")]
-    public async Task<IActionResult> Update(string projectName, string incidentName, long ticketId)
+    [HttpGet("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/update")]
+    public async Task<IActionResult> Update(long projectId, long incidentId, long ticketId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         var ticketDb = await this.ticketService.GetTicketByIdAsync(ticketId);
@@ -221,8 +210,7 @@ public class TicketsController : Controller
             Status = ticketDb.Status,
             Priority = ticketDb.Priority!,
             DueTo = ticketDb.DueTo,
-            ProjectName = projectName,
-            IncidentName = incidentName,
+            IncidentId = ticketDb.IncidentId,
             AssignedUserEmails = (ticketDb.AssignedUsers?.Select(u => u.Email).ToList() ?? new List<string?>())!,
             ExistingAttachments = ticketDb.Attachments?
                 .Select(a => new TicketAttachmentViewModel
@@ -270,9 +258,9 @@ public class TicketsController : Controller
     }
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
-    [HttpPost("{projectName}/{incidentName}/tickets/create")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/create")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(TicketViewModel viewModel, string projectName, string incidentName, long projectId, long incidentId)
+    public async Task<IActionResult> Create(TicketViewModel viewModel, long projectId, long incidentId)
     {
         if (!this.ModelState.IsValid)
         {
@@ -319,13 +307,13 @@ public class TicketsController : Controller
 
         await this.ticketService.CreateTicketAsync(ticket, viewModel.Attachments);
 
-        return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, incidentId, projectId });
+        return this.RedirectToAction(nameof(this.Tickets), new { incidentId, projectId });
     }
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
-    [HttpPost("{projectName}/{incidentName}/tickets/update")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/update")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(TicketViewModel viewModel, string projectName, string incidentName, long ticketId)
+    public async Task<IActionResult> Update(TicketViewModel viewModel, long projectId, long incidentId, long ticketId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
 
@@ -369,20 +357,20 @@ public class TicketsController : Controller
             if (sourcePage == "Read")
             {
                 this.TempData["TicketSourcePage"] = string.Empty;
-                return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+                return this.RedirectToAction(nameof(this.Read), new { ticketId });
             }
         }
 
         this.TempData["TicketSourcePage"] = string.Empty;
         this.TempData["TicketMessageText"] = Common.Ticket.UpdateOfTicketSuccessMessage;
         this.TempData["TicketMessageVariant"] = "success";
-        return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
+        return this.RedirectToAction(nameof(this.Tickets), new { ticket!.IncidentId, ticket!.ProjectId });
     }
 
     [Authorize]
-    [HttpPost("{projectName}/{incidentName}/tickets/mark-for-review")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/mark-for-review")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MarkForReview(string projectName, string incidentName, long ticketId)
+    public async Task<IActionResult> MarkForReview(long projectId, long incidentId, long ticketId)
     {
         var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
         if (ticket == null)
@@ -394,19 +382,19 @@ public class TicketsController : Controller
 
         await this.ticketService.MarkForReview(user!.Email!, ticketId);
 
-        return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+        return this.RedirectToAction(nameof(this.Read), new { ticketId });
     }
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
-    [HttpPost("{projectName}/{incidentName}/tickets/delete")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string projectName, string incidentName, long ticketId)
+    public async Task<IActionResult> Delete(long projectId, long incidentId, long ticketId)
     {
         var ticket = await this.ticketService.GetTicketByIdAsync(ticketId);
 
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
+            return this.RedirectToAction(nameof(this.Tickets), new { incidentId, projectId });
         }
 
         await this.auditLogService.RecordDeleteAuditLogAsync<Ticket>(this, ticketId);
@@ -426,17 +414,17 @@ public class TicketsController : Controller
             }
         }
 
-        return this.RedirectToAction(nameof(this.Tickets), new { projectName, incidentName, ticket!.IncidentId, ticket!.ProjectId });
+        return this.RedirectToAction(nameof(this.Tickets), new { incidentId, projectId });
     }
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
-    [HttpPost("{projectName}/{incidentName}/tickets/post-comment")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/post-comment")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> PostAComment(CommentViewModel viewModel, string projectName, string incidentName, long ticketId)
+    public async Task<IActionResult> PostAComment(CommentViewModel viewModel, long projectId, long incidentId, long ticketId)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+            return this.RedirectToAction(nameof(this.Read), new { ticketId });
         }
 
         var user = await this.userManager.GetUserAsync(this.User);
@@ -463,7 +451,7 @@ public class TicketsController : Controller
 
         await this.ticketService.PostACommentAsync(comment);
 
-        return this.RedirectToAction(nameof(this.Read), new { projectName, incidentName, ticketId });
+        return this.RedirectToAction(nameof(this.Read), new { ticketId });
     }
 
     private string GetContentType(string path)

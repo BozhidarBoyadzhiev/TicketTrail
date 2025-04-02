@@ -41,7 +41,7 @@ public class CalendarService : ICalendarService
                 Title = i.Title,
                 Severity = i.Severity,
                 Status = i.Status,
-                ProjectName = i.Project!.Name,
+                ProjectId = i.ProjectId,
             })
             .ToListAsync();
 
@@ -58,8 +58,8 @@ public class CalendarService : ICalendarService
                 Title = t.Title,
                 Priority = t.Priority,
                 Status = t.Status,
-                ProjectName = t.Project!.Name,
-                IncidentName = t.Incident!.Title,
+                ProjectId = t.ProjectId,
+                IncidentId = (long)t.IncidentId!,
             })
             .ToListAsync();
 

@@ -8,8 +8,7 @@
         <h2 class="form-header">@Ticket.TicketHeaderCreateFormText - @Model.IncidentName</h2>
         <hr />
         <form asp-action="Create" asp-controller="Tickets" method="post" enctype="multipart/form-data"
-              asp-route-projectName="@Model.ProjectName" asp-route-projectId="@Model.ProjectId"
-              asp-route-incidentName="@Model.IncidentName" asp-route-incidentId="@Model.IncidentId">
+              asp-route-projectId="@Model.ProjectId" asp-route-incidentId="@Model.IncidentId">
             <div asp-validation-summary="ModelOnly" class="form-error"></div>
             <input type="hidden" asp-for="ProjectId">
 

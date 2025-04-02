@@ -2,8 +2,7 @@
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
-using Essentials.Results;
-using Microsoft.Extensions.Logging;
+using Karagogov.DevToolkit.Results;
 using Microsoft.Extensions.Options;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;

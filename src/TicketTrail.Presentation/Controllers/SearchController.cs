@@ -61,6 +61,7 @@ public class SearchController : Controller
                 Id = i.Id,
                 Title = i.Title,
                 Description = StripHTML(i.Description!),
+                ProjectId = i.ProjectId,
                 ProjectName = i.Project!.Name,
             }).ToList();
         }
@@ -72,6 +73,8 @@ public class SearchController : Controller
                 Id = t.Id,
                 Title = t.Title,
                 Description = StripHTML(t.Description!),
+                ProjectId = t.ProjectId,
+                IncidentId = t.IncidentId,
                 ProjectName = t.Project!.Name,
                 IncidentName = t.Incident!.Title,
             }).ToList();
@@ -115,7 +118,7 @@ public class SearchController : Controller
                 type = "Incident",
                 value = incident.Title,
                 id = incident.Id,
-                projectname = incident.Project!.Name,
+                projectid = incident.ProjectId,
             });
         }
 
@@ -126,8 +129,8 @@ public class SearchController : Controller
                 type = "Ticket",
                 value = ticket.Title,
                 id = ticket.Id,
-                projectname = ticket.Project!.Name,
-                incidentname = ticket.Incident!.Title,
+                projectid = ticket.ProjectId,
+                incidentid = ticket.IncidentId,
             });
         }
 

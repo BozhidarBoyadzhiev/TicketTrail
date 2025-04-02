@@ -13,7 +13,7 @@
                 @foreach (var incident in Model)
                 {
                     <li class="nav-item">
-                        <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@incident.ProjectName" asp-route-incidentId="@incident.Id"
+                        <a asp-action="Read" asp-controller="Incident" asp-route-projectId="@incident.ProjectId" asp-route-incidentId="@incident.Id"
                            class="nav-link">
                             @incident.Title
                         </a>

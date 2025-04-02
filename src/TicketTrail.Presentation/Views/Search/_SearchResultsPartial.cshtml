@@ -23,7 +23,7 @@
 {
     @foreach (var incident in Model.Incidents)
     {
-        <a asp-controller="Incident" asp-action="Read" asp-route-projectName="@incident.ProjectName" asp-route-incidentId="@incident.Id"
+        <a asp-controller="Incident" asp-action="Read" asp-route-projectId="@incident.ProjectId" asp-route-incidentId="@incident.Id"
            class="list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm">
             <div class="d-flex align-items-center">
                 <div class="p-3 text-danger d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
@@ -43,7 +43,7 @@
 {
     @foreach (var ticket in Model.Tickets)
     {
-        <a asp-controller="Tickets" asp-action="Read" asp-route-projectName="@ticket.ProjectName" asp-route-incidentName="@ticket.IncidentName" asp-route-ticketId="@ticket.Id"
+        <a asp-controller="Tickets" asp-action="Read" asp-route-projectId="@ticket.ProjectId" asp-route-incidentId="@ticket.IncidentId" asp-route-ticketId="@ticket.Id"
            class="list-group-item list-group-item-action p-0 border rounded mb-2 shadow-sm">
             <div class="d-flex align-items-center">
                 <div class="p-3 text-success d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">

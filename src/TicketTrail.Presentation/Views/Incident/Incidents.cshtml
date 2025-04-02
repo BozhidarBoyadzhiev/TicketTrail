@@ -88,26 +88,25 @@
                         <td class="text-muted font-weight-bold">@(incident.UpdatedBy ?? "---")</td>
                         <td>
                             <div class="d-flex justify-content-center gap-2">
-                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@ViewBag.ProjectId" 
-                                   asp-route-incidentId="@incident.Id" asp-route-incidentName="@incident.Title"
+                                <a asp-action="Tickets" asp-controller="Tickets" asp-route-projectId="@incident.ProjectId" asp-route-incidentId="@incident.Id"
                                    class="btn btn-sm btn-info" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageTicketsButtonText">
                                     <i class="mdi mdi-ticket"></i>
                                 </a>
 
-                                <a asp-action="Read" asp-route-projectName="@ViewBag.ProjectName" asp-route-incidentId="@incident.Id"
+                                <a asp-action="Read" asp-route-projectId="@incident.ProjectId" asp-route-incidentId="@incident.Id"
                                    class="btn btn-sm btn-read" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.ReadButtonText">
                                     <i class="mdi mdi-eye"></i>
                                 </a>
 
                                 <a asp-controller="Incident" asp-action="Update" 
-                                   asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@ViewBag.ProjectId" 
+                                   asp-route-projectId="@incident.ProjectId" 
                                    asp-route-incidentId="@incident.Id"
                                    class="btn btn-sm btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="@T.EditButtonText">
                                     <i class="mdi mdi-pencil"></i>
                                 </a>
 
                                 <form asp-action="Delete" method="post"
-                                      asp-route-projectName="@ViewBag.ProjectName" asp-route-projectId="@ViewBag.ProjectId"
+                                      asp-route-projectId="@incident.ProjectId"
                                       asp-route-incidentId="@incident.Id"
                                       onsubmit="return confirmDelete(event,
                                           '@Html.Raw(Admin.DeleteConfirmationMessage)',

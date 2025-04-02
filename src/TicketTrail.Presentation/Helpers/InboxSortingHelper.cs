@@ -154,7 +154,7 @@ public static class InboxSortingHelper
         {
             Id = incident.Id,
             Title = incident.Title,
-            ProjectName = incident.Project!.Name,
+            ProjectId = incident.ProjectId,
             Severity = incident.Severity,
             Status = incident.Status,
             CreatedOn = incident.CreatedOn,
@@ -168,8 +168,8 @@ public static class InboxSortingHelper
         {
             Id = ticket.Id,
             Title = ticket.Title,
-            ProjectName = ticket.Project!.Name,
-            IncidentName = ticket.Incident!.Title,
+            ProjectId = ticket.ProjectId,
+            IncidentId = ticket.IncidentId,
             Priority = ticket.Priority,
             Status = ticket.Status,
             MarkedForReview = ticket.MarkForReview,

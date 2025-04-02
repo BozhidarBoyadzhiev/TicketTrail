@@ -104,11 +104,11 @@
                     daysData[dateKey] = {
                         date: createdDate,
                         incidentCount: 0,
-                        createdTicketCount: 0, // Renamed to createdTicketCount
-                        dueTicketCount: 0,     // Added dueTicketCount
+                        createdTicketCount: 0,
+                        dueTicketCount: 0,
                         incidents: [],
-                        createdTickets: [],    // Renamed to createdTickets
-                        dueTickets: []         // Added dueTickets
+                        createdTickets: [],
+                        dueTickets: []
                     };
                 }
 
@@ -119,21 +119,21 @@
                         title: item.title,
                         status: item.status,
                         severity: item.severity,
-                        projectName: item.projectName,
+                        projectId: item.projectId,
                         createdOn: createdDate
                     });
                 } else if (item.type === "Ticket") {
-                    daysData[dateKey].createdTicketCount++; // Changed to createdTicketCount
-                    daysData[dateKey].createdTickets.push({ // Changed to createdTickets
+                    daysData[dateKey].createdTicketCount++;
+                    daysData[dateKey].createdTickets.push({
                         id: item.id || 0,
                         title: item.title,
                         status: item.status,
                         priority: item.priority,
-                        projectName: item.projectName,
-                        incidentName: item.incidentName,
+                        projectId: item.projectId,
+                        incidentId: item.incidentId,
                         createdOn: createdDate,
                         dueTo: item.dueTo ? new Date(item.dueTo) : null,
-                        isCreationDate: true // Flag to indicate this is a creation date entry
+                        isCreationDate: true
                     });
                 }
             }
@@ -166,8 +166,8 @@
                     status: item.status,
                     priority: item.priority,
                     createdOn: createdDate,
-                    projectName: item.projectName,
-                    incidentName: item.incidentName,
+                    projectId: item.projectId,
+                    incidentId: item.incidentId,
                     dueTo: dueDate,
                     isDueDate: true
                 });
@@ -253,7 +253,7 @@
                             title: item.title,
                             status: item.status,
                             severity: item.severity,
-                            projectName: item.projectName,
+                            projectId: item.projectId,
                             createdOn: createdDate
                         });
                     } else if (item.type === "Ticket") {
@@ -262,8 +262,8 @@
                             title: item.title,
                             status: item.status,
                             priority: item.priority,
-                            projectName: item.projectName,
-                            incidentName: item.incidentName,
+                            projectId: item.projectId,
+                            incidentId: item.incidentId,
                             createdOn: createdDate,
                             dueTo: item.dueTo ? new Date(item.dueTo) : null,
                             isCreationDate: true
@@ -281,8 +281,8 @@
                         title: item.title,
                         status: item.status,
                         priority: item.priority,
-                        projectName: item.projectName,
-                        incidentName: item.incidentName,
+                        projectId: item.projectId,
+                        incidentId: item.incidentId,
                         createdOn: item.createdOn ? new Date(item.createdOn) : null,
                         dueTo: dueDate,
                         isDueDate: true
@@ -326,7 +326,7 @@
             data.incidents.forEach(incident => {
                 modalContent += `
                     <li>
-                        <i class="mdi mdi-alert-circle-outline me-2"></i><a href="/${encodeURI(incident.projectName)}/incidents/view?incidentId=${incident.id}">${incident.title}</a>
+                        <i class="mdi mdi-alert-circle-outline me-2"></i><a href="/projects/${incident.projectId}/incidents/${incident.id}">${incident.title}</a>
                         <span data-bs-toggle="tooltip" data-bs-placement="top" title="Сериозност" class="badge badge-${getSeverityBadge(incident.severity)}">${incident.severity}</span>
                         <span data-bs-toggle="tooltip" data-bs-placement="top" title="Статус" class="badge badge-${getStatusBadge(incident.status)}">${incident.status}</span>
                     </li>
@@ -342,7 +342,7 @@
             data.createdTickets.forEach(ticket => {
                 modalContent += `
                     <li>
-                        <i class="mdi mdi-ticket-outline me-2"></i><a href="${encodeURI(ticket.projectName)}/${encodeURI(ticket.incidentName)}/tickets/view?ticketId=${ticket.id}">${ticket.title}</a>
+                        <i class="mdi mdi-ticket-outline me-2"></i><a href="/projects/${ticket.projectId}/incidents/${ticket.incidentId}/tickets/${ticket.id}">${ticket.title}</a>
                         <span class="badge badge-${getPriorityBadge(ticket.priority)}">${ticket.priority}</span>
                         <span class="badge badge-${getStatusBadge(ticket.status)}">${ticket.status}</span>
                         <span class="badge badge-outline-info">Създадена</span>
@@ -358,7 +358,7 @@
             data.dueTickets.forEach(ticket => {
                 modalContent += `
                     <li>
-                        <i class="mdi mdi-timer-outline me-2"></i><a href="${encodeURI(ticket.projectName)}/${encodeURI(ticket.incidentName)}/tickets/view?ticketId=${ticket.id}">${ticket.title}</a>
+                        <i class="mdi mdi-timer-outline me-2"></i><a href="/projects/${ticket.projectId}/incidents/${ticket.incidentId}/tickets/${ticket.id}">${ticket.title}</a>
                         <span class="badge badge-${getPriorityBadge(ticket.priority)}">${ticket.priority}</span>
                         <span class="badge badge-${getStatusBadge(ticket.status)}">${ticket.status}</span>
                         <span class="badge badge-outline-danger">Краен срок ${new Date(ticket.dueTo).toLocaleString('bg-BG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>

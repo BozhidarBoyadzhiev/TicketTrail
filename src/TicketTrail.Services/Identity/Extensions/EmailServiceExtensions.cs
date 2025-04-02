@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Threading.Tasks;
-using Essentials.Results;
+using Karagogov.DevToolkit.Results;
 using RazorLight;
 using TicketTrail.Common;
 using TicketTrail.Services.Common.Contracts;

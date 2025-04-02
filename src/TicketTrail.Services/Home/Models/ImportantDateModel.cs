@@ -12,6 +12,6 @@ public class ImportantDateModel
     public string? Severity { get; set; }
     public string? Priority { get; set; }
     public string? Status { get; set; }
-    public string? ProjectName { get; set; }
-    public string? IncidentName { get; set; }
+    public long ProjectId { get; set; }
+    public long IncidentId { get; set; }
 }

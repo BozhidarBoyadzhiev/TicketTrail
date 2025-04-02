@@ -1,5 +1,5 @@
 ﻿using System.Threading.Tasks;
-using Essentials.Results;
+using Karagogov.DevToolkit.Results;
 using TicketTrail.Services.Common.Models;
 
 namespace TicketTrail.Services.Common.Contracts;

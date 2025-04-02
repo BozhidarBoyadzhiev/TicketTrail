@@ -48,7 +48,6 @@ public class TicketViewModel
     public string? UpdatedBy { get; set; }
     public string? ProjectName { get; set; }
     public string? IncidentName { get; set; }
-    public string? TicketName { get; set; }
     public List<string>? AssignedUserEmails { get; set; }
     public List<SelectListItem> AvailableUsers { get; set; } = new();
     public List<IFormFile>? Attachments { get; set; }

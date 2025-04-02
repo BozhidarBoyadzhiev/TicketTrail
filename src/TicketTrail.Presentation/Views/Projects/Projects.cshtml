@@ -73,9 +73,9 @@
                         <td class="text-muted font-weight-bold">@(project.UpdatedBy ?? "---")</td>
                         <td>
                             <div class="d-flex justify-content-center gap-2">
-                                <a asp-action="Incidents" asp-controller="Incident" asp-route-projectId="@project.Id" asp-route-projectName="@project.Name"
+                                <a asp-action="Incidents" asp-controller="Incident" asp-route-projectId="@project.Id"
                                    class="btn btn-sm btn-incidents" data-bs-toggle="tooltip" data-bs-placement="top" title="@Project.ManageIncidentsButtonText">
-                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <i class="fa-solid fa-gear"></i>
                                 </a>
 
                                 <a asp-action="Read" asp-route-projectId="@project.Id"

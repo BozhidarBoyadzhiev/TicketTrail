@@ -29,7 +29,7 @@
             <div class="d-flex gap-2">
                 @if (role != DefaultRoles.User)
                 {
-                    <a asp-action="Read" asp-controller="Incident" asp-route-incidentId="@Model.IncidentId" asp-route-projectName="@Model.ProjectName" class="btn btn-light rounded-pill btn-sm px-3">
+                    <a asp-action="Read" asp-controller="Incident" asp-route-incidentId="@Model.IncidentId" asp-route-projectId="@Model.ProjectId" class="btn btn-light rounded-pill btn-sm px-3">
                         <i class="fa-solid fa-location-arrow me-1"></i> @Ticket.VisitIncidentPage
                     </a>
                 }
@@ -63,7 +63,7 @@
                         <div class="card-header bg-light d-flex">
                             <h5 class="mb-0">@Ticket.ExistingAttachmentsText</h5>
                             <h5 id="edit-attachments" style="display: none;" class="mb-0 ms-auto">
-                                <a asp-action="Update" asp-route-incidentName="@Model.IncidentName" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id">
+                                <a asp-action="Update" asp-route-projectId="@Model.ProjectId" asp-route-incidentId="@Model.IncidentId" asp-route-ticketId="@Model.Id">
                                     @Ticket.UpdateFilesButtonText
                                 </a>
                             </h5>
@@ -96,8 +96,7 @@
 
                         <div class="card mb-4 shadow-sm">
                             <form asp-action="PostAComment" asp-controller="Tickets" method="post"
-                                  asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
-                                  asp-route-incidentName="@Model.IncidentName">
+                                  asp-route-projectId="@Model.ProjectId" asp-route-incidentId="@Model.IncidentId" asp-route-ticketId="@Model.Id">
                                 <input type="hidden" asp-for="TicketId" value="@Model.Id" />
                                 <div class="mb-3">
                                     <div class="form-control comment-box" contenteditable="true" id="commentBox"
@@ -194,7 +193,7 @@
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-sync me-2"></i>@Ticket.TicketDetailsUpdatedLastlyOnText</span>
-                            <span>@Model.UpdatedOn?.ToString(T.DateFormat)</span>
+                            <span>@(Model.UpdatedOn?.ToString(T.DateFormat) ?? "- - -")</span>
                         </li>
                     </ul>
                 </div>
@@ -218,7 +217,7 @@
                                     @T.CancelButtonText
                                 </button>
                             </div>
-                            <form asp-action="Delete" asp-route-projectName="@Model.ProjectName" asp-route-incidentName="@Model.IncidentName" asp-route-ticketId="@Model.Id" method="post"
+                            <form asp-action="Delete" asp-route-projectId="@Model.ProjectId" asp-route-incidentId="@Model.IncidentId" asp-route-ticketId="@Model.Id" method="post"
                                   onsubmit="return confirmDelete(event,
                                       '@Html.Raw(Admin.DeleteConfirmationMessage)'
                                   ,'@Html.Raw(Admin.TitleConfirmationMessage)'
@@ -233,8 +232,8 @@
                         {
                             if (!Model.MarkedForReview)
                             {
-                                <form class="text-center" asp-action="MarkForReview" asp-route-projectName="@Model.ProjectName"
-                                      asp-route-incidentName="@Model.IncidentName" asp-route-ticketId="@Model.Id" method="post"
+                                <form class="text-center" asp-action="MarkForReview" asp-route-projectId="@Model.ProjectId"
+                                      asp-route-incidentId="@Model.IncidentId" asp-route-ticketId="@Model.Id" method="post"
                                       onsubmit="return confirmMarkigForReview(event,
                                           '@Html.Raw(Ticket.MarkingConfirmationMessage)'
                                       ,'@Html.Raw(Admin.TitleConfirmationMessage)'

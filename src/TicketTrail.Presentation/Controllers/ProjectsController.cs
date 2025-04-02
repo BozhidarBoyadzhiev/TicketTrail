@@ -73,7 +73,7 @@ public class ProjectsController : Controller
     }
 
     [Breadcrumb("ViewProject")]
-    [HttpGet("/projects/view")]
+    [HttpGet("/projects/{projectId}")]
     public async Task<IActionResult> Read(long projectId, [FromQuery] PaginationModel paginationParams)
     {
         var user = await this.userManager.GetUserAsync(this.User);
@@ -188,7 +188,7 @@ public class ProjectsController : Controller
     }
 
     [Breadcrumb("UpdateProject")]
-    [HttpGet("/projects/update")]
+    [HttpGet("/projects/{projectId}/update")]
     public async Task<IActionResult> Update(int projectId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
@@ -223,7 +223,7 @@ public class ProjectsController : Controller
         return await this.CheckUserAccess(project, projectDb, user!);
     }
 
-    [HttpPost("/projects/update")]
+    [HttpPost("/projects/{projectId}/update")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(ProjectsViewModel viewModel)
     {
@@ -265,7 +265,7 @@ public class ProjectsController : Controller
         return this.RedirectToAction(nameof(this.Projects));
     }
 
-    [HttpPost("/projects/delete")]
+    [HttpPost("/projects/{projectId}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int projectId)
     {

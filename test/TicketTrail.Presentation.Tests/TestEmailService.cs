@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using Essentials.Results;
+using Karagogov.DevToolkit.Results;
 using TicketTrail.Services.Common.Contracts;
 using TicketTrail.Services.Common.Models;
 

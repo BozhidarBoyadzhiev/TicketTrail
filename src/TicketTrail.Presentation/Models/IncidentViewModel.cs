@@ -41,9 +41,9 @@ public class IncidentViewModel
     public string? CreatedBy { get; set; }
     public DateTime? UpdatedOn { get; set; }
     public string? UpdatedBy { get; set; }
+    public string? ProjectName { get; set; }
     public int UnFinishedTicketCount { get; set; }
     public int TicketCount { get; set; }
-    public string? ProjectName { get; set; }
     public PaginationViewModel? Pagination { get; set; }
     public List<string>? AssignedUserEmails { get; set; }
     public List<SelectListItem> AvailableUsers { get; set; } = new();

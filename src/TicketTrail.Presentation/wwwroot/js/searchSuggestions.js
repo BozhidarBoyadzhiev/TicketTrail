@@ -265,13 +265,13 @@
             let url;
             switch (suggestion.type) {
                 case 'Project':
-                    url = `/projects/view?projectId=${suggestion.id}`;
+                    url = `/projects/${suggestion.id}`;
                     break;
                 case 'Incident':
-                    url = `/${encodeURIComponent(suggestion.projectname)}/incidents/view?&incidentId=${suggestion.id}`;
+                    url = `/projects/${suggestion.projectId}/incidents/${suggestion.id}`;
                     break;
                 case 'Ticket':
-                    url = `/${encodeURIComponent(suggestion.projectname)}/${encodeURIComponent(suggestion.incidentname)}/tickets/view?&ticketId=${suggestion.id}`;
+                    url = `/projects/${suggestion.projectId}/incidents/${suggestion.incidentId}/tickets/${suggestion.id}`;
                     break;
                 default:
                     searchForm.submit();

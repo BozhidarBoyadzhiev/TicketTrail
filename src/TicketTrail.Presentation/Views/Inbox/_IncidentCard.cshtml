@@ -24,7 +24,7 @@
         </p>
     </div>
     <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
-        <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@Model.ProjectName" asp-route-incidentId="@Model.Id"
+        <a asp-action="Read" asp-controller="Incident" asp-route-projectName="@Model.ProjectId" asp-route-incidentId="@Model.Id"
            class="btn btn-primary btn-sm w-100">
             <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
         </a>

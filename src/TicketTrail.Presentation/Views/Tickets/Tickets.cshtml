@@ -1,4 +1,4 @@
-﻿    @model ProjectsViewModel
+﻿@model ProjectsViewModel
 @using TicketTrail.Presentation.Helpers
 @{
     Layout = "_Layout";
@@ -24,8 +24,7 @@
             <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterSection">
                 <i class="fas fa-filter me-2"></i>@Filtering.ShowHideFiltersButton
             </button>
-            <a class="btn btn-primary" asp-action="Create"
-               asp-route-projectName="@Model.Name" asp-route-projectId="@Model.Id"
+            <a class="btn btn-primary" asp-action="Create" asp-route-projectId="@Model.Id"
                asp-route-incidentName="@incidentName" asp-route-incidentId="@incidentId">
                 <i class="fas fa-plus me-2"></i>@Ticket.AddTicketButtonText
             </a>

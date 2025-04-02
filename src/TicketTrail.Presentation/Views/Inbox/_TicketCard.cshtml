@@ -30,8 +30,8 @@
         </p>
     </div>
     <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
-        <a asp-action="Read" asp-controller="Tickets" asp-route-projectName="@Model.ProjectName" asp-route-ticketId="@Model.Id"
-           asp-route-incidentName="@Model.IncidentName"
+        <a asp-action="Read" asp-controller="Tickets" asp-route-projectId="@Model.ProjectId" asp-route-ticketId="@Model.Id"
+           asp-route-incidentId="@Model.IncidentId"
            class="btn btn-primary btn-sm w-100">
             <i class="mdi mdi-eye"></i> @Project.ViewMoreDetailsButtonText
         </a>

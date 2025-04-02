@@ -55,8 +55,8 @@ public class HomeController : Controller
             Status = ticket.Status,
             UpdatedOn = ticket.UpdatedOn,
             DueTo = ticket.DueTo,
-            ProjectName = ticket.Project!.Name,
-            IncidentName = ticket.Incident!.Title,
+            ProjectId = ticket.ProjectId,
+            IncidentId = ticket.IncidentId,
         }).ToList();
 
         var recentIncidents = incidents.Select(incident => new IncidentViewModel
@@ -68,7 +68,7 @@ public class HomeController : Controller
             UpdatedOn = incident.UpdatedOn,
             UnFinishedTicketCount = incident.Tickets.Count(t => t.Status != TicketTrail.Common.Ticket.ClosedText),
             TicketCount = incident.Tickets.Count,
-            ProjectName = incident.Project!.Name,
+            ProjectId = incident.ProjectId,
         })
         .Where(incident => incident.Status != TicketTrail.Common.Ticket.ClosedText)
         .ToList();

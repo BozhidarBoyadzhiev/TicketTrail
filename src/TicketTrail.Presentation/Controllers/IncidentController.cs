@@ -40,9 +40,8 @@ public class IncidentController : Controller
 
     [Authorize(Roles = "Admin,ProjectManager")]
     [Breadcrumb("Incidents")]
-    [HttpGet("{projectName}/incidents")]
+    [HttpGet("projects/{projectId}/incidents")]
     public async Task<IActionResult> Incidents(
-        string projectName,
         long projectId,
         [FromQuery] PaginationModel paginationParams,
         [FromQuery] IncidentFilterModel filterModel)
@@ -57,7 +56,6 @@ public class IncidentController : Controller
             RouteValues = new Dictionary<string, string>(),
         };
 
-        paginationViewModel.RouteValues.Add("projectName", projectName);
         paginationViewModel.RouteValues.Add("projectId", projectId.ToString());
 
         foreach (var prop in typeof(IncidentFilterModel).GetProperties())
@@ -69,7 +67,6 @@ public class IncidentController : Controller
             }
         }
 
-        this.ViewBag.ProjectName = projectName;
         this.ViewBag.ProjectId = projectId;
         this.ViewBag.CurrentFilter = filterModel;
         this.ViewBag.PaginationModel = paginationViewModel;
@@ -80,8 +77,8 @@ public class IncidentController : Controller
     }
 
     [Breadcrumb("ViewIncident")]
-    [HttpGet("{projectName}/incidents/view")]
-    public async Task<IActionResult> Read(string projectName, long incidentId)
+    [HttpGet("projects/{projectId}/incidents/{incidentId}")]
+    public async Task<IActionResult> Read(long projectId, long incidentId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
@@ -120,7 +117,6 @@ public class IncidentController : Controller
                 DueTo = t.DueTo,
                 CreatedOn = t.CreatedOn,
             }).ToList(),
-            ProjectName = projectName,
             ProjectId = incidentDb.ProjectId,
         };
 
@@ -136,8 +132,8 @@ public class IncidentController : Controller
 
     [Authorize(Roles = "Admin,ProjectManager")]
     [Breadcrumb("CreateIncident")]
-    [HttpGet("{projectName}/incidents/create")]
-    public async Task<IActionResult> Create(string projectName, long projectId)
+    [HttpGet("projects/{projectId}/incidents/create")]
+    public async Task<IActionResult> Create(long projectId)
     {
         var admins = await this.userManager.GetUsersInRoleAsync(DefaultRoles.Admin);
         var projectManagers = await this.userManager.GetUsersInRoleAsync(DefaultRoles.ProjectManager);
@@ -154,7 +150,6 @@ public class IncidentController : Controller
         var incident = new IncidentViewModel()
         {
             AvailableUsers = userSelectList,
-            ProjectName = projectName,
             ProjectId = projectId,
         };
 
@@ -162,8 +157,8 @@ public class IncidentController : Controller
     }
 
     [Breadcrumb("UpdateIncident")]
-    [HttpGet("{projectName}/incidents/update")]
-    public async Task<IActionResult> Update(string projectName, long projectId, long incidentId)
+    [HttpGet("projects/{projectId}/incidents/{incidentId}/update")]
+    public async Task<IActionResult> Update(long projectId, long incidentId)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         var incidentDb = await this.incidentService.GetIncidentByIdAsync(incidentId);
@@ -213,9 +208,9 @@ public class IncidentController : Controller
     }
 
     [Authorize(Roles = "Admin,ProjectManager")]
-    [HttpPost("{projectName}/incidents/create")]
+    [HttpPost("projects/{projectId}/incidents/create")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(string projectName, IncidentViewModel viewModel)
+    public async Task<IActionResult> Create(long projectId, IncidentViewModel viewModel)
     {
         var user = await this.userManager.GetUserAsync(this.User);
         if (!this.ModelState.IsValid)
@@ -262,12 +257,12 @@ public class IncidentController : Controller
         this.TempData["MessageText"] = Common.Incident.CreationOfIncidentSuccessMessage;
         this.TempData["MessageVariant"] = "success";
 
-        return this.RedirectToAction(nameof(this.Incidents), new { projectName, viewModel.ProjectId });
+        return this.RedirectToAction(nameof(this.Incidents), new { viewModel.ProjectId });
     }
 
-    [HttpPost("{projectName}/incidents/update")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/update")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(string projectName, IncidentViewModel viewModel)
+    public async Task<IActionResult> Update(long projectId, IncidentViewModel viewModel)
     {
         if (!this.ModelState.IsValid)
         {
@@ -324,23 +319,23 @@ public class IncidentController : Controller
             if (sourcePage == "Read")
             {
                 this.TempData["IncidentSourcePage"] = string.Empty;
-                return this.RedirectToAction(nameof(this.Read), new { projectName, incidentId = viewModel.Id });
+                return this.RedirectToAction(nameof(this.Read), new { projectId, incidentId = viewModel.Id });
             }
         }
 
         this.TempData["IncidentSourcePage"] = string.Empty;
         this.TempData["MessageText"] = Common.Incident.UpdateOfIncidentSuccessMessage;
         this.TempData["MessageVariant"] = "success";
-        return this.RedirectToAction(nameof(this.Incidents), new { projectName, viewModel.ProjectId });
+        return this.RedirectToAction(nameof(this.Incidents), new { viewModel.ProjectId });
     }
 
-    [HttpPost("{projectName}/incidents/delete")]
+    [HttpPost("projects/{projectId}/incidents/{incidentId}/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string projectName, long projectId, long incidentId)
+    public async Task<IActionResult> Delete(long projectId, long incidentId)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
+            return this.RedirectToAction(nameof(this.Incidents), new { projectId });
         }
 
         await this.auditLogService.RecordDeleteAuditLogAsync<Incident>(this, incidentId);
@@ -361,7 +356,7 @@ public class IncidentController : Controller
         }
 
         this.TempData["IncidentSourcePage"] = string.Empty;
-        return this.RedirectToAction(nameof(this.Incidents), new { projectName, projectId });
+        return this.RedirectToAction(nameof(this.Incidents), new { projectId });
     }
 
     private async Task<IActionResult> CheckUserAccess(IncidentViewModel incident, Incident incidentDb, ApplicationUser user)
