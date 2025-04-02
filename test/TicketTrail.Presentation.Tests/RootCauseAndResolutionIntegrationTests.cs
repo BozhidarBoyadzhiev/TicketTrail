@@ -23,13 +23,13 @@ public class RootCauseAndResolutionIntegrationTests : IClassFixture<CustomWebApp
         var incidentData = TestHelpers.TestHelper.CreateIncidentFormData(incidentToken);
 
         // Act
-        var result = await client.PostAsync("Test/incidents/create?projectId=1", incidentData);
+        var result = await client.PostAsync("projects/1/incidents/create?projectId=1", incidentData);
 
         // Assert
         result.EnsureSuccessStatusCode();
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(HttpStatusCode.OK);
-        result.RequestMessage.RequestUri.ToString().Should().Contain("Test/incidents");
+        result.RequestMessage.RequestUri.ToString().Should().Contain("projects/1/incidents");
     }
 
     [Fact]

@@ -17,6 +17,8 @@ public static class TestHelpers
     {
         public static async Task<HttpClient> CreateAuthenticatedClientAsync(CustomWebApplicationFactory factory)
         {
+            await factory.EnsureDatabaseInitializedAsync();
+            
             var client = factory.CreateClient();
             var loginToken = await GetAntiForgeryTokenAsync(client, "/login");
             await PerformLoginAsync(client, loginToken);
@@ -69,10 +71,10 @@ public static class TestHelpers
             return await incidentService.GetIncidentByIdAsync(incidentId);
         }
 
-        public static async Task<HttpResponseMessage> UpdateIncidentAsync(HttpClient client, Data.Incident existingIncident, string token)
+        public static async Task<HttpResponseMessage> UpdateIncidentAsync(HttpClient client, Incident existingIncident, string token)
         {
             var resolutionUpdateData = ExistingIncident(existingIncident, token);
-            return await client.PostAsync("Test/incidents/update", resolutionUpdateData);
+            return await client.PostAsync($"projects/1/incidents/{existingIncident.Id}/update", resolutionUpdateData);
         }
 
         public static FormUrlEncodedContent ExistingIncident(Data.Incident existingIncident, string token)

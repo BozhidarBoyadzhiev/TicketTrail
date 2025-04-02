@@ -22,7 +22,7 @@
         <value>Проекти</value>
     </data>
     <data name="AuditLog" xml:space="preserve">
-        <value>Отчет</value>
+        <value>Одит</value>
     </data>
     <data name="Registration" xml:space="preserve">
         <value>Добави потребител</value>

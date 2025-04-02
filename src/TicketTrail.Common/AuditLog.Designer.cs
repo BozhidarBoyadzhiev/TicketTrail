@@ -69,7 +69,7 @@ namespace TicketTrail.Common {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Отчет.
+        ///   Looks up a localized string similar to Одит.
         /// </summary>
         public static string AuditLogHeaderText {
             get {
