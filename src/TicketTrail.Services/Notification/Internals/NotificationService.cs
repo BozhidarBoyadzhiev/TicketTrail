@@ -150,7 +150,7 @@ internal class NotificationService : INotificationService
     {
         return (commentId, ticketId, incidentId, projectId) switch
         {
-            (long cId, _, _, _) => await this.GetCommentContentAsync(cId, type),
+            (long cId, long tId, _, _) => await this.GetCommentContentAsync(cId, tId, type),
             (_, long tId, _, _) => await this.GetTicketContentAsync(tId, type, email),
             (_, _, long iId, _) => await this.GetIncidentContentAsync(iId, type),
             _ => await this.GetProjectContentAsync(projectId, type),
@@ -165,9 +165,9 @@ internal class NotificationService : INotificationService
             : (string.Empty, string.Empty);
     }
 
-    private async Task<(string Title, string Message)> GetCommentContentAsync(long commentId, NotificationType type)
+    private async Task<(string Title, string Message)> GetCommentContentAsync(long commentId, long ticketId, NotificationType type)
     {
-        var ticket = await this.dbContext.Tickets.FindAsync(commentId);
+        var ticket = await this.dbContext.Tickets.FindAsync(ticketId);
         return ticket is not null
             ? this.GetCommentNotificationContent(type, ticket.Title!)
             : (string.Empty, string.Empty);

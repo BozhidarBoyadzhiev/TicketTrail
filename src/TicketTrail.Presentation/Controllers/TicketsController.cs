@@ -357,7 +357,7 @@ public class TicketsController : Controller
             if (sourcePage == "Read")
             {
                 this.TempData["TicketSourcePage"] = string.Empty;
-                return this.RedirectToAction(nameof(this.Read), new { ticketId });
+                return this.RedirectToAction(nameof(this.Read), new { projectId, incidentId, ticketId });
             }
         }
 
@@ -382,7 +382,7 @@ public class TicketsController : Controller
 
         await this.ticketService.MarkForReview(user!.Email!, ticketId);
 
-        return this.RedirectToAction(nameof(this.Read), new { ticketId });
+        return this.RedirectToAction(nameof(this.Read), new { projectId, incidentId, ticketId });
     }
 
     [Authorize(Roles = "Admin,ProjectManager,QaTester")]
@@ -417,14 +417,13 @@ public class TicketsController : Controller
         return this.RedirectToAction(nameof(this.Tickets), new { incidentId, projectId });
     }
 
-    [Authorize(Roles = "Admin,ProjectManager,QaTester")]
     [HttpPost("projects/{projectId}/incidents/{incidentId}/tickets/{ticketId}/post-comment")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PostAComment(CommentViewModel viewModel, long projectId, long incidentId, long ticketId)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction(nameof(this.Read), new { ticketId });
+            return this.RedirectToAction(nameof(this.Read), new { projectId, incidentId, ticketId });
         }
 
         var user = await this.userManager.GetUserAsync(this.User);
@@ -444,14 +443,13 @@ public class TicketsController : Controller
         {
             Content = viewModel.Content,
             TicketId = ticketId,
-            Ticket = ticket,
             CreatedBy = user.Email,
             CreatedOn = DateTime.Now,
         };
 
         await this.ticketService.PostACommentAsync(comment);
 
-        return this.RedirectToAction(nameof(this.Read), new { ticketId });
+        return this.RedirectToAction(nameof(this.Read), new { projectId, incidentId, ticketId });
     }
 
     private string GetContentType(string path)

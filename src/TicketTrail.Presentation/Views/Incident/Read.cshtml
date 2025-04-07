@@ -27,7 +27,7 @@
                     </span>
                 </div>
                 <div class="d-flex gap-2">
-                    <a asp-action="Update" asp-route-projectId="@ViewBag.ProjectId" asp-route-incidentId="@Model.Id" class="btn btn-outline-light rounded-pill btn-sm">
+                    <a asp-action="Update" asp-route-projectId="@Model.ProjectId" asp-route-incidentId="@Model.Id" class="btn btn-outline-light rounded-pill btn-sm">
                         <i class="fa-solid fa-location-arrow me-1"></i>@Incident.UpdateIncidentButtonText
                     </a>
                     @if (role != DefaultRoles.QaTester)

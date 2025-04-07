@@ -1,4 +1,15 @@
-﻿<div class="modal fade" id="allNotificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+﻿<style>
+    #allNotificationsModal .modal-body {
+        max-height: 80vh;
+        overflow-y: auto !important;
+    }
+    
+    #allNotificationsModalBody .list-group-item {
+        min-height: 110px;
+    }
+</style>
+
+<div class="modal fade" id="allNotificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 700px;">
         <div class="modal-content">
             <div class="modal-header">

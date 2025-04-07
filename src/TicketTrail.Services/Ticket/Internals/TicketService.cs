@@ -275,24 +275,25 @@ internal class TicketService : ITicketService
 
         var ticket = await this.dbContext.Tickets.AsNoTracking().AsSplitQuery()
             .Include(t => t.AssignedUsers)
+            .Include(t => t.Comments)
             .FirstOrDefaultAsync(t => t.Id == comment.TicketId);
 
-        foreach (var user in ticket!.AssignedUsers)
+        if (ticket!.AssignedUsers.Any())
         {
-            await this.notificationService.CreateNotificationAsync(
-                NotificationType.NewCommentAdded,
-                user.Id,
-                comment.CreatedBy!,
-                projectId: comment.Ticket!.ProjectId,
-                incidentId: comment.Ticket!.IncidentId,
-                ticketId: comment.TicketId,
-                commentId: comment.Id);
+            foreach (var user in ticket!.AssignedUsers)
+            {
+                await this.notificationService.CreateNotificationAsync(
+                    NotificationType.NewCommentAdded,
+                    user.Id,
+                    comment.CreatedBy!,
+                    projectId: ticket!.ProjectId,
+                    incidentId: ticket!.IncidentId,
+                    ticketId: comment.TicketId,
+                    commentId: comment.Id);
+            }
         }
 
-        if (ticket != null)
-        {
-            await this.ProcessMentionsInComment(comment, ticket.IncidentId);
-        }
+        await this.ProcessMentionsInComment(comment, ticket.IncidentId);
 
         return comment;
     }

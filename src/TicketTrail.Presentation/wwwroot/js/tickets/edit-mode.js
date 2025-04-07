@@ -381,6 +381,7 @@
             }
 
             const ticketId = window.ticketData?.ticketId || document.querySelector('[name="ticketId"]')?.value;
+            const incidentId = window.ticketData?.incidentId || document.querySelector('[name="incidentId"]')?.value;
             const projectId = window.ticketData?.projectId || document.querySelector('[name="ProjectId"]')?.value;
 
             formData.append("ticketId", ticketId);
@@ -396,18 +397,8 @@
                 formData.append("__RequestVerificationToken", tokenElement.value);
             }
 
-            const projectName = getProjectName();
-            const incidentTitle = getIncidentTitle();
 
-            const encodedProjectName = projectName.replace(/&#x([0-9A-F]+);/gi,
-                (match, hex) => String.fromCharCode(parseInt(hex, 16))
-            );
-
-            const encodedIncidentTitle = incidentTitle.replace(/&#x([0-9A-F]+);/gi,
-                (match, hex) => String.fromCharCode(parseInt(hex, 16))
-            );
-
-            fetch(`/${encodedProjectName}/${encodedIncidentTitle}/tickets/update`, {
+            fetch(`/projects/${projectId}/incidents/${incidentId}/tickets/${ticketId}/update`, {
                 method: 'POST',
                 body: formData
             })
