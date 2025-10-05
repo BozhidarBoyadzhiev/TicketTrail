@@ -3,145 +3,148 @@
 <img src="src/TicketTrail.Presentation/wwwroot/images/white-logo.svg#gh-dark-mode-only" alt="TicketTrail Logo" width="300"/>
 <img src="src/TicketTrail.Presentation/wwwroot/images/dark-logo.svg#gh-light-mode-only" alt="TicketTrail Logo" width="300"/>
 
-# Интелигентно управление на проблеми и проекти
+# Intelligent Issue and Project Management
 
-![Version](https://img.shields.io/badge/версия-1.0.0-blue)
-![License](https://img.shields.io/badge/лиценз-MIT-green)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 ![Framework](https://img.shields.io/badge/framework-ASP.NET%20Core-purple)
 ![Language](https://img.shields.io/badge/language-C%23-blueviolet)
 ![Database](https://img.shields.io/badge/database-Microsoft_SQL_Server-CC2927)
-![Status](https://img.shields.io/badge/статус-активен-success)
+![Status](https://img.shields.io/badge/status-active-success)
 
 </div>
 
-## 🚀 Представяне на продукта
+## 🚀 Product Overview
 
-**TicketTrail** е специализирано решение за управление на ИТ проблеми, разработено за частни фирми и екипи, които се нуждаят от персонализирана система за оптимизиране на вътрешните ИТ процеси. Системата е изградена с цел да осигури бързо и структурирано реагиране на проблеми, като същевременно се адаптира към уникалните нужди на вашата организация.
+**TicketTrail** is a specialized IT issue management solution built for private companies and teams that need a tailored system to optimize internal IT processes. The system is designed to provide fast and structured incident response while adapting to your organization’s unique needs.
 
-### 📋 Защо да изберете TicketTrail?
+### 📋 Why choose TicketTrail?
 
-В съвременната бизнес среда, където всяка минута на престой може да доведе до значителни загуби, TicketTrail предлага:
+In today’s business environment, where every minute of downtime can lead to significant losses, TicketTrail offers:
 
-- **Персонализирано решение**, специално проектирано за вашите специфични процеси и екипна структура
-- **Бързо реагиране на проблеми**, намалявайки времето от откриване до разрешаване на проблема
-- **Подобрена комуникация между екипите**, елиминирайки недоразуменията и забавянията
-- **Пълна проследимост** на всички действия и решения
-- **Аналитични инструменти** за идентифициране на повтарящи се проблеми и слаби места в системата
+- **Tailored solution** designed for your specific processes and team structure
+- **Rapid incident response**, reducing time from detection to resolution
+- **Improved cross-team communication**, eliminating misunderstandings and delays
+- **Full traceability** of all actions and decisions
+- **Analytics tools** to identify recurring issues and weak points in the system
 
-## ✨ Ключови функционалности
+## ✨ Key Features
 
-### 🛡️ Управление на проблеми
-- **Бързо регистриране** на проблеми с подробни детайли и категоризация
-- **Интелигентно проследяване** на статуса с персонализирани етапи
-- **Анализ на първопричините** за предотвратяване на бъдещи проблеми
-- **Генериране на отчети** с ключови показатели и тенденции
+### 🛡️ Incident Management
+- **Fast logging** of issues with detailed information and categorization
+- **Intelligent status tracking** with customizable stages
+- **Root cause analysis** to prevent future incidents
+- **Report generation** with key metrics and trends
 
-### 📊 Управление на проекти
-- **Интегрирана екипна работа** с ясно разпределение на задачите
-- **Детайлно проследяване** на прогреса и ресурсите
-- **Визуализация на проектните метрики** с интуитивни графики
-- **Управление на зависимости** между проекти и задачи
+### 📊 Project Management
+- **Integrated teamwork** with clear task ownership
+- **Detailed tracking** of progress and resources
+- **Visualization of project metrics** with intuitive charts
+- **Dependency management** across projects and tasks
 
-### 🎯 Система за задачи
-- **Структурирана организация** на всички проблеми и заявки
-- **Интелигентно приоритизиране** базирано на бизнес нуждите
-- **Автоматично известяване** на отговорните лица
-- **Богата документация** с прикачени файлове и хронология
+### 🎯 Task System
+- **Structured organization** of all issues and requests
+- **Intelligent prioritization** based on business needs
+- **Automatic notifications** to responsible stakeholders
+- **Rich documentation** with attachments and history
 
-### 📄 Управление на документи
-- **Централизирано хранилище** за всички проектни документи
-- **Контрол на версиите** с история на промените
-- **Защитен достъп** с различни нива на разрешения
-- **Бързо търсене** и извличане на информация
+### 📄 Document Management
+- **Centralized repository** for all project documents
+- **Version control** with change history
+- **Secure access** with role-based permissions
+- **Fast search** and information retrieval
 
-### 👥 Потребителски роли
+### 👥 User Roles
 
-TicketTrail подкрепя различни потребителски роли, отразяващи реалната структура на вашия екип:
+TicketTrail supports distinct user roles that mirror your team’s real structure:
 
-- **Администратори**: Управление на системната инфраструктура, потребителски роли и достъп
-- **Проектни мениджъри**: Координация на екипите и проследяване на напредъка
-- **QA Тестъри**: Докладване на проблеми с качеството и тестване на решения
-- **Разработчици**: Разрешаване на технически проблеми и анализ на причините
+- **Administrators**: Manage system infrastructure, user roles, and access
+- **Project Managers**: Coordinate teams and track progress
+- **QA Testers**: Report quality issues and test fixes
+- **Developers**: Resolve technical issues and analyze root causes
 
-## 🏗️ Техническа архитектура
+## 🏗️ Technical Architecture
 
-TicketTrail следва модерна многослойна архитектура, осигуряваща гъвкавост, мащабируемост и лесна поддръжка:
+TicketTrail follows a modern multi-layered architecture that provides flexibility, scalability, and easy maintenance:
 
-- **TicketTrail.Presentation**: Адаптивен потребителски интерфейс, оптимизиран за бързо реагиране
-- **TicketTrail.Services**: Модулна бизнес логика с възможност за разширяване
-- **TicketTrail.Data**: Ефективен и сигурен слой за достъп до данни
-- **TicketTrail.Common**: Споделени компоненти и помощни функционалности
+- **TicketTrail.Presentation**: Adaptive UI optimized for swift response
+- **TicketTrail.Services**: Modular, extensible business logic
+- **TicketTrail.Data**: Efficient and secure data access layer
+- **TicketTrail.Common**: Shared components and helpers
 
-### 💻 Използвани технологии
+### 💻 Technologies Used
 
-- **Backend**: ASP.NET Core с C# - производителност и стабилност от корпоративен клас
-- **Frontend**: ASP.NET MVC с Razor изгледи - модерен и отзивчив интерфейс
-- **База данни**: Entity Framework Core - гъвкав ORM с поддръжка на различни бази данни
-- **Автентикация**: Сигурна система, базирана на бисквитки, с гъвкави правила за достъп
-- **UML & Lucid Chart**: Професионално проектиране и визуализация на процесите
-- **PDF генериране**: Експортиране на професионални отчети и документи
+- **Backend**: ASP.NET Core with C# — enterprise-grade performance and stability
+- **Frontend**: ASP.NET MVC with Razor views — modern and responsive UI
+- **Database**: Entity Framework Core — flexible ORM with multi-database support
+- **Authentication**: Secure cookie-based system with flexible access rules
+- **UML & Lucidchart**: Professional process design and visualization
+- **PDF generation**: Export professional reports and documents
 
-## 🚀 Инсталация и настройка
+## 🎥 Demo video showing the project
 
-### 📋 Системни изисквания
-- **.NET 6.0 SDK** или по-нова версия
-- **SQL Server 2019** или съвместима база данни
-- **Visual Studio 2022** или JetBrains Rider
-- Минимум **4GB RAM** и **10GB** свободно дисково пространство
+[![Watch the video](https://img.youtube.com/vi/vY75BOk3LS4/maxresdefault.jpg)](https://youtu.be/vY75BOk3LS4)
 
-### 💾 Стъпки за инсталация
+## 🚀 Installation and Setup
 
-#### 1. Клониране на хранилището
+### 📋 System Requirements
+- **.NET 6.0 SDK** or newer
+- **SQL Server 2019** or a compatible database
+- **Visual Studio 2022** or JetBrains Rider
+
+### 💾 Installation Steps
+
+#### 1. Clone the repository
 ```bash
 git clone https://github.com/codingburgas/2425-dzi-csharp-BozhidarBoyadzhiev.git
 cd 2425-dzi-csharp-BozhidarBoyadzhiev
 ```
 
-#### 2. Конфигуриране на базата данни
-Отворете `appsettings.json` и настройте връзката към вашата база данни:
+#### 2. Configure the database
+Open `appsettings.json` and set your database connection string:
 ```json
 "ConnectionStrings": {
 "DefaultConnection": "Server={server-name};Database=TicketTrail;Trusted_Connection=True;MultipleActiveResultSets=true"
 }
 ```
 
-#### 3. Миграция на базата данни
+#### 3. Apply database migrations
 ```bash
 dotnet ef database update
 ```
 
-#### 4. Стартиране на приложението
+#### 4. Run the application
 ```bash
 dotnet build
 dotnet run --project src/TicketTrail.Presentation/TicketTrail.Presentation.csproj
 ```
 
-### ⚙️ Разширена конфигурация
+### ⚙️ Advanced Configuration
 
-Системата позволява детайлни настройки чрез файла `appsettings.json`:
+The system supports detailed configuration via `appsettings.json`:
 
-- **Връзка с базата данни**: Поддръжка на различни доставчици на бази данни
-- **Настройки за автентикация**: Правила за пароли, сесии и опции за заключване
-- **Пътища за съхранение**: Персонализиране на местоположението за прикачени файлове
-- **Настройки за известия**: Конфигуриране на имейл сървър и шаблони за съобщения
-- **Логиране**: Детайлни настройки за проследяване на системни събития
+- **Database connection**: Support for various database providers
+- **Authentication settings**: Password rules, sessions, and lockout options
+- **Storage paths**: Customize locations for attachments
+- **Notification settings**: Configure email server and message templates
+- **Logging**: Detailed settings for tracking system events
 
-## 📈 Бъдещо развитие
+## 📈 Roadmap
 
-Нашата продуктова пътна карта включва:
+Our product roadmap includes:
 
-- **Мобилно приложение**: За проследяване на проблеми в движение
-- **Разширени аналитични инструменти**: Предсказване на потенциални проблеми
-- **Автоматизирани работни процеси**: За по-бързо разрешаване на често срещани проблеми
+- **Mobile app**: Track issues on the go
+- **Advanced analytics**: Predict potential problems
+- **Automated workflows**: Faster resolution of common issues
 
-## 📜 Задание
+## 📜 Assignment
 
-Този проект реализира следното задание: <a href="Docs/Assignment.docx" download="Assignment.docx">Изтегли</a>
+This project implements the following assignment: <a href="Docs/Assignment.docx" download="Assignment.docx">Download</a>
 
 ---
 
 <div align="center">
   <img src="src/TicketTrail.Presentation/wwwroot/images/logo-mini.svg" alt="TicketTrail Logo" width="100"/>
   <br>
-  <i>Изградете по-ефективен ИТ екип с TicketTrail</i>
+  <i>Build a more effective IT team with TicketTrail</i>
 </div>
